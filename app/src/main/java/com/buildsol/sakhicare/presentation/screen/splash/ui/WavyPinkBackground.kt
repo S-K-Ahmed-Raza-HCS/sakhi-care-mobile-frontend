@@ -19,7 +19,7 @@ fun WavyBackground(
         val w = size.width
         val h = size.height
 
-        // Base fill (lightest color)
+
         drawRect(color = colors[0])
 
         drawWaveLayer(
@@ -74,7 +74,7 @@ private fun DrawScope.drawWaveLayer(
             width, baseY - amplitude * 1.5f
         )
 
-        // Close down to bottom of canvas, then back to start
+
         lineTo(width, height)
         lineTo(0f, height)
         close()
