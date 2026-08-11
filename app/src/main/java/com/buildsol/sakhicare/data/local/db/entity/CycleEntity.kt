@@ -12,5 +12,6 @@ data class CycleEntity(
     val avgCycleLength: Int,
     val avgPeriodLength: Int,
     val updatedAt: Long,
-    val isSynced: Boolean = false
+    val isSynced: Boolean = false,
+    val isMarkedForDeletion: Boolean = false
 )

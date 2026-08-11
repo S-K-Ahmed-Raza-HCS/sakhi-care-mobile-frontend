@@ -128,4 +128,7 @@ dependencies {
     implementation(libs.retrofit.kotlinx)
     implementation(libs.okhttp)
     implementation(libs.logging)
+
+    //test
+    testImplementation(libs.kotlinx.coroutines.test)
 }
