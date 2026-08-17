@@ -1,5 +1,6 @@
-package com.buildsol.sakhicare.data.remote.api
+package com.buildsol.sakhicare.data.remote.fake
 
+import com.buildsol.sakhicare.data.remote.api.AuthApiService
 import com.buildsol.sakhicare.data.remote.dto.AuthResponseDto
 import com.buildsol.sakhicare.data.remote.dto.LoginRequestDto
 import com.buildsol.sakhicare.data.remote.dto.RefreshRequestDto

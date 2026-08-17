@@ -14,6 +14,8 @@ import com.buildsol.sakhicare.data.local.db.entity.FlowLogEntity
 import com.buildsol.sakhicare.data.local.db.entity.MoodLogEntity
 import com.buildsol.sakhicare.data.local.db.entity.PainLogEntity
 import com.buildsol.sakhicare.data.local.db.entity.ProfileEntity
+import com.buildsol.sakhicare.data.local.db.entity.SyncMetadataEntity
+import com.buildsol.sakhicare.data.local.db.entity.SyncOperationEntity
 
 
 @Database(
@@ -23,12 +25,14 @@ import com.buildsol.sakhicare.data.local.db.entity.ProfileEntity
         MoodLogEntity::class,
         FlowLogEntity::class,
         DischargeLogEntity::class,
-        PainLogEntity::class
+        PainLogEntity::class,
+        SyncMetadataEntity::class,
+        SyncOperationEntity::class
     ],
     version = 1,
     exportSchema = true
 )
-abstract class AppDatabase : RoomDatabase() {
+abstract class SakhiDatabase : RoomDatabase() {
     abstract fun profileDao(): ProfileDao
     abstract fun cycleDao(): CycleDao
     abstract fun moodLogDao(): MoodLogDao

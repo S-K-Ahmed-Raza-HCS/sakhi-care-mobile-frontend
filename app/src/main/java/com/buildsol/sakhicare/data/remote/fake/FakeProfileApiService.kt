@@ -1,5 +1,6 @@
-package com.buildsol.sakhicare.data.remote.api
+package com.buildsol.sakhicare.data.remote.fake
 
+import com.buildsol.sakhicare.data.remote.api.ProfileApiService
 import com.buildsol.sakhicare.data.remote.dto.ProfileDto
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds

@@ -55,15 +55,24 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buildsol.sakhicare.R
+import com.buildsol.sakhicare.presentation.screen.splash.SplashViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 
 @Composable
-@Preview
-fun SplashScreen(
+fun SplashScreen (
+    viewModel: SplashViewModel,
     onSplashFinished: () -> Unit = {}
 ) {
+
+    LaunchedEffect(Unit) {
+        viewModel.isReady.collect {
+            if(it){
+                onSplashFinished()
+            }
+        }
+    }
     val colors = listOf(
         Color(0xFFF9DCE4),
         Color(0xFFF3C9D4),

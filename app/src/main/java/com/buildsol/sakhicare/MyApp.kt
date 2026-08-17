@@ -1,21 +1,7 @@
 package com.buildsol.sakhicare
 
 import android.app.Application
-import com.buildsol.sakhicare.di.appModule
-import com.buildsol.sakhicare.di.presentationModule
-import org.koin.android.ext.koin.androidContext
-import org.koin.core.context.startKoin
+import dagger.hilt.android.HiltAndroidApp
 
-class MyApp : Application() {
-
-    override fun onCreate() {
-        super.onCreate()
-        startKoin {
-            androidContext(this@MyApp)
-            modules(
-                appModule,
-                presentationModule
-            )
-        }
-    }
-}
+@HiltAndroidApp
+class MyApp : Application()

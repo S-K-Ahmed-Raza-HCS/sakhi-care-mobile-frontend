@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
    Primary Brand Colors
 --------------------------------------------------- */
 
-val BlossomPink = Color(0xFFE9B5C3)
+val BlossomPink = Color(0xFFFD8CA5)
 val RosePink = Color(0xFFD88FA4)
 val DeepRose = Color(0xFFB85F7A)
 

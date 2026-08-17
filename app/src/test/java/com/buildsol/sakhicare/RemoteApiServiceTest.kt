@@ -1,7 +1,11 @@
 package com.buildsol.sakhicare
 
-import com.buildsol.sakhicare.data.remote.api.*
 import com.buildsol.sakhicare.data.remote.dto.*
+import com.buildsol.sakhicare.data.remote.fake.FakeAuthApiService
+import com.buildsol.sakhicare.data.remote.fake.FakeEntitlementApiService
+import com.buildsol.sakhicare.data.remote.fake.FakeProfileApiService
+import com.buildsol.sakhicare.data.remote.fake.FakeSyncApiService
+import com.buildsol.sakhicare.data.remote.fake.MockDataProvider
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
