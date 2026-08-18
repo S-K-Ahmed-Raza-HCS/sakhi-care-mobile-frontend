@@ -1,8 +1,13 @@
-package com.buildsol.sakhicare.presentation.onboarding
+package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,30 +16,40 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.buildsol.sakhicare.R
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingContent
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingDimens
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingEvent
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingUiState
 import com.buildsol.sakhicare.presentation.theme.Background
 import com.buildsol.sakhicare.presentation.theme.DeepRose
 import com.buildsol.sakhicare.presentation.theme.RosePink
+import com.buildsol.sakhicare.presentation.theme.SurfaceVariant
 import com.buildsol.sakhicare.presentation.theme.TextHint
 import com.buildsol.sakhicare.presentation.theme.TextPrimary
 import com.buildsol.sakhicare.presentation.theme.TextSecondary
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.ui.res.painterResource
-import com.buildsol.sakhicare.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -55,33 +70,21 @@ fun UsageScreen(
             )
         },
     ) {
-        SelectionCard(
-            icon = "",
-            title = "For myself",
-            description = "I want to track my cycle, symptoms, and daily wellness logs",
-            selected = state.usage == OnboardingUsage.MYSELF,
-            onClick = { onEvent(OnboardingEvent.UsageSelected(OnboardingUsage.MYSELF)) },
-        )
+        // Driven by OnboardingContent.usageOptions — adding a new usage type
+        // never requires touching this screen again.
+        OnboardingContent.usageOptions.forEachIndexed { index, option ->
+            SelectionCard(
+                icon = painterResource(option.iconRes),
+                title = option.title,
+                description = option.description,
+                selected = state.usage == option.usage,
+                onClick = { onEvent(OnboardingEvent.UsageSelected(option.usage)) },
+            )
 
-        Spacer(Modifier.height(12.dp))
-
-        SelectionCard(
-            icon = "",
-            title = "Helping a family member",
-            description = "I am logging health data on behalf of a mother, sister, or daughter",
-            selected = state.usage == OnboardingUsage.FAMILY_MEMBER,
-            onClick = { onEvent(OnboardingEvent.UsageSelected(OnboardingUsage.FAMILY_MEMBER)) },
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        SelectionCard(
-            icon = "",
-            title = "I have an Organization or Partner Code",
-            description = "Joined through an NGO, employer, or local wellness program",
-            selected = state.usage == OnboardingUsage.ORGANIZATION,
-            onClick = { onEvent(OnboardingEvent.UsageSelected(OnboardingUsage.ORGANIZATION)) },
-        )
+            if (index != OnboardingContent.usageOptions.lastIndex) {
+                Spacer(Modifier.height(OnboardingDimens.CardSpacing))
+            }
+        }
     }
 }
 
@@ -90,51 +93,49 @@ fun FamilyRelationshipScreen(
     state: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    DecorativeScreen {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-        ) {
-            ScreenHeader(
-                title = "Who are you logging for?",
-                subtitle = "Select your relationship to personalize entry labels.\nNo separate medical profile will be created.",
-                color = DeepRose,
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(OnboardingDimens.ScreenPaddingHorizontal),
+    ) {
+        ScreenHeader(
+            title = "Who are you logging for?",
+            subtitle = "Select your relationship to personalize entry labels.\nNo separate medical profile will be created.",
+            color = DeepRose,
+        )
+
+        Spacer(Modifier.height(OnboardingDimens.SpacingXl))
+
+        OnboardingContent.relationshipOptions.forEachIndexed { index, option ->
+            RadioSelectionCard(
+                icon = painterResource(option.iconRes),
+                title = option.title,
+                selected = state.relationship == option.relationship,
+                onClick = {
+                    onEvent(OnboardingEvent.RelationshipSelected(option.relationship))
+                },
             )
 
-            Spacer(Modifier.height(30.dp))
-
-            listOf(
-                FamilyRelationship.MOM to ("👩" to "For my mom"),
-                FamilyRelationship.SISTER to ("👯" to "For my sister"),
-                FamilyRelationship.DAUGHTER to ("👧" to "For my daughter"),
-                FamilyRelationship.SOMEONE_ELSE to ("💜" to "For someone else"),
-            ).forEachIndexed { index, (relationship, iconAndTitle) ->
-                RadioSelectionCard(
-                    icon = iconAndTitle.first,
-                    title = iconAndTitle.second,
-                    selected = state.relationship == relationship,
-                    onClick = {
-                        onEvent(OnboardingEvent.RelationshipSelected(relationship))
-                    },
-                )
-                if (index != 3) Spacer(Modifier.height(12.dp))
+            if (index != OnboardingContent.relationshipOptions.lastIndex) {
+                Spacer(Modifier.height(OnboardingDimens.CardSpacing))
             }
-
-            Spacer(Modifier.height(28.dp))
-
-            Text(
-                text = "🔒  Your logs remain private to your account.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = DeepRose,
-            )
-
-            Spacer(Modifier.weight(1f))
-
-            PrimaryButton(
-                text = "Continue",
-                enabled = state.canContinue,
-                onClick = { onEvent(OnboardingEvent.Next) },
-            )
         }
+
+        Spacer(Modifier.height(OnboardingDimens.SpacingLg))
+
+        Text(
+            text = "\uD83D\uDD12  Your logs remain private to your account.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = DeepRose,
+        )
+
+        Spacer(Modifier.weight(1f))
+
+        PrimaryButton(
+            text = "Continue",
+            enabled = state.canContinue,
+            onClick = { onEvent(OnboardingEvent.Next) },
+        )
     }
 }
 
@@ -145,7 +146,9 @@ fun OrganizationCodeScreen(
 ) {
     DecorativeScreen {
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(OnboardingDimens.ScreenPaddingHorizontal),
         ) {
             ScreenHeader(
                 title = "Enter your organization\ncode",
@@ -153,7 +156,7 @@ fun OrganizationCodeScreen(
                 color = DeepRose,
             )
 
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(OnboardingDimens.SpacingXxl - OnboardingDimens.SpacingXs))
 
             Text(
                 text = "Organization or partner code",
@@ -161,9 +164,9 @@ fun OrganizationCodeScreen(
                 color = DeepRose,
             )
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(OnboardingDimens.SpacingSm))
 
-            androidx.compose.material3.OutlinedTextField(
+            OutlinedTextField(
                 value = state.organizationCode,
                 onValueChange = {
                     onEvent(OnboardingEvent.OrganizationCodeChanged(it.uppercase()))
@@ -182,10 +185,10 @@ fun OrganizationCodeScreen(
                 shape = MaterialTheme.shapes.large,
             )
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(OnboardingDimens.SpacingSm))
 
             Text(
-                text = "Don’t have a code? Go back and choose another option.",
+                text = "Don\u2019t have a code? Go back and choose another option.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = DeepRose,
             )
@@ -208,17 +211,17 @@ fun StartingPointScreen(
     onEvent: (OnboardingEvent) -> Unit,
 ) {
     StandardScreen(
-        title = "Let’s set your starting point",
+        title = "Let\u2019s set your starting point",
         subtitle = "This helps Sakhi personalize your cycle calendar. You can\nedit these anytime.",
         bottom = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 PrimaryButton(
-                    text = "Continue  →",
+                    text = "Continue  \u2192",
                     enabled = state.canContinue,
                     onClick = { onEvent(OnboardingEvent.Next) },
                 )
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(OnboardingDimens.SpacingMd))
 
                 Text(
                     text = "Skip for now (use ${state.cycleLength}/${state.periodLength})",
@@ -234,15 +237,17 @@ fun StartingPointScreen(
             color = TextPrimary,
         )
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingSm))
 
-        androidx.compose.material3.OutlinedCard(
+        OutlinedCard(
             onClick = { onEvent(OnboardingEvent.OpenDatePicker) },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(22.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(OnboardingDimens.SpacingLg - 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -250,7 +255,7 @@ fun StartingPointScreen(
                     contentDescription = null,
                     tint = DeepRose,
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(OnboardingDimens.CardSpacing))
                 Text(
                     text = state.lastPeriodStartMillis?.let(::formatDate) ?: "Select date",
                     style = MaterialTheme.typography.bodyLarge,
@@ -259,7 +264,7 @@ fun StartingPointScreen(
             }
         }
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingLg))
 
         LengthSelector(
             title = "Average cycle length",
@@ -268,7 +273,7 @@ fun StartingPointScreen(
             onPlus = { onEvent(OnboardingEvent.IncrementCycleLength) },
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingLg))
 
         LengthSelector(
             title = "Average period length",
@@ -277,10 +282,10 @@ fun StartingPointScreen(
             onPlus = { onEvent(OnboardingEvent.IncrementPeriodLength) },
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingLg))
 
         Text(
-            text = "💡  Just an estimate — Sakhi adjusts as you log more.",
+            text = "\uD83D\uDCA1  Just an estimate \u2014 Sakhi adjusts as you log more.",
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary,
         )
@@ -322,6 +327,7 @@ fun AllSetScreen(
     onEvent: (OnboardingEvent) -> Unit,
 ) {
     StandardScreen(
+        centerContent = true,
         bottom = {
             PrimaryButton(
                 text = "Start My First Log",
@@ -330,31 +336,31 @@ fun AllSetScreen(
             )
         },
     ) {
-        Spacer(Modifier.height(50.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingXxl + OnboardingDimens.SpacingXs))
 
         Surface(
-            modifier = Modifier.size(150.dp),
-            shape = androidx.compose.foundation.shape.CircleShape,
-            color = com.buildsol.sakhicare.presentation.theme.SurfaceVariant,
+            modifier = Modifier.size(OnboardingDimens.HeroIconCircleSize),
+            shape = CircleShape,
+            color = SurfaceVariant,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text("🌸", style = MaterialTheme.typography.displayLarge)
+                Text("\uD83C\uDF38", style = MaterialTheme.typography.displayLarge)
             }
         }
 
-        Spacer(Modifier.height(44.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingXxl))
 
         Text(
-            text = "You’re all set.",
+            text = "You\u2019re all set.",
             style = MaterialTheme.typography.displayMedium,
             color = TextPrimary,
             textAlign = TextAlign.Center,
         )
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingSm + OnboardingDimens.SpacingXs))
 
         Text(
-            text = "Let’s log your first entry — it takes 20 seconds.",
+            text = "Let\u2019s log your first entry \u2014 it takes 20 seconds.",
             style = MaterialTheme.typography.bodyLarge,
             color = TextSecondary,
             textAlign = TextAlign.Center,
@@ -368,6 +374,7 @@ fun NotificationScreen(
     onEvent: (OnboardingEvent) -> Unit,
 ) {
     StandardScreen(
+        centerContent = true,
         bottom = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 PrimaryButton(
@@ -376,7 +383,7 @@ fun NotificationScreen(
                     onClick = { onEvent(OnboardingEvent.AllowNotifications) },
                 )
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(OnboardingDimens.SpacingMd))
 
                 Text(
                     text = "Not Now",
@@ -384,31 +391,29 @@ fun NotificationScreen(
                     color = TextSecondary,
                     modifier = Modifier
                         .padding(12.dp)
-                        .clickableCompat {
-                            onEvent(OnboardingEvent.NotNowNotifications)
-                        },
+                        .clickable { onEvent(OnboardingEvent.NotNowNotifications) },
                 )
             }
         },
     ) {
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingLg + OnboardingDimens.SpacingXs))
 
         Surface(
-            modifier = Modifier.size(150.dp),
-            shape = androidx.compose.foundation.shape.CircleShape,
-            color = com.buildsol.sakhicare.presentation.theme.SurfaceVariant,
+            modifier = Modifier.size(OnboardingDimens.HeroIconCircleSize),
+            shape = CircleShape,
+            color = SurfaceVariant,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     painter = painterResource(R.drawable.sakhi_care_flower),
                     contentDescription = null,
                     tint = DeepRose,
-                    modifier = Modifier.size(72.dp),
+                    modifier = Modifier.size(OnboardingDimens.HeroIconSize),
                 )
             }
         }
 
-        Spacer(Modifier.height(42.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingXxl - 2.dp))
 
         Text(
             text = "Never lose a day of data",
@@ -417,26 +422,26 @@ fun NotificationScreen(
             textAlign = TextAlign.Center,
         )
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingLg - OnboardingDimens.SpacingXs))
 
         Text(
-            text = "Turn on gentle daily reminders to log — you can turn these off anytime in Settings.",
+            text = "Turn on gentle daily reminders to log \u2014 you can turn these off anytime in Settings.",
             style = MaterialTheme.typography.bodyLarge,
             color = TextSecondary,
             textAlign = TextAlign.Center,
         )
 
-        Spacer(Modifier.height(34.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingXl))
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            color = com.buildsol.sakhicare.presentation.theme.SurfaceVariant,
+            color = SurfaceVariant,
         ) {
-            Column(Modifier.padding(20.dp)) {
+            Column(Modifier.padding(OnboardingDimens.SpacingLg - OnboardingDimens.SpacingXs)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("🌸", style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.width(10.dp))
+                    Text("\uD83C\uDF38", style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.width(OnboardingDimens.SpacingSm))
                     Text(
                         "Daily Check-in",
                         style = MaterialTheme.typography.titleMedium,
@@ -450,10 +455,10 @@ fun NotificationScreen(
                     )
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(OnboardingDimens.SpacingXs + OnboardingDimens.SpacingXs))
 
                 Text(
-                    "“Time to log how you feel today”",
+                    "\u201CTime to log how you feel today\u201D",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                 )
@@ -466,13 +471,23 @@ fun NotificationScreen(
 private fun StandardScreen(
     title: String? = null,
     subtitle: String? = null,
+    centerContent: Boolean = false,
     bottom: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 18.dp),
+            .border(1.dp , Color.Red)
+            .padding(
+                horizontal = OnboardingDimens.ScreenPaddingHorizontal,
+                vertical = OnboardingDimens.ScreenPaddingVertical,
+            )
+            .border(1.dp,Color.Green),
+        // Hero-style screens (icon + headline, no form fields) read better centered;
+        // form screens keep their natural start alignment. Callers opt in explicitly
+        // via `centerContent` rather than this being inferred implicitly.
+        horizontalAlignment = if (centerContent) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         if (title != null) {
             Text(
@@ -483,7 +498,7 @@ private fun StandardScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(OnboardingDimens.SpacingMd + 2.dp))
         }
 
         if (subtitle != null) {
@@ -495,7 +510,7 @@ private fun StandardScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(OnboardingDimens.SpacingXl))
         }
 
         content()
@@ -527,7 +542,7 @@ private fun ScreenHeader(
         color = color,
     )
 
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(OnboardingDimens.SpacingMd))
 
     Text(
         text = subtitle,
@@ -550,26 +565,28 @@ private fun LengthSelector(
             color = TextPrimary,
         )
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(OnboardingDimens.SpacingSm))
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            color = com.buildsol.sakhicare.presentation.theme.SurfaceVariant,
+            color = SurfaceVariant,
         ) {
             Row(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(OnboardingDimens.CardSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = value,
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary,
-                    modifier = Modifier.weight(1f).padding(start = 10.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = OnboardingDimens.SpacingSm),
                 )
 
-                CircleAction(text = "−", onClick = onMinus)
-                Spacer(Modifier.width(10.dp))
+                CircleAction(text = "\u2212", onClick = onMinus)
+                Spacer(Modifier.width(OnboardingDimens.SpacingSm))
                 CircleAction(text = "+", onClick = onPlus)
             }
         }
@@ -581,11 +598,27 @@ private fun CircleAction(
     text: String,
     onClick: () -> Unit,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) OnboardingDimens.PressedScale else 1f,
+        animationSpec = OnboardingDimens.PressSpring,
+        label = "circleActionScale",
+    )
+
     Surface(
         modifier = Modifier
             .size(56.dp)
-            .clickableCompat(onClick),
-        shape = androidx.compose.foundation.shape.CircleShape,
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
+        shape = CircleShape,
         color = Background,
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -601,7 +634,3 @@ private fun CircleAction(
 private fun formatDate(millis: Long): String =
     SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(millis))
 
-private fun Modifier.clickableCompat(onClick: () -> Unit): Modifier =
-    this.then(
-        Modifier.clickable(onClick = onClick)
-    )

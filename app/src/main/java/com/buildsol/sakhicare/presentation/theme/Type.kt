@@ -25,19 +25,19 @@ val Typography = Typography(
     displayLarge = TextStyle(
         fontFamily = HeadingFont,
         fontWeight = FontWeight.Bold,
-        fontSize = 40.sp
+        fontSize = 35.sp
     ),
 
     displayMedium = TextStyle(
         fontFamily = HeadingFont,
         fontWeight = FontWeight.Bold,
-        fontSize = 34.sp
+        fontSize = 29.sp
     ),
 
     headlineLarge = TextStyle(
         fontFamily = HeadingFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 30.sp
+        fontSize = 25.sp
     ),
 
     headlineMedium = TextStyle(
@@ -49,7 +49,7 @@ val Typography = Typography(
     titleLarge = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp
+        fontSize = 25.sp
     ),
 
     titleMedium = TextStyle(

@@ -1,31 +1,44 @@
-package com.buildsol.sakhicare.presentation.onboarding
+package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
-import com.buildsol.sakhicare.presentation.theme.Background
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingDimens
 import com.buildsol.sakhicare.presentation.theme.Border
 import com.buildsol.sakhicare.presentation.theme.BlossomPink
 import com.buildsol.sakhicare.presentation.theme.DeepRose
@@ -44,19 +57,28 @@ fun OnboardingTopBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outline),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = "‹",
-            style = MaterialTheme.typography.displayMedium,
-            color = TextPrimary,
-            modifier = Modifier
-                .clickable(onClick = onBack)
-                .padding(horizontal = 8.dp),
-        )
+        // The first page has nowhere to go back to, so fade the affordance out
+        // instead of hard-hiding it — keeps the top bar height stable.
+        AnimatedVisibility(
+            visible = currentPage > 0,
+            enter = fadeIn(tween(OnboardingDimens.TopBarFadeDurationMs)) + scaleIn(),
+            exit = fadeOut(tween(OnboardingDimens.TopBarFadeDurationMs)) + scaleOut(),
+        ) {
+            Text(
+                text = "‹",
+                style = MaterialTheme.typography.displayMedium,
+                color = TextPrimary,
+                modifier = Modifier
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 8.dp),
+            )
+        }
 
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(OnboardingDimens.TopBarItemSpacing))
 
         ProgressBar(
             currentPage = currentPage,
@@ -64,7 +86,7 @@ fun OnboardingTopBar(
             modifier = Modifier.weight(1f),
         )
 
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(OnboardingDimens.TopBarItemSpacing))
 
         Text(
             text = "Skip",
@@ -81,19 +103,25 @@ fun ProgressBar(
     pageCount: Int,
     modifier: Modifier = Modifier,
 ) {
-    val progress = if (pageCount <= 1) 1f
+    val targetProgress = if (pageCount <= 1) 1f
     else ((currentPage + 1).toFloat() / pageCount).coerceIn(0f, 1f)
+
+    val animatedProgress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = OnboardingDimens.ProgressSpring,
+        label = "onboardingProgress",
+    )
 
     Box(
         modifier = modifier
-            .height(5.dp)
+            .height(OnboardingDimens.ProgressBarHeight)
             .clip(CircleShape)
             .background(SurfaceVariant),
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth(progress)
-                .height(5.dp)
+                .fillMaxWidth(animatedProgress)
+                .height(OnboardingDimens.ProgressBarHeight)
                 .clip(CircleShape)
                 .background(
                     Brush.horizontalGradient(
@@ -111,19 +139,37 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val background = if (enabled) {
-        Brush.horizontalGradient(listOf(RosePink, DeepRose))
-    } else {
-        Brush.horizontalGradient(listOf(BlossomPink.copy(alpha = .65f), BlossomPink.copy(alpha = .65f)))
-    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) OnboardingDimens.PressedScale else 1f,
+        animationSpec = OnboardingDimens.PressSpring,
+        label = "buttonScale",
+    )
+    val contentAlpha by animateFloatAsState(
+        targetValue = if (enabled) 1f else OnboardingDimens.DisabledContentAlpha,
+        animationSpec = tween(OnboardingDimens.SelectionTransitionDurationMs),
+        label = "buttonAlpha",
+    )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(OnboardingDimens.ButtonHeight)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                alpha = contentAlpha
+            }
             .clip(CircleShape)
-            .background(background)
-            .clickable(enabled = enabled, onClick = onClick),
+            .background(Brush.horizontalGradient(listOf(RosePink, DeepRose)))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -136,31 +182,70 @@ fun PrimaryButton(
 
 @Composable
 fun SelectionCard(
-    icon: String,
+    icon: Painter,
     title: String,
     description: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val background = if (selected) DeepRose else SurfaceVariant
-    val titleColor = if (selected) Color.White else TextPrimary
-    val bodyColor = if (selected) Color.White.copy(alpha = .9f) else TextSecondary
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) OnboardingDimens.PressedScale else 1f,
+        animationSpec = OnboardingDimens.PressSpring,
+        label = "cardScale",
+    )
+    val background by animateColorAsState(
+        targetValue = if (selected) DeepRose else SurfaceVariant,
+        animationSpec = OnboardingDimens.ColorTween,
+        label = "cardBackground",
+    )
+    val titleColor by animateColorAsState(
+        targetValue = if (selected) Color.White else TextPrimary,
+        animationSpec = OnboardingDimens.ColorTween,
+        label = "cardTitleColor",
+    )
+    val bodyColor by animateColorAsState(
+        targetValue = if (selected) Color.White.copy(alpha = .9f) else TextSecondary,
+        animationSpec = OnboardingDimens.ColorTween,
+        label = "cardBodyColor",
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) Color.White else DeepRose,
+        animationSpec = OnboardingDimens.ColorTween,
+        label = "cardIconColor",
+    )
 
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(MaterialTheme.shapes.large)
             .background(background)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 17.dp),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(
+                horizontal = OnboardingDimens.CardPaddingHorizontal,
+                vertical = OnboardingDimens.CardPaddingVertical,
+            ),
     ) {
         Row(verticalAlignment = Alignment.Top) {
-            Text(
-                text = icon,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.width(32.dp),
+            Icon(
+                painter = icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(OnboardingDimens.SelectionIconSize),
             )
+
+            Spacer(Modifier.width(OnboardingDimens.SpacingSm))
 
             Column(Modifier.weight(1f)) {
                 Text(
@@ -169,7 +254,7 @@ fun SelectionCard(
                     color = titleColor,
                 )
 
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(OnboardingDimens.SpacingXs))
 
                 Text(
                     text = description,
@@ -183,25 +268,42 @@ fun SelectionCard(
 
 @Composable
 fun RadioSelectionCard(
-    icon: String,
+    icon: Painter,
     title: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) DeepRose else Border,
+        animationSpec = OnboardingDimens.ColorTween,
+        label = "radioBorderColor",
+    )
+    val dotScale by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = OnboardingDimens.DotPopSpring,
+        label = "radioDotScale",
+    )
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(SurfaceVariant)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 19.dp),
+            .padding(
+                horizontal = OnboardingDimens.CardPaddingHorizontal,
+                vertical = OnboardingDimens.RadioCardPaddingVertical,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = icon,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.width(42.dp),
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = if (selected) DeepRose else TextSecondary,
+            modifier = Modifier
+                .width(OnboardingDimens.RadioSlotWidth)
+                .size(OnboardingDimens.RadioIconSize),
         )
 
         Text(
@@ -213,19 +315,21 @@ fun RadioSelectionCard(
 
         Box(
             modifier = Modifier
-                .size(28.dp)
-                .border(2.dp, if (selected) DeepRose else Border, CircleShape)
+                .size(OnboardingDimens.RadioCircleSize)
+                .border(2.dp, borderColor, CircleShape)
                 .padding(5.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            if (selected) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .size(14.dp)
-                        .clip(CircleShape)
-                        .background(DeepRose)
-                )
-            }
+            Box(
+                Modifier
+                    .size(OnboardingDimens.RadioDotSize)
+                    .graphicsLayer {
+                        scaleX = dotScale
+                        scaleY = dotScale
+                    }
+                    .clip(CircleShape)
+                    .background(DeepRose)
+            )
         }
     }
 }
@@ -251,7 +355,7 @@ fun DecorativePinkBackground(
             modifier = Modifier
                 .size(260.dp)
                 .align(Alignment.TopStart)
-                .offsetCompat(x = (-120).dp, y = (-100).dp)
+                .offset(x = (-120).dp, y = (-100).dp)
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
@@ -268,7 +372,7 @@ fun DecorativePinkBackground(
             modifier = Modifier
                 .size(330.dp)
                 .align(Alignment.BottomEnd)
-                .offsetCompat(x = 120.dp, y = 100.dp)
+                .offset(x = 120.dp, y = 100.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
@@ -284,7 +388,3 @@ fun DecorativePinkBackground(
         content()
     }
 }
-
-// Kept as a tiny helper so the decorative background does not require Canvas.
-private fun Modifier.offsetCompat(x: androidx.compose.ui.unit.Dp, y: androidx.compose.ui.unit.Dp): Modifier =
-    this.offset(x, y)

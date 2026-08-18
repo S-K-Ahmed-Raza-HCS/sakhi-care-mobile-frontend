@@ -1,22 +1,31 @@
-package com.buildsol.sakhicare.presentation.onboarding
+package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingDimens
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingEvent
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingPage
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingUiState
+import com.buildsol.sakhicare.presentation.onboarding.OnboardingViewModel
 
 @Composable
 fun OnboardingRoute(
-    modifier:Modifier,
+    modifier: Modifier,
     viewModel: OnboardingViewModel,
     onFinished: (OnboardingUiState) -> Unit = {},
 ) {
@@ -26,16 +35,19 @@ fun OnboardingRoute(
         modifier = modifier,
         state = state,
         onEvent = { event ->
-            if (event is OnboardingEvent.AllowNotifications ||
-                event is OnboardingEvent.NotNowNotifications
-            ) {
-                viewModel.onEvent(event)
+            viewModel.onEvent(event)
 
-                if (state.currentPage == state.pages.lastIndex) {
-                    onFinished(state)
-                }
-            } else {
-                viewModel.onEvent(event)
+            // NOTIFICATIONS is structurally always the last page produced by
+            // pagesFor() (see OnboardingViewModel), so an Allow/Not-Now decision
+            // always means onboarding is complete. We read viewModel.uiState.value
+            // here (the fresh post-update state) rather than the `state` captured
+            // by this lambda, which would otherwise be one step stale.
+            val isNotificationDecision =
+                event is OnboardingEvent.AllowNotifications ||
+                    event is OnboardingEvent.NotNowNotifications
+
+            if (isNotificationDecision) {
+                onFinished(viewModel.uiState.value)
             }
         },
     )
@@ -54,7 +66,13 @@ fun OnboardingScreen(
 
     LaunchedEffect(state.currentPage, state.pages) {
         if (pagerState.currentPage != state.currentPage) {
-            pagerState.animateScrollToPage(state.currentPage)
+            pagerState.animateScrollToPage(
+                page = state.currentPage,
+                animationSpec = tween(
+                    durationMillis = OnboardingDimens.PageTransitionDurationMs,
+                    easing = FastOutSlowInEasing,
+                ),
+            )
         }
     }
 
@@ -66,10 +84,29 @@ fun OnboardingScreen(
         }
     }
 
-    Box(
+    Column(
         modifier = modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .border(1.dp,Color.Green),
     ) {
+
+        // Top navigation belongs outside individual page implementations so it remains
+        // consistent throughout the dynamic flow.
+        OnboardingTopBar(
+            currentPage = state.currentPage,
+            pageCount = state.pages.size,
+            onBack = { onEvent(OnboardingEvent.Back) },
+            onSkip = { onEvent(OnboardingEvent.Skip) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, Color.Red)
+                .padding(
+                    horizontal = OnboardingDimens.ScreenPaddingHorizontal,
+                    vertical = OnboardingDimens.ScreenPaddingVertical - 4.dp,
+                ),
+        )
+
+
         HorizontalPager(
             state = pagerState,
             userScrollEnabled = false,
@@ -82,17 +119,6 @@ fun OnboardingScreen(
             )
         }
 
-        // Top navigation belongs outside individual page implementations so it remains
-        // consistent throughout the dynamic flow.
-        OnboardingTopBar(
-            currentPage = state.currentPage,
-            pageCount = state.pages.size,
-            onBack = { onEvent(OnboardingEvent.Back) },
-            onSkip = { onEvent(OnboardingEvent.Skip) },
-            modifier = androidx.compose.ui.Modifier
-                .fillMaxWidth()
-                .then(androidx.compose.ui.Modifier.padding(horizontal = 24.dp, vertical = 18.dp)),
-        )
     }
 }
 
