@@ -57,8 +57,7 @@ fun OnboardingTopBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The first page has nowhere to go back to, so fade the affordance out
@@ -335,22 +334,14 @@ fun RadioSelectionCard(
 }
 
 @Composable
-fun DecorativePinkBackground(
+fun DecorativeAccents(
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFFF8C5D8),
-                        Color(0xFFF4B0CB),
-                        Color(0xFFEFA0C0),
-                    )
-                )
-            ),
-    ) {
+    // Purely decorative — no background fill of its own. The screen background
+    // is owned once by the root Box in OnboardingScreen.kt; this just layers two
+    // soft brand-color blobs on top of it for the hero-style pages. Both blobs
+    // are sourced from the actual theme palette rather than invented hex values.
+    Box(modifier = modifier) {
         Box(
             modifier = Modifier
                 .size(260.dp)
@@ -377,14 +368,12 @@ fun DecorativePinkBackground(
                 .background(
                     Brush.radialGradient(
                         listOf(
-                            BlossomPink.copy(alpha = .75f),
-                            RosePink.copy(alpha = .20f),
+                            BlossomPink.copy(alpha = .35f),
+                            RosePink.copy(alpha = .12f),
                             Color.Transparent,
                         )
                     )
                 )
         )
-
-        content()
     }
 }

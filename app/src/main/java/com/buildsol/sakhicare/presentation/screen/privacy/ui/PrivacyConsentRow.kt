@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import com.buildsol.sakhicare.domain.model.PrivacyConsentUiItem
 
@@ -51,13 +52,8 @@ fun PrivacyConsentRow(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (consent.showOptionalLabel) {
-                        OptionalLabel()
-                        Spacer(modifier = Modifier.size(6.dp))
-                    }
-
                     Text(
-                        text = consent.text,
+                        text = if(consent.showOptionalLabel) optionalAnnotatedString(consent.text) else buildAnnotatedString {append(consent.text)},
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                         lineHeight = MaterialTheme.typography.bodyMedium.lineHeight

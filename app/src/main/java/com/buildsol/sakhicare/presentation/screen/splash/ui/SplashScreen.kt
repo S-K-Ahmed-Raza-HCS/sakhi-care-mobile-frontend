@@ -68,9 +68,7 @@ fun SplashScreen (
 
     LaunchedEffect(Unit) {
         viewModel.isReady.collect {
-            if(it){
-                onSplashFinished()
-            }
+
         }
     }
     val colors = listOf(
@@ -96,7 +94,6 @@ fun SplashScreen (
         delay(200.milliseconds)
         subtitleVisible = true
         delay(1800.milliseconds) // hold before navigating away
-        onSplashFinished()
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

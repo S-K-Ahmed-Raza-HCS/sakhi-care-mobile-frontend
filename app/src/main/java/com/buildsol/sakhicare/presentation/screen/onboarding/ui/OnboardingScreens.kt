@@ -1,7 +1,6 @@
 package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -24,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,49 +93,53 @@ fun FamilyRelationshipScreen(
     state: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(OnboardingDimens.ScreenPaddingHorizontal),
-    ) {
-        ScreenHeader(
-            title = "Who are you logging for?",
-            subtitle = "Select your relationship to personalize entry labels.\nNo separate medical profile will be created.",
-            color = DeepRose,
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        DecorativeAccents(modifier = Modifier.fillMaxSize())
 
-        Spacer(Modifier.height(OnboardingDimens.SpacingXl))
-
-        OnboardingContent.relationshipOptions.forEachIndexed { index, option ->
-            RadioSelectionCard(
-                icon = painterResource(option.iconRes),
-                title = option.title,
-                selected = state.relationship == option.relationship,
-                onClick = {
-                    onEvent(OnboardingEvent.RelationshipSelected(option.relationship))
-                },
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(OnboardingDimens.ScreenPaddingHorizontal),
+        ) {
+            ScreenHeader(
+                title = "Who are you logging for?",
+                subtitle = "Select your relationship to personalize entry labels.\nNo separate medical profile will be created.",
+                color = DeepRose,
             )
 
-            if (index != OnboardingContent.relationshipOptions.lastIndex) {
-                Spacer(Modifier.height(OnboardingDimens.CardSpacing))
+            Spacer(Modifier.height(OnboardingDimens.SpacingXl))
+
+            OnboardingContent.relationshipOptions.forEachIndexed { index, option ->
+                RadioSelectionCard(
+                    icon = painterResource(option.iconRes),
+                    title = option.title,
+                    selected = state.relationship == option.relationship,
+                    onClick = {
+                        onEvent(OnboardingEvent.RelationshipSelected(option.relationship))
+                    },
+                )
+
+                if (index != OnboardingContent.relationshipOptions.lastIndex) {
+                    Spacer(Modifier.height(OnboardingDimens.CardSpacing))
+                }
             }
+
+            Spacer(Modifier.height(OnboardingDimens.SpacingLg))
+
+            Text(
+                text = "\uD83D\uDD12  Your logs remain private to your account.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = DeepRose,
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            PrimaryButton(
+                text = "Continue",
+                enabled = state.canContinue,
+                onClick = { onEvent(OnboardingEvent.Next) },
+            )
         }
-
-        Spacer(Modifier.height(OnboardingDimens.SpacingLg))
-
-        Text(
-            text = "\uD83D\uDD12  Your logs remain private to your account.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = DeepRose,
-        )
-
-        Spacer(Modifier.weight(1f))
-
-        PrimaryButton(
-            text = "Continue",
-            enabled = state.canContinue,
-            onClick = { onEvent(OnboardingEvent.Next) },
-        )
     }
 }
 
@@ -144,7 +148,8 @@ fun OrganizationCodeScreen(
     state: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    DecorativeScreen {
+    Box(modifier = Modifier.fillMaxSize()) {
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -152,8 +157,8 @@ fun OrganizationCodeScreen(
         ) {
             ScreenHeader(
                 title = "Enter your organization\ncode",
-                subtitle = "Joined through an NGO, employer, or local wellness\nprogram? Add the code they shared with you to\nunlock your program benefits.",
-                color = DeepRose,
+                subtitle = "Joined through an NGO, employer, or local wellness program? Add the code they shared with you to unlock your program benefits.",
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             Spacer(Modifier.height(OnboardingDimens.SpacingXxl - OnboardingDimens.SpacingXs))
@@ -161,13 +166,13 @@ fun OrganizationCodeScreen(
             Text(
                 text = "Organization or partner code",
                 style = MaterialTheme.typography.titleMedium,
-                color = DeepRose,
             )
 
             Spacer(Modifier.height(OnboardingDimens.SpacingSm))
 
             OutlinedTextField(
                 value = state.organizationCode,
+                textStyle = MaterialTheme.typography.titleLarge,
                 onValueChange = {
                     onEvent(OnboardingEvent.OrganizationCodeChanged(it.uppercase()))
                 },
@@ -183,6 +188,9 @@ fun OrganizationCodeScreen(
                 },
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = DeepRose
+                )
             )
 
             Spacer(Modifier.height(OnboardingDimens.SpacingSm))
@@ -196,7 +204,7 @@ fun OrganizationCodeScreen(
             Spacer(Modifier.weight(1f))
 
             PrimaryButton(
-                text = "Insert your organization code",
+                text = "Insert Code",
                 enabled = state.canContinue,
                 onClick = { onEvent(OnboardingEvent.Next) },
             )
@@ -212,7 +220,7 @@ fun StartingPointScreen(
 ) {
     StandardScreen(
         title = "Let\u2019s set your starting point",
-        subtitle = "This helps Sakhi personalize your cycle calendar. You can\nedit these anytime.",
+        subtitle = "This helps Sakhi personalize your cycle calendar. You can edit these anytime.",
         bottom = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 PrimaryButton(
@@ -233,7 +241,7 @@ fun StartingPointScreen(
     ) {
         Text(
             text = "Last period start date *",
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             color = TextPrimary,
         )
 
@@ -254,6 +262,8 @@ fun StartingPointScreen(
                     painter = painterResource(R.drawable.sakhi_care_flower),
                     contentDescription = null,
                     tint = DeepRose,
+                    modifier = Modifier.
+                        size(25.dp)
                 )
                 Spacer(Modifier.width(OnboardingDimens.CardSpacing))
                 Text(
@@ -478,12 +488,10 @@ private fun StandardScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .border(1.dp , Color.Red)
             .padding(
                 horizontal = OnboardingDimens.ScreenPaddingHorizontal,
                 vertical = OnboardingDimens.ScreenPaddingVertical,
-            )
-            .border(1.dp,Color.Green),
+            ),
         // Hero-style screens (icon + headline, no form fields) read better centered;
         // form screens keep their natural start alignment. Callers opt in explicitly
         // via `centerContent` rather than this being inferred implicitly.
@@ -521,16 +529,6 @@ private fun StandardScreen(
 }
 
 @Composable
-private fun DecorativeScreen(
-    content: @Composable () -> Unit,
-) {
-    DecorativePinkBackground(
-        modifier = Modifier.fillMaxSize(),
-        content = content,
-    )
-}
-
-@Composable
 private fun ScreenHeader(
     title: String,
     subtitle: String,
@@ -561,7 +559,7 @@ private fun LengthSelector(
     Column {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             color = TextPrimary,
         )
 
@@ -578,7 +576,7 @@ private fun LengthSelector(
             ) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
                     modifier = Modifier
                         .weight(1f)
@@ -608,7 +606,7 @@ private fun CircleAction(
 
     Surface(
         modifier = Modifier
-            .size(56.dp)
+            .size(36.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -633,4 +631,3 @@ private fun CircleAction(
 
 private fun formatDate(millis: Long): String =
     SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(millis))
-

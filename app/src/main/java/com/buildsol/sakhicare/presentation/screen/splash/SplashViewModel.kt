@@ -18,8 +18,7 @@ class SplashViewModel @Inject constructor() : ViewModel() {
 
     init {
         viewModelScope.launch {
-            delay(2000.milliseconds)
-            _isReady.emit(true)
+            delay(10000.milliseconds)
         }
     }
 

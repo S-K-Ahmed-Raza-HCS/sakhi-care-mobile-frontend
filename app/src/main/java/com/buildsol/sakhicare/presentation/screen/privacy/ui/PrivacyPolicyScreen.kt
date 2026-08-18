@@ -68,7 +68,7 @@ private fun PrivacyPolicyScreen(
 
         Text(
             text = uiState.title,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.displayLarge,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center

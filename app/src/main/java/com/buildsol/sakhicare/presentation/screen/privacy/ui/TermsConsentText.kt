@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -48,4 +49,26 @@ fun TermsConsentText(
         lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
         modifier = modifier
     )
+}
+
+@Composable
+fun optionalAnnotatedString(text: String): AnnotatedString {
+    return buildAnnotatedString {
+
+
+        withStyle(
+            SpanStyle(
+                color = MaterialTheme.colorScheme.primary,
+                background = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+            )
+        ) {
+            append("Optional")
+        }
+
+        append(" ")
+
+        append(text)
+
+
+    }
 }

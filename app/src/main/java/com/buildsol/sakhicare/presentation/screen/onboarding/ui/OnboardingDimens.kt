@@ -13,8 +13,8 @@ import androidx.compose.animation.core.tween
  */
 object OnboardingDimens {
     // Layout
-    val ScreenPaddingHorizontal = 24.dp
-    val ScreenPaddingVertical = 18.dp
+    val ScreenPaddingHorizontal = 12.dp
+    val ScreenPaddingVertical = 15.dp
 
     // Spacing scale
     val SpacingXs = 6.dp
@@ -36,7 +36,7 @@ object OnboardingDimens {
     val HeroIconSize = 72.dp
 
     val SelectionIconSize = 28.dp
-    val RadioIconSize = 24.dp
+    val RadioIconSize = 28.dp // matches SelectionIconSize so icon weight feels consistent across both card types
     val RadioSlotWidth = 42.dp
     val RadioCircleSize = 28.dp
     val RadioDotSize = 14.dp
