@@ -6,7 +6,7 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 class FakeEntitlementApiService(
-    private val mockIsPremium: Boolean = false   // flip this to test premium UI
+    private val mockIsPremium: Boolean = false
 ) : EntitlementApiService {
     override suspend fun getEntitlement(token: String): EntitlementDto {
         delay(300.milliseconds)

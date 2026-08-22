@@ -14,10 +14,6 @@ object MockPrivacyDataProvider {
         screenKey = "PRIVACY_POLICY_SCREEN",
         version = 1,
         components = listOf(
-
-            // ---------------------------------------------------------
-            // Header
-            // ---------------------------------------------------------
             PrivacyComponentDto(
                 id = "c1a01b23-7a91-492e-9d22-123456789abc",
                 type = "HEADER_TITLE",
@@ -36,9 +32,6 @@ object MockPrivacyDataProvider {
                 }
             ),
 
-            // ---------------------------------------------------------
-            // Terms checkbox
-            // ---------------------------------------------------------
             PrivacyComponentDto(
                 id = "c2b01b23-7a91-492e-9d22-987654321def",
                 type = "PRIVACY_CHECKBOX",
@@ -64,9 +57,6 @@ object MockPrivacyDataProvider {
                 }
             ),
 
-            // ---------------------------------------------------------
-            // Privacy checkbox
-            // ---------------------------------------------------------
             PrivacyComponentDto(
                 id = "c3b01b23-7a91-492e-9d22-111111111111",
                 type = "PRIVACY_CHECKBOX",
@@ -91,10 +81,6 @@ object MockPrivacyDataProvider {
                     )
                 }
             ),
-
-            // ---------------------------------------------------------
-            // Marketing checkbox
-            // ---------------------------------------------------------
             PrivacyComponentDto(
                 id = "c4b01b23-7a91-492e-9d22-222222222222",
                 type = "PRIVACY_CHECKBOX",
@@ -112,9 +98,7 @@ object MockPrivacyDataProvider {
                 }
             ),
 
-            // ---------------------------------------------------------
-            // Accept button
-            // ---------------------------------------------------------
+
             PrivacyComponentDto(
                 id = "c5e01b23-7a91-492e-9d22-321987654333",
                 type = "ACTION_BUTTON",
@@ -132,9 +116,6 @@ object MockPrivacyDataProvider {
                 }
             ),
 
-            // ---------------------------------------------------------
-            // Rich consent tile
-            // ---------------------------------------------------------
             PrivacyComponentDto(
                 id = "c6f01b23-7a91-492e-9d22-111111111111",
                 type = "CHECKBOX_CONSENT_TILE",

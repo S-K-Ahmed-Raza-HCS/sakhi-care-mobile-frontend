@@ -7,11 +7,7 @@ import com.buildsol.sakhicare.data.remote.dto.MoodLogDto
 import com.buildsol.sakhicare.data.remote.dto.PainLogDto
 import com.buildsol.sakhicare.data.remote.dto.ProfileDto
 
-/**
- * Seed data for the fake API layer — realistic-looking period-tracker history
- * so screens (calendar, insights, trend graphs) have something to render
- * while the real backend isn't ready yet.
- */
+
 object MockDataProvider {
 
     private const val DAY = 24 * 60 * 60 * 1000L

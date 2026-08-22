@@ -1,4 +1,4 @@
-package com.buildsol.sakhicare.presentation.onboarding
+package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
 sealed interface OnboardingEvent {
     data class UsageSelected(val usage: OnboardingUsage) : OnboardingEvent

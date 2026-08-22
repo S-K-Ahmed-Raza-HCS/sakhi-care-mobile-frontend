@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
-import com.buildsol.sakhicare.presentation.onboarding.OnboardingDimens
 import com.buildsol.sakhicare.presentation.theme.Border
 import com.buildsol.sakhicare.presentation.theme.BlossomPink
 import com.buildsol.sakhicare.presentation.theme.DeepRose
@@ -60,17 +61,14 @@ fun OnboardingTopBar(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The first page has nowhere to go back to, so fade the affordance out
-        // instead of hard-hiding it — keeps the top bar height stable.
         AnimatedVisibility(
             visible = currentPage > 0,
             enter = fadeIn(tween(OnboardingDimens.TopBarFadeDurationMs)) + scaleIn(),
             exit = fadeOut(tween(OnboardingDimens.TopBarFadeDurationMs)) + scaleOut(),
         ) {
-            Text(
-                text = "‹",
-                style = MaterialTheme.typography.displayMedium,
-                color = TextPrimary,
+            Icon(
+                imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                contentDescription = "Back",
                 modifier = Modifier
                     .clickable(onClick = onBack)
                     .padding(horizontal = 8.dp),
@@ -110,6 +108,7 @@ fun ProgressBar(
         animationSpec = OnboardingDimens.ProgressSpring,
         label = "onboardingProgress",
     )
+
 
     Box(
         modifier = modifier

@@ -23,7 +23,6 @@ class FakeAuthApiService : AuthApiService {
 
     override suspend fun login(body: LoginRequestDto): AuthResponseDto {
         delay(600.milliseconds)
-        // simulate a bad-password case for testing error handling
         if (body.password == "wrongpass") throw Exception("401: invalid credentials")
         return AuthResponseDto(
             userId = MockDataProvider.MOCK_PROFILE_ID,

@@ -1,13 +1,9 @@
-package com.buildsol.sakhicare.presentation.onboarding
+package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
 import androidx.annotation.DrawableRes
 import com.buildsol.sakhicare.R
 
-/**
- * Content model for a single "usage type" card on the UsageScreen.
- * Adding a new OnboardingUsage value only requires adding an entry to
- * [OnboardingContent.usageOptions] below — UsageScreen itself needs no changes.
- */
+
 data class UsageOption(
     val usage: OnboardingUsage,
     @param:DrawableRes val iconRes: Int,
@@ -15,20 +11,14 @@ data class UsageOption(
     val description: String,
 )
 
-/**
- * Content model for a single relationship card on the FamilyRelationshipScreen.
- */
+
 data class RelationshipOption(
     val relationship: FamilyRelationship,
     @param:DrawableRes val iconRes: Int,
     val title: String,
 )
 
-/**
- * TODO: the drawable ids below are placeholders. Add matching vector assets under
- * res/drawable (e.g. via Image Asset / Vector Asset Studio) using these exact names,
- * or rename these references to whichever icons already exist in the project.
- */
+
 object OnboardingContent {
 
     val usageOptions: List<UsageOption> = listOf(

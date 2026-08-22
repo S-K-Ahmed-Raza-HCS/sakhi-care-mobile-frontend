@@ -12,42 +12,38 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Query
 
-/**
- * Hit ONLY by the background sync worker — not by ViewModels/repositories directly
- * for foreground reads (those always read Room). Mirrors the video's pattern of
- * keeping sync separate from live CRUD, extended across all 5 log entity types.
- */
+
 interface SyncApiService {
 
-    // ---- Cycles ----
+    // Cycles
     @POST("sync/cycles")
     suspend fun pushCycles(@Header("Authorization") token: String, @Body items: List<CycleDto>): SyncResponseDto
 
     @GET("sync/cycles")
     suspend fun pullCycles(@Header("Authorization") token: String, @Query("since") since: Long): List<CycleDto>
 
-    // ---- Mood logs ----
+    // Mood logs
     @POST("sync/mood-logs")
     suspend fun pushMoodLogs(@Header("Authorization") token: String, @Body items: List<MoodLogDto>): SyncResponseDto
 
     @GET("sync/mood-logs")
     suspend fun pullMoodLogs(@Header("Authorization") token: String, @Query("since") since: Long): List<MoodLogDto>
 
-    // ---- Flow (pad count) logs ----
+    //  Flow (pad count) logs
     @POST("sync/flow-logs")
     suspend fun pushFlowLogs(@Header("Authorization") token: String, @Body items: List<FlowLogDto>): SyncResponseDto
 
     @GET("sync/flow-logs")
     suspend fun pullFlowLogs(@Header("Authorization") token: String, @Query("since") since: Long): List<FlowLogDto>
 
-    // ---- Discharge logs ----
+    // Discharge logs
     @POST("sync/discharge-logs")
     suspend fun pushDischargeLogs(@Header("Authorization") token: String, @Body items: List<DischargeLogDto>): SyncResponseDto
 
     @GET("sync/discharge-logs")
     suspend fun pullDischargeLogs(@Header("Authorization") token: String, @Query("since") since: Long): List<DischargeLogDto>
 
-    // ---- Pain logs ----
+    //Pain logs
     @POST("sync/pain-logs")
     suspend fun pushPainLogs(@Header("Authorization") token: String, @Body items: List<PainLogDto>): SyncResponseDto
 

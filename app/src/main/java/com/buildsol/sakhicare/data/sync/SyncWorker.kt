@@ -4,12 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 
-/**
- * Keep synchronization logic in SyncManager.
- *
- * Because SyncManager/AuthTokenProvider are constructor dependencies, provide
- * this Worker through your existing DI WorkerFactory.
- */
+
 class SyncWorker(
     appContext: Context,
     workerParams: WorkerParameters,

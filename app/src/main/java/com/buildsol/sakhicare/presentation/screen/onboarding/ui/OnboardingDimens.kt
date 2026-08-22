@@ -1,16 +1,13 @@
-package com.buildsol.sakhicare.presentation.onboarding
+package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Color
 
-/**
- * Single source of truth for spacing / sizing across the onboarding flow.
- * Nothing here is screen-specific — if a value is only used once, it can stay
- * a local literal; anything reused across two or more composables belongs here.
- */
+
 object OnboardingDimens {
     // Layout
     val ScreenPaddingHorizontal = 12.dp
@@ -71,7 +68,7 @@ object OnboardingDimens {
         stiffness = Spring.StiffnessMedium,
     )
 
-    val ColorTween = tween<androidx.compose.ui.graphics.Color>(
+    val ColorTween = tween<Color>(
         durationMillis = SelectionTransitionDurationMs,
     )
 }

@@ -39,10 +39,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.buildsol.sakhicare.R
-import com.buildsol.sakhicare.presentation.onboarding.OnboardingContent
-import com.buildsol.sakhicare.presentation.onboarding.OnboardingDimens
-import com.buildsol.sakhicare.presentation.onboarding.OnboardingEvent
-import com.buildsol.sakhicare.presentation.onboarding.OnboardingUiState
 import com.buildsol.sakhicare.presentation.theme.Background
 import com.buildsol.sakhicare.presentation.theme.DeepRose
 import com.buildsol.sakhicare.presentation.theme.RosePink

@@ -1,6 +1,10 @@
 package com.buildsol.sakhicare.presentation.onboarding
 
 import androidx.lifecycle.ViewModel
+import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingEvent
+import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingPage
+import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingUiState
+import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingUsage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
