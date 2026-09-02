@@ -16,7 +16,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.buildsol.sakhicare.presentation.screen.login.ui.AuthMode
+
 
 @Composable
 fun AuthHeader(

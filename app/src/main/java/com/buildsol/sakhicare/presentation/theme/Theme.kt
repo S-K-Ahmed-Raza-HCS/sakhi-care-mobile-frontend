@@ -88,6 +88,7 @@ fun rememberWindowSize(): WindowSize {
     }
 }
 
+
 @Immutable
 data class TextSizes(
     val caption: TextUnit,
@@ -241,6 +242,7 @@ fun SakhiCareTheme(
         LocalTextSizes provides textSizes,
         LocalIconSizes provides iconSizes
     ) {
+
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             typography = Typography,

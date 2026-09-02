@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.presentation.onboarding
 
 import androidx.lifecycle.ViewModel
+import com.buildsol.sakhicare.core.presentation.app.AppViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingEvent
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingPage
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingUiState
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.update
 
 
 @HiltViewModel
-class OnboardingViewModel@Inject constructor(): ViewModel() {
+class OnboardingViewModel@Inject constructor(): AppViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()

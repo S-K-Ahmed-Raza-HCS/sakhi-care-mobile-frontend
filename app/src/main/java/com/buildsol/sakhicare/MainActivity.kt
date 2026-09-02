@@ -11,8 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.rememberNavBackStack
-import com.buildsol.sakhicare.presentation.navigation.AppDestination
-import com.buildsol.sakhicare.presentation.navigation.SakhiCareNavigation
+import com.buildsol.sakhicare.core.navigation.AppDestination
+import com.buildsol.sakhicare.core.navigation.SakhiCareNavigation
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -24,14 +24,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val backStack = rememberNavBackStack(
-                AppDestination.Splash)
+                AppDestination.FertileDayView)
             SakhiCareTheme {
                 Scaffold(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background),
                 ) { innerPadding ->
-                    SakhiCareNavigation(modifier = Modifier.padding(innerPadding),backstack = backStack)
+                    SakhiCareNavigation(
+                        modifier = Modifier.padding(innerPadding),
+                        backstack = backStack,
+                        onSetUiState = {}
+                    )
                 }
             }
         }
