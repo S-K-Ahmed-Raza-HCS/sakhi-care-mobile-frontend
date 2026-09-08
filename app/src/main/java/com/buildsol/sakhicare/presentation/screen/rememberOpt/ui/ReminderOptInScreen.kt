@@ -62,7 +62,7 @@ fun ReminderOptInScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(10.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         OnboardingStepHeader(

@@ -19,6 +19,8 @@ import com.buildsol.sakhicare.presentation.screen.padlog.PadLogViewModel
 import com.buildsol.sakhicare.presentation.screen.padlog.ui.PadLogScreen
 import com.buildsol.sakhicare.presentation.screen.privacy.PrivacyPolicyViewModel
 import com.buildsol.sakhicare.presentation.screen.privacy.ui.PrivacyPolicyScreen
+import com.buildsol.sakhicare.presentation.screen.rememberOpt.ReminderOptInViewModel
+import com.buildsol.sakhicare.presentation.screen.rememberOpt.ui.ReminderOptInScreen
 import com.buildsol.sakhicare.presentation.screen.splash.SplashViewModel
 import com.buildsol.sakhicare.presentation.screen.splash.ui.SplashScreen
 import com.buildsol.sakhicare.presentation.screen.trackingPrefence.TrackingPreferencesViewModel
@@ -95,7 +97,7 @@ fun SakhiCareNavigation(
 
             entry<AppDestination.TrackingPreferences>{
                 TrackingPreferencesScreen(
-                    onContinue = {backstack.add(AppDestination.WhatSakhiDoes)},
+                    onContinue = {backstack.add(AppDestination.EstimateFertileWay)},
                     modifier = modifier,
                     onBack = {},
                     viewModel = appViewModel<TrackingPreferencesViewModel> (
@@ -106,8 +108,9 @@ fun SakhiCareNavigation(
 
             entry<AppDestination.FertileDayView>{
                 FertileDayView(
-                    onReady = {backstack.add(AppDestination.EstimateFertileWay)},
+                    onContinue = {backstack.add(AppDestination.ReminderOptIn)},
                     modifier = modifier,
+                    onBackClick = {backstack.remove(AppDestination.FertileDayView)},
                     viewModel = appViewModel<FertileDayViewModel> (
                         onSetAppUiState = onSetUiState
                     )
@@ -121,15 +124,22 @@ fun SakhiCareNavigation(
                         onSetAppUiState = onSetUiState
                     ),
                     onShowFertileView = {backstack.add(AppDestination.FertileDayView)},
-                    onSkip = {backstack.add(AppDestination.FertileDayView)},
+                    onSkip = {backstack.add(AppDestination.ReminderOptIn)},
                     onBackClick = {}
                 )
             }
 
-
-
-
-
+            entry<AppDestination.ReminderOptIn> {
+                ReminderOptInScreen(
+                    modifier = modifier,
+                    onBackClick = { backstack.remove(AppDestination.ReminderOptIn) },
+                    onRemindersEnabled = { backstack.add(AppDestination.FertileDayView) },
+                    onSkip = { },
+                    viewModel = appViewModel<ReminderOptInViewModel> (
+                        onSetAppUiState = onSetUiState
+                    )
+                )
+            }
         },
     )
 }

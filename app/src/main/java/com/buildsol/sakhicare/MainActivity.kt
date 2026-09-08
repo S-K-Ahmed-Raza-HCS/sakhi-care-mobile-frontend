@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val backStack = rememberNavBackStack(
-                AppDestination.FertileDayView)
+                AppDestination.WhatSakhiDoes)
             SakhiCareTheme {
                 Scaffold(
                     modifier = Modifier

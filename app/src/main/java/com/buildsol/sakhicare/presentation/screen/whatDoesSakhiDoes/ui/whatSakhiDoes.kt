@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,17 +39,12 @@ fun WhatSakhiDoes(
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WhatSakhiDoesViewModel,
-    onContinueClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        viewModel.navigateNext.collect { onContinue() }
-    }
-
     WhatSakhiDoesContent(
         uiState = uiState,
-        onContinueClick = onContinueClick,
+        onContinueClick = onContinue,
         modifier = modifier,
         onFeatureClicked = viewModel::onClick
     )

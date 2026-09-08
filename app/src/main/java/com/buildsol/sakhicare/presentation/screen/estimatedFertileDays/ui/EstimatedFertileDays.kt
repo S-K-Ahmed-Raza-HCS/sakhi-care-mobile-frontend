@@ -22,16 +22,8 @@ import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.ui.LogoBadge
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.ui.OnboardingContinueButton
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.ui.OnboardingStepHeader
 import com.buildsol.sakhicare.presentation.theme.TextSecondary
+import androidx.compose.foundation.Image
 
-/**
- * Fixes vs. the version you had:
- * - `onBackClick` was accepted as a parameter but never used — the header
- *   was always called with `onBackClick = null`. Now it's forwarded.
- * - `totalSteps` was 4; your mockup shows "Step 4 / 5", so it's 5.
- * - "Yes, show me" and "Not now" did nothing (`onClick = {}`) and `viewModel`
- *   was unused. Both now call the ViewModel, whose events are collected and
- *   turned into the two navigation callbacks below.
- */
 @Composable
 fun EstimatedFertileDays(
     onBackClick: () -> Unit,
@@ -52,7 +44,7 @@ fun EstimatedFertileDays(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(10.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         OnboardingStepHeader(
@@ -82,7 +74,7 @@ fun EstimatedFertileDays(
         Spacer(modifier = Modifier.weight(1f))
 
         OnboardingContinueButton(onClick = viewModel::onShowMeClick) {
-            Icon(
+            Image(
                 painter = painterResource(R.drawable.ic_cherry_blossom),
                 contentDescription = "Cherry Blossom",
                 modifier = Modifier.padding(start = 8.dp),
@@ -91,7 +83,11 @@ fun EstimatedFertileDays(
         }
         Spacer(modifier = Modifier.height(15.dp))
         TextButton(onClick = viewModel::onNotNowClick) {
-            Text(text = "Not now")
+            Text(
+                text = "Not now",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+            )
         }
 
         Spacer(modifier = Modifier.weight(1f))
