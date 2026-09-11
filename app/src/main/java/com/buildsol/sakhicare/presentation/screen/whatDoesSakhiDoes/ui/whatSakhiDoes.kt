@@ -28,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buildsol.sakhicare.R
+import com.buildsol.sakhicare.presentation.component.OnboardingScreenLayout
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.WhatSakhiDoesUiState
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.WhatSakhiDoesViewModel
 import com.buildsol.sakhicare.presentation.theme.SurfaceVariant
@@ -42,12 +43,19 @@ fun WhatSakhiDoes(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    WhatSakhiDoesContent(
-        uiState = uiState,
-        onContinueClick = onContinue,
-        modifier = modifier,
-        onFeatureClicked = viewModel::onClick
-    )
+    OnboardingScreenLayout(
+        currentStep = uiState.currentStep,
+        totalSteps = uiState.totalSteps,
+        onBackClick = null, // No back button on this step
+        onContinueClick = onContinue
+    ) {
+        WhatSakhiDoesContent(
+            uiState = uiState,
+            onFeatureClicked = viewModel::onClick,
+            modifier = modifier,
+            onContinueClick = onContinue
+        )
+    }
 }
 
 @Composable

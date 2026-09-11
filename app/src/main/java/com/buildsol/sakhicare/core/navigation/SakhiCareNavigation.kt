@@ -25,6 +25,10 @@ import com.buildsol.sakhicare.presentation.screen.splash.SplashViewModel
 import com.buildsol.sakhicare.presentation.screen.splash.ui.SplashScreen
 import com.buildsol.sakhicare.presentation.screen.trackingPrefence.TrackingPreferencesViewModel
 import com.buildsol.sakhicare.presentation.screen.trackingPrefence.ui.TrackingPreferencesScreen
+import com.buildsol.sakhicare.presentation.screen.cramplog.CrampLogViewModel
+import com.buildsol.sakhicare.presentation.screen.cramplog.ui.CrampLogScreen
+import com.buildsol.sakhicare.presentation.screen.symptomlog.SymptomLogViewModel
+import com.buildsol.sakhicare.presentation.screen.symptomlog.SymptomLogScreen
 import com.buildsol.sakhicare.presentation.screen.waterlog.WaterLogViewModel
 import com.buildsol.sakhicare.presentation.screen.waterlog.ui.WaterLogScreen
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.WhatSakhiDoesViewModel
@@ -136,6 +140,25 @@ fun SakhiCareNavigation(
                     onRemindersEnabled = { backstack.add(AppDestination.FertileDayView) },
                     onSkip = { },
                     viewModel = appViewModel<ReminderOptInViewModel> (
+                        onSetAppUiState = onSetUiState
+                    )
+                )
+            }
+
+//            entry<AppDestination.CrampLog> {
+//                CrampLogScreen(
+//                    modifier = modifier,
+//                    onBack = { backstack.remove(AppDestination.CrampLog) },
+//                    viewModel = appViewModel<CrampLogViewModel>(
+//                        onSetAppUiState = onSetUiState
+//                    )
+//                )
+//            }
+
+            entry<AppDestination.SymptomLog> {
+                SymptomLogScreen(
+                    modifier = modifier,
+                    viewModel = appViewModel<SymptomLogViewModel>(
                         onSetAppUiState = onSetUiState
                     )
                 )

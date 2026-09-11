@@ -5,7 +5,7 @@ import java.time.LocalDate
 /**
  * A single estimated fertile window (inclusive start/end).
  *
- * Uses java.time — make sure core library desugaring is enabled if your
+ * Uses java. Time — make sure core library desugaring is enabled if your
  * minSdk is below 26.
  */
 data class EstimatedFertileWindow(

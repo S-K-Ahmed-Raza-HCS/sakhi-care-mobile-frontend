@@ -1,5 +1,6 @@
 package com.buildsol.sakhicare.presentation.screen.estimatedFertileDays.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,14 +17,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.buildsol.sakhicare.R
+import com.buildsol.sakhicare.presentation.component.OnboardingScreenLayout
 import com.buildsol.sakhicare.presentation.screen.estimatedFertileDays.EstimatedFertileDaysViewModel
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.ui.DisclaimerBanner
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.ui.LogoBadge
 import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.ui.OnboardingContinueButton
-import com.buildsol.sakhicare.presentation.screen.whatDoesSakhiDoes.ui.OnboardingStepHeader
 import com.buildsol.sakhicare.presentation.theme.TextSecondary
-import androidx.compose.foundation.Image
 
+/**
+ * Step 5 of the onboarding flow (totalSteps = 6).
+ *
+ * Asks the user whether they want to see estimated fertile days.
+ *
+ * Flow order:
+ * 1. Privacy Policy
+ * 2. Onboarding (usage selection)
+ * 3. What Sakhi does
+ * 4. Tracking preferences
+ * 5. Estimated fertile days (this screen)
+ * 6. Fertile day view
+ * 7. Reminder opt-in
+ */
+
+/**
+ * Step 5 of the onboarding flow (totalSteps = 6).
+ *
+ * Asks the user whether they want to see estimated fertile days.
+ *
+ * Flow order:
+ * 1. Privacy Policy
+ * 2. Onboarding (usage selection)
+ * 3. What Sakhi does
+ * 4. Tracking preferences
+ * 5. Estimated fertile days (this screen)
+ * 6. Fertile day view
+ * 7. Reminder opt-in
+ */
 @Composable
 fun EstimatedFertileDays(
     onBackClick: () -> Unit,
@@ -41,57 +70,60 @@ fun EstimatedFertileDays(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    OnboardingScreenLayout(
+        currentStep = 5, // Estimated fertile days is step 5
+        totalSteps = 6,
+        onBackClick = onBackClick,
+        onContinueClick = { /* Not used here - we have custom continue/skip */ }
     ) {
-        OnboardingStepHeader(
-            currentStep = 4,
-            totalSteps = 5,
-            onBackClick = onBackClick,
-        )
-        Spacer(Modifier.height(32.dp))
+        // Screen-specific content
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(32.dp)) // Account for header spacing
 
-        LogoBadge(modifier = Modifier.align(Alignment.CenterHorizontally))
+            LogoBadge(modifier = Modifier.align(Alignment.CenterHorizontally))
 
-        Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(20.dp))
 
-        Text(
-            text = "Would you like to see estimated fertile days?",
-            style = MaterialTheme.typography.headlineSmall,
-        )
-
-        Spacer(Modifier.height(4.dp))
-
-        Text(
-            text = "See an estimated window based on your cycle history.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        OnboardingContinueButton(onClick = viewModel::onShowMeClick) {
-            Image(
-                painter = painterResource(R.drawable.ic_cherry_blossom),
-                contentDescription = "Cherry Blossom",
-                modifier = Modifier.padding(start = 8.dp),
-            )
-            Text(text = "Yes, show me")
-        }
-        Spacer(modifier = Modifier.height(15.dp))
-        TextButton(onClick = viewModel::onNotNowClick) {
             Text(
-                text = "Not now",
+                text = "Would you like to see estimated fertile days?",
+                style = MaterialTheme.typography.headlineSmall,
+            )
+
+            Spacer(Modifier.height(4.dp))
+
+            Text(
+                text = "See an estimated window based on your cycle history.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
             )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            OnboardingContinueButton(onClick = viewModel::onShowMeClick) {
+                Image(
+                    painter = painterResource(R.drawable.ic_cherry_blossom),
+                    contentDescription = "Cherry Blossom",
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+                Text(text = "Yes, show me")
+            }
+            Spacer(modifier = Modifier.height(15.dp))
+            TextButton(onClick = viewModel::onNotNowClick) {
+                Text(
+                    text = "Not now",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            DisclaimerBanner(text = "Estimated Only Calculated using your cycle history and calendar estimates.")
         }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        DisclaimerBanner(text = "Estimated Only Calculated using your cycle history and calendar estimates.")
     }
 }

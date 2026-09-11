@@ -43,7 +43,7 @@ val Typography = Typography(
     headlineMedium = TextStyle(
         fontFamily = HeadingFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 26.sp
+        fontSize = 22.sp
     ),
 
     titleLarge = TextStyle(

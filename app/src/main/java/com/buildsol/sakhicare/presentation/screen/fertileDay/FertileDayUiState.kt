@@ -12,9 +12,15 @@ sealed interface FertileWindowStatus {
 }
 
 /**
- * NOTE: currentStep/totalSteps are a placeholder (4/6) — confirm the real
- * numbers now that Building+Ready are one step again instead of two, and
- * update the reminders screen's step count to match.
+ * Step 4 of the onboarding flow (totalSteps = 6).
+ *
+ * currentStep = 4 because the privacy policy screen is step 1.
+ * Total steps: Privacy(1) -> Onboarding(2) -> WhatSakhiDoes(3) ->
+ * Tracking(4) -> EstimatedFertileDays(5) -> FertileDay(6) -> Reminder(7)
+ *
+ * NOTE: The step numbering here may need adjustment based on the
+ * actual nav flow order. If the flow changes, update totalSteps in ALL
+ * onboarding screens consistently to avoid step counter mismatches.
  */
 data class FertileDayUiState(
     val currentStep: Int = 4,

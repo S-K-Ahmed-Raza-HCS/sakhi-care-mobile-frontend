@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
+import com.buildsol.sakhicare.presentation.theme.Shapes
 
 
 @Composable
@@ -205,10 +206,10 @@ fun PageDots(
         repeat(totalPages) { index ->
             Box(
                 modifier = Modifier
-                    .size(if (index == currentPage) 8.dp else 6.dp)
+                    .size(10.dp)
                     .background(
-                        color = if (index == currentPage) activeColor else Color.LightGray,
-                        shape = CircleShape
+                        color = if (index <= currentPage) activeColor else Color.LightGray,
+                        shape = Shapes.extraSmall
                     )
             )
         }

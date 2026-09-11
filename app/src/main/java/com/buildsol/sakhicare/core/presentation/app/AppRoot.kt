@@ -16,15 +16,25 @@ import com.buildsol.sakhicare.core.navigation.AppDestination
 import com.buildsol.sakhicare.core.navigation.SakhiCareNavigation
 import com.buildsol.sakhicare.core.presentation.dialog.AppDialog
 import com.buildsol.sakhicare.core.presentation.dialog.DialogUiState
-import com.buildsol.sakhicare.core.presentation.snackbar.AppSnackBar
 import com.buildsol.sakhicare.core.presentation.snackbar.AppSnackbarVisuals
 import com.buildsol.sakhicare.di.SnackbarManagerEntryPoint
+import com.buildsol.sakhicare.presentation.snackbar.SnackbarHost
 import dagger.hilt.android.EntryPointAccessors
 
+/**
+ * The root composable of the application.
+ *
+ * Sets up:
+ * - [AppUiState] state management via ViewModel
+ * - [SnackbarHost] for displaying snackbars throughout the app
+ * - Dialog state management
+ * - Navigation host via [SakhiCareNavigation]
+ */
 @Composable
 fun AppRoot() {
     val context = LocalContext.current
 
+    // Get the snackbar manager from Hilt DI
     val snackbarManager = remember {
         EntryPointAccessors.fromApplication(
             context.applicationContext,
@@ -32,13 +42,17 @@ fun AppRoot() {
         ).snackbarManager()
     }
 
-    val snackbarHostState = remember { SnackbarHostState() }
-    var appUiState by remember{ mutableStateOf( AppUiState()) }
+    // UI state shared across the entire app
+    var appUiState by remember { mutableStateOf(AppUiState()) }
     var dialog by remember { mutableStateOf<DialogUiState?>(null) }
 
-    val backStack = rememberNavBackStack(
-        AppDestination.WaterLog)
+    // Snackbar host state for displaying snackbars
+    val snackbarHostState = remember { SnackbarHostState() }
 
+    // Navigation back stack
+    val backStack = rememberNavBackStack(AppDestination.WaterLog)
+
+    // Collect snackbar events from ViewModel and display them
     LaunchedEffect(snackbarManager) {
         snackbarManager.events.collect { ui ->
             snackbarHostState.showSnackbar(
@@ -52,27 +66,28 @@ fun AppRoot() {
             )
         }
     }
-    LaunchedEffect(appUiState.dialog,appUiState.showDialog) {
+
+
+    // Keep dialog state in sync with appUiState
+    LaunchedEffect(appUiState.dialog, appUiState.showDialog) {
         dialog = appUiState.dialog
     }
 
-    if(appUiState.showDialog){
+    // Show dialog if needed
+    if (appUiState.showDialog) {
         dialog?.let { state ->
-            AppDialog(
-                state = state
-            )
+            AppDialog(state = state)
         }
     }
 
     Scaffold(
-        snackbarHost = {
-            AppSnackBar(state = snackbarHostState)
-        }
+        // Use our shared SnackbarHost instead of duplicating the snackbar logic
+        snackbarHost = { SnackbarHost(state = snackbarHostState) }
     ) { padding ->
         SakhiCareNavigation(
-            onSetUiState = {appUiState = it},
-            modifier =  Modifier.padding(padding),
-            backstack  = backStack
+            onSetUiState = { appUiState = it },
+            modifier = Modifier.padding(padding),
+            backstack = backStack
         )
     }
 }

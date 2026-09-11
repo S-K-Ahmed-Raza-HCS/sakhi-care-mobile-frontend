@@ -39,6 +39,11 @@ sealed interface AppDestination : NavKey {
     @Serializable
     data object ReminderOptIn : AppDestination
 
+    @Serializable
+    data object CrampLog : AppDestination
+
+    @Serializable
+    data object SymptomLog : AppDestination
 
 }
 

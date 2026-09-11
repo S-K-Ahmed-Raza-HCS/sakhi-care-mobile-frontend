@@ -8,7 +8,7 @@ import coil3.Extras
 
 val Shapes = Shapes(
 
-    extraSmall = RoundedCornerShape(6.dp),
+    extraSmall = RoundedCornerShape(4.dp),
 
     small = RoundedCornerShape(10.dp),
 

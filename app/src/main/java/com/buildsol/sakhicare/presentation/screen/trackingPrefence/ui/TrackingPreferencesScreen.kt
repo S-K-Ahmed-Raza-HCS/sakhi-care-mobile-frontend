@@ -40,7 +40,7 @@ import com.buildsol.sakhicare.presentation.theme.TextSecondary
  * communicates selection) instead of the original full-card DeepRose fill.
  *
  * NOTE: uses koinViewModel() — register TrackingPreferencesViewModel in your
- * Koin module (`viewModelOf(::TrackingPreferencesViewModel)`) if it isn't
+ * KOIN module (`viewModelOf(::TrackingPreferencesViewModel)`) if it isn't
  * already.
  */
 @Composable
