@@ -9,6 +9,8 @@ object DataStoreKey {
 
     val ACCESS_TOKEN = stringPreferencesKey("access_token")
 
+    val AUTHENTICATED = booleanPreferencesKey("authenticated")
+
     val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
 
     val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")

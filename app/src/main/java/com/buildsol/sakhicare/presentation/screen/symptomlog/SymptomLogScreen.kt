@@ -17,7 +17,7 @@ fun SymptomLogScreen(
         uiState = uiState,
         onBackClick = viewModel::onBackClick,
         onTimingSelected = viewModel::onTimingSelected,
-        onCrampFeelingToggled = viewModel::onCrampFeelingToggled,
+        onDizzinessFeelingToggled = viewModel::onDizzinessFeelingToggled,
         onCustomFeelingAdded = viewModel::onCustomFeelingAdded,
         onFrequencySelected = viewModel::onFrequencySelected,
         onDurationSelected = viewModel::onDurationSelected,

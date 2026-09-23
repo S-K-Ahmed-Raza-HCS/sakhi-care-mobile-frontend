@@ -9,10 +9,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.buildsol.sakhicare" />
+                  <option name="mobileSdkAppId" value="1:980617901850:android:a5b755ae682c7b0dbb9ea3" />
+                  <option name="projectId" value="sakhi0care0auth" />
+                  <option name="projectNumber" value="980617901850" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

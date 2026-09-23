@@ -27,7 +27,7 @@ class SymptomLogViewModel @Inject constructor() : AppViewModel() {
         _uiState.update { it.copy(dizzinessTiming = option) }
     }
 
-    fun onCrampFeelingToggled(option: CrampFeelingOption) {
+    fun onDizzinessFeelingToggled(option: DizzinessFeelingOption) {
         _uiState.update { current ->
             val updated = if (current.crampFeelings.contains(option)) {
                 current.crampFeelings - option

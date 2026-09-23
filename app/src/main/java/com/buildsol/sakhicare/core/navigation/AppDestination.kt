@@ -45,5 +45,7 @@ sealed interface AppDestination : NavKey {
     @Serializable
     data object SymptomLog : AppDestination
 
+    @Serializable
+    data object Authentication : AppDestination
 }
 

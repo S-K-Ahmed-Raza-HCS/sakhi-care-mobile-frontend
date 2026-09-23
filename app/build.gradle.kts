@@ -1,9 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
+}
+
+val localProperties = Properties().apply{
+    val localPropertiesFile = rootProject.file("local.properties")
+    if(localPropertiesFile.exists()){
+        localPropertiesFile.inputStream().use (::load)
+    }
 }
 
 android {
@@ -15,6 +25,8 @@ android {
     }
 
     defaultConfig {
+        buildConfigField("String", "CLIENT_ID", "\"${localProperties.getProperty("CLIENT_ID") ?: ""}\"")
+        buildConfigField("String", "GOOGLE_AUTH_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_ID") ?: ""}\"")
         applicationId = "com.buildsol.sakhicare"
         minSdk = 27
         targetSdk = 37
@@ -37,6 +49,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -47,11 +60,15 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.androidx.junit.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.core.ktx)
+    implementation(libs.google.firebase.auth)
+    implementation(libs.googleid)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

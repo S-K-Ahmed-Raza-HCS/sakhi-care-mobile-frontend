@@ -1,42 +1,30 @@
 package com.buildsol.sakhicare.presentation.screen.symptomlog.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.buildsol.sakhicare.presentation.component.AppButton
 import com.buildsol.sakhicare.presentation.component.SymptomLogTopBar
 import com.buildsol.sakhicare.presentation.screen.symptomlog.ContextOption
-import com.buildsol.sakhicare.presentation.screen.symptomlog.CrampFeelingOption
+import com.buildsol.sakhicare.presentation.screen.symptomlog.DizzinessFeelingOption
 import com.buildsol.sakhicare.presentation.screen.symptomlog.DurationOption
 import com.buildsol.sakhicare.presentation.screen.symptomlog.FrequencyOption
 import com.buildsol.sakhicare.presentation.screen.symptomlog.ImpactOption
 import com.buildsol.sakhicare.presentation.screen.symptomlog.SymptomLogUiState
 import com.buildsol.sakhicare.presentation.screen.symptomlog.TimingOption
-import com.buildsol.sakhicare.presentation.theme.DeepRose
-import com.buildsol.sakhicare.presentation.theme.TextSecondary
 
 @Composable
 fun SymptomLogPager(
     uiState: SymptomLogUiState,
     onBackClick: () -> Unit,
     onTimingSelected: (TimingOption) -> Unit,
-    onCrampFeelingToggled: (CrampFeelingOption) -> Unit,
+    onDizzinessFeelingToggled: (DizzinessFeelingOption) -> Unit,
     onCustomFeelingAdded: (String) -> Unit,
     onFrequencySelected: (FrequencyOption) -> Unit,
     onDurationSelected: (DurationOption) -> Unit,
@@ -77,9 +65,9 @@ fun SymptomLogPager(
                     selectedOption = uiState.dizzinessTiming,
                     onOptionSelected = onTimingSelected
                 )
-                1 -> CrampFeelingPage(
+                1 -> DizzinessFeelingPage(
                     selectedFeelings = uiState.crampFeelings,
-                    onFeelingToggled = onCrampFeelingToggled,
+                    onFeelingToggled = onDizzinessFeelingToggled,
                     onCustomFeelingAdded = onCustomFeelingAdded
                 )
                 2 -> FrequencyDurationPage(

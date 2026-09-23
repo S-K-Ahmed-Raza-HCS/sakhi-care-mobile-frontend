@@ -91,7 +91,7 @@ private fun PrivacyPolicyScreen(
             PrivacyConsentRow(
                 consent = consent,
                 onCheckedChange = {
-                    onConsentChanged(consent.policyKey, it)
+                    onConsentChanged(consent.key, it)
                 }
             )
 

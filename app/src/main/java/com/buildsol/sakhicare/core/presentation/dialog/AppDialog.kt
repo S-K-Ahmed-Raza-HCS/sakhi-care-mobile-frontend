@@ -1,6 +1,5 @@
 package com.buildsol.sakhicare.core.presentation.dialog
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.buildsol.sakhicare.R
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
 import com.buildsol.sakhicare.presentation.theme.iconSizes
 
@@ -80,8 +78,10 @@ fun AppDialogPreview() {
                 DialogUiState(onDismiss = {},
                 onConfirm = {},
                 title = "Do you want to leave ?",
-                description = "This will take you out of the app.",
-                icon = R.drawable.sakhi_care_flower)
+                description = "This will take you out of the app."
+                )
+
+
             )
         }
     }

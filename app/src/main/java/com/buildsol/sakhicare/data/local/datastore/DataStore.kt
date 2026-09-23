@@ -13,5 +13,5 @@ fun DataStore(context: Context): DataStore<Preferences>{
     )
 
 }
-internal const val DATA_STORE_FILE_NAME = ""
+internal const val DATA_STORE_FILE_NAME = "sakhicare.preferences_pb"
 

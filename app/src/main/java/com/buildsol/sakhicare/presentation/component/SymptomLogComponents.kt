@@ -2,6 +2,7 @@ package com.buildsol.sakhicare.presentation.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +57,7 @@ import com.buildsol.sakhicare.presentation.theme.DeepRose
 import com.buildsol.sakhicare.presentation.theme.SurfaceVariant
 import com.buildsol.sakhicare.presentation.theme.TextPrimary
 import com.buildsol.sakhicare.presentation.theme.TextSecondary
+import com.buildsol.sakhicare.presentation.theme.iconSizes
 
 @Composable
 fun SymptomLogTopBar(
@@ -95,7 +98,7 @@ fun SymptomLogTopBar(
 
 @Composable
 fun CategoryLabel(
-    icon: ImageVector,
+    icon: Painter,
     text: String,
     modifier: Modifier = Modifier
 ) {
@@ -104,11 +107,10 @@ fun CategoryLabel(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(
-            imageVector = icon,
+        Image(
+            painter = icon,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = DeepRose
+            modifier = Modifier.size(20.dp)
         )
         Text(
             text = text,
@@ -214,7 +216,7 @@ fun SingleSelectOptionCard(
 
 @Composable
 fun MultiSelectOptionCard(
-    emoji: String,
+    painter: Painter,
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -255,7 +257,11 @@ fun MultiSelectOptionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(text = emoji, style = MaterialTheme.typography.titleMedium)
+            Image(
+                painter = painter,
+                contentDescription = null,
+                modifier = Modifier.size(MaterialTheme.iconSizes.large)
+            )
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
