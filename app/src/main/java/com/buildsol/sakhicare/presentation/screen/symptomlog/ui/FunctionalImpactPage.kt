@@ -7,16 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.filled.Accessibility
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.buildsol.sakhicare.R
 import com.buildsol.sakhicare.presentation.component.CategoryLabel
 import com.buildsol.sakhicare.presentation.component.MultiSelectOptionCard
 import com.buildsol.sakhicare.presentation.screen.symptomlog.ImpactOption
 import com.buildsol.sakhicare.presentation.screen.symptomlog.impactOptions
-import com.buildsol.sakhicare.presentation.theme.TextSecondary
 
 @Composable
 fun FunctionalImpactPage(
@@ -31,7 +30,7 @@ fun FunctionalImpactPage(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         CategoryLabel(
-            icon = androidx.compose.material.icons.Icons.Default.Accessibility,
+            icon = painterResource(R.drawable.ic_heart),
             text = "FUNCTIONAL IMPACT"
         )
 
@@ -60,7 +59,7 @@ fun FunctionalImpactPage(
                             val item = impactOptions[index]
                             Box(modifier = Modifier.weight(1f)) {
                                 MultiSelectOptionCard(
-                                    emoji = item.emoji,
+                                    painter = painterResource(item.iconRes),
                                     label = item.label,
                                     selected = selectedImpacts.contains(item.option),
                                     onClick = { onImpactToggled(item.option) }

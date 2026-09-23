@@ -1,0 +1,97 @@
+package com.buildsol.sakhicare.di
+
+import android.content.Context
+import com.buildsol.sakhicare.BuildConfig
+import com.buildsol.sakhicare.data.auth.GoogleSignInManager
+import com.buildsol.sakhicare.data.remote.api.AuthApiService
+import com.buildsol.sakhicare.data.remote.api.TextApi
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    private const val BASE_URL =
+        "https://apis.sakhicare.healcancersupport.com/"
+
+    @Provides
+    @Singleton
+    fun provideJson(): Json {
+        return Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
+    }
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(): OkHttpClient {
+
+        return OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                    .newBuilder()
+                    .addHeader(
+                        "x-api-key",
+                        BuildConfig.CLIENT_ID
+                    )
+                    .build()
+                chain.proceed(request)
+            }
+            .addInterceptor(
+                HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.BODY
+                }
+            )
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(
+        json: Json,
+        okHttpClient: OkHttpClient
+    ): Retrofit {
+
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(
+                json.asConverterFactory(
+                    "application/json".toMediaType()
+                )
+            )
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthApiService(
+        retrofit: Retrofit
+    ): AuthApiService {
+        return retrofit.create(
+            AuthApiService::class.java
+        )
+    }
+
+    @Provides
+    @Singleton
+    fun provideGoogleSignInManager(
+        @ApplicationContext context: Context
+    ): GoogleSignInManager {
+        return GoogleSignInManager(context)
+    }
+
+
+}

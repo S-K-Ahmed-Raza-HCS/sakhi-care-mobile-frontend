@@ -11,6 +11,9 @@ import com.buildsol.sakhicare.core.presentation.app.AppUiState
 import com.buildsol.sakhicare.core.presentation.app.appViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingRoute
 import com.buildsol.sakhicare.presentation.onboarding.OnboardingViewModel
+import com.buildsol.sakhicare.presentation.screen.auth.AuthViewModel
+import com.buildsol.sakhicare.presentation.screen.auth.ui.AuthRoot
+import com.buildsol.sakhicare.presentation.screen.auth.ui.AuthScreen
 import com.buildsol.sakhicare.presentation.screen.estimatedFertileDays.ui.EstimatedFertileDays
 import com.buildsol.sakhicare.presentation.screen.estimatedFertileDays.EstimatedFertileDaysViewModel
 import com.buildsol.sakhicare.presentation.screen.fertileDay.ui.FertileDayView
@@ -27,6 +30,7 @@ import com.buildsol.sakhicare.presentation.screen.trackingPrefence.TrackingPrefe
 import com.buildsol.sakhicare.presentation.screen.trackingPrefence.ui.TrackingPreferencesScreen
 import com.buildsol.sakhicare.presentation.screen.cramplog.CrampLogViewModel
 import com.buildsol.sakhicare.presentation.screen.cramplog.ui.CrampLogScreen
+import com.buildsol.sakhicare.presentation.screen.splash.ui.SplashRoot
 import com.buildsol.sakhicare.presentation.screen.symptomlog.SymptomLogViewModel
 import com.buildsol.sakhicare.presentation.screen.symptomlog.SymptomLogScreen
 import com.buildsol.sakhicare.presentation.screen.waterlog.WaterLogViewModel
@@ -44,12 +48,10 @@ fun SakhiCareNavigation(
         backStack = backstack,
         entryProvider = entryProvider {
             entry<AppDestination.Splash> {
-                SplashScreen(
+                SplashRoot(
                     viewModel = hiltViewModel<SplashViewModel>(),
-                    onSplashFinished = {
-
-                        backstack.add(AppDestination.PrivacyPolicy)
-                    }
+                    onAuthenticated = { backstack.add(AppDestination.PrivacyPolicy) },
+                    onUnauthenticated = { backstack.add(AppDestination.Authentication) }
                 )
             }
             entry<AppDestination.PrivacyPolicy> {
@@ -161,6 +163,16 @@ fun SakhiCareNavigation(
                     viewModel = appViewModel<SymptomLogViewModel>(
                         onSetAppUiState = onSetUiState
                     )
+                )
+            }
+
+            entry< AppDestination.Authentication> {
+                AuthRoot(
+                    modifier = modifier,
+                    viewModel = hiltViewModel<AuthViewModel>(),
+                    onAuthenticated = {
+                        backstack.add(AppDestination.PrivacyPolicy)
+                    }
                 )
             }
         },

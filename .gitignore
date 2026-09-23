@@ -14,4 +14,9 @@
 .cxx
 local.properties
 .claude
+<<<<<<< HEAD
 CLAUDE.md
+=======
+CLAUDE.md
+
+>>>>>>> 1b1d1e6 (Auth API and Text Resource API set up)

@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val backStack = rememberNavBackStack(
-                AppDestination.SymptomLog)
+                AppDestination.Splash)
             SakhiCareTheme {
                 Scaffold(
                     modifier = Modifier

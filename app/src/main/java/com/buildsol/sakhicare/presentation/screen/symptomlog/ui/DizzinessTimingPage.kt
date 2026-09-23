@@ -38,7 +38,7 @@ fun DizzinessTimingPage(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         CategoryLabel(
-            icon = Icons.Default.AccessTime,
+            icon = painterResource(R.drawable.ic_dizziness_spinning),
             text = "DIZZINESS"
         )
         TitleText(
@@ -52,7 +52,7 @@ fun DizzinessTimingPage(
         ) {
             timingOptions.forEach { item ->
                 SelectionCard(
-                    icon = painterResource(R.drawable.ic_track),
+                    icon = painterResource(item.iconRes),
                     title = item.label,
                     selected = (item.option == selectedOption),
                     onClick = {

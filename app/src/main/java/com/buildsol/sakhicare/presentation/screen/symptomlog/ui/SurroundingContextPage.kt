@@ -1,22 +1,22 @@
 package com.buildsol.sakhicare.presentation.screen.symptomlog.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.buildsol.sakhicare.R
 import com.buildsol.sakhicare.presentation.component.CategoryLabel
 import com.buildsol.sakhicare.presentation.component.InfoBanner
 import com.buildsol.sakhicare.presentation.component.MultiSelectOptionCard
 import com.buildsol.sakhicare.presentation.screen.symptomlog.ContextOption
 import com.buildsol.sakhicare.presentation.screen.symptomlog.contextOptions
-import com.buildsol.sakhicare.presentation.theme.TextSecondary
 
 @Composable
 fun SurroundingContextPage(
@@ -32,7 +32,7 @@ fun SurroundingContextPage(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         CategoryLabel(
-            icon = androidx.compose.material.icons.Icons.Default.Info,
+            icon = painterResource(R.drawable.ic_context),
             text = "SURROUNDING CONTEXT"
         )
 
@@ -65,16 +65,16 @@ fun SurroundingContextPage(
                         val index = row * columns + col
                         if (index < contextOptions.size) {
                             val item = contextOptions[index]
-                            androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f)) {
+                            Box(modifier = Modifier.weight(1f)) {
                                 MultiSelectOptionCard(
-                                    emoji = item.emoji,
+                                    painter = painterResource(item.iconRes),
                                     label = item.label,
                                     selected = selectedContext.contains(item.option),
                                     onClick = { onContextToggled(item.option) }
                                 )
                             }
                         } else {
-                            androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f))
+                            Box(modifier = Modifier.weight(1f))
                         }
                     }
                 }

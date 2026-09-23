@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.presentation.screen.symptomlog
 
 import androidx.annotation.DrawableRes
+import com.buildsol.sakhicare.R
 
 sealed interface TimingOption {
     data object BeforePeriod : TimingOption
@@ -120,7 +121,7 @@ val contextOptions = listOf(
 data class SymptomLogUiState(
     val currentPage: Int = 0,
     val dizzinessTiming: TimingOption? = null,
-    val crampFeelings: Set<CrampFeelingOption> = emptySet(),
+    val crampFeelings: Set<DizzinessFeelingOption> = emptySet(),
     val customCrampFeeling: String? = null,
     val frequency: FrequencyOption? = null,
     val duration: DurationOption? = null,

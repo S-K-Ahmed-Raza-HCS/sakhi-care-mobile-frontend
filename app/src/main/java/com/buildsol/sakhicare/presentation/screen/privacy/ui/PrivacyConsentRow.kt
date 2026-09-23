@@ -41,7 +41,7 @@ fun PrivacyConsentRow(
 
         Spacer(modifier = Modifier.size(12.dp))
 
-        if (consent.policyKey == "TERMS_AND_PRIVACY_CONSENT") {
+        if (consent.key == "TERMS_AND_PRIVACY_CONSENT") {
             TermsConsentText(
                 modifier = Modifier.weight(1f)
             )
