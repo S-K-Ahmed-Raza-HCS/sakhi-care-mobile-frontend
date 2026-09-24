@@ -4,6 +4,7 @@ import android.content.Context
 import com.buildsol.sakhicare.BuildConfig
 import com.buildsol.sakhicare.data.auth.GoogleSignInManager
 import com.buildsol.sakhicare.data.remote.api.AuthApiService
+import com.buildsol.sakhicare.data.remote.api.ConfigApi
 import com.buildsol.sakhicare.data.remote.api.TextApi
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
@@ -92,6 +93,13 @@ object NetworkModule {
     ): GoogleSignInManager {
         return GoogleSignInManager(context)
     }
+
+    @Provides
+    @Singleton
+    fun provideConfigApi(
+        retrofit: Retrofit
+    ): ConfigApi =
+        retrofit.create(ConfigApi::class.java)
 
 
 }

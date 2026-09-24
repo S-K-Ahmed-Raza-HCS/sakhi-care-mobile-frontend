@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buildsol.sakhicare.R
+import com.buildsol.sakhicare.presentation.screen.splash.SplashStartupState
 import com.buildsol.sakhicare.presentation.screen.splash.SplashViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -50,24 +51,57 @@ import kotlin.time.Duration.Companion.milliseconds
 fun SplashRoot(
     viewModel: SplashViewModel,
     onAuthenticated: () -> Unit,
-    onUnauthenticated: () -> Unit
+    onUnauthenticated: () -> Unit,
+    onForceUpdate: () -> Unit
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(
-        uiState.loading,
-        uiState.isAuthenticated
-    ) {
-        if (!uiState.loading) {
-            if (uiState.isAuthenticated) {
-                onAuthenticated()
-            } else {
-                onUnauthenticated()
+    when (val startupState = uiState.startupState) {
+
+        SplashStartupState.Loading -> {
+            SplashScreen()
+        }
+
+        SplashStartupState.Continue -> {
+
+            LaunchedEffect(uiState.isAuthenticated) {
+                if (uiState.isAuthenticated) {
+                    onAuthenticated()
+                } else {
+                    onUnauthenticated()
+                }
             }
         }
-    }
 
-    SplashScreen()
+        is SplashStartupState.Maintenance -> {
+            MaintenanceScreen(
+                message = startupState.message
+            )
+        }
+
+        SplashStartupState.ForceUpdate -> {
+            MaintenanceScreen(
+                message = "Force Update"
+            )
+            //just one button that will take you to the apps update button
+        }
+
+        SplashStartupState.SoftUpdate ->{
+            MaintenanceScreen(
+                message = "Soft Update"
+            )
+            // the soft update screen should be called from here with the parameter of
+            // one update button that will come from the nav graph
+            // second one dismiss which basically class the authenticated(home) or unauthenticated(login)
+        }
+
+        is SplashStartupState.Error -> {
+            MaintenanceScreen(
+                message = startupState.message
+            )
+            // the error screen should be implemented
+        }
+    }
 }
 
 @Composable

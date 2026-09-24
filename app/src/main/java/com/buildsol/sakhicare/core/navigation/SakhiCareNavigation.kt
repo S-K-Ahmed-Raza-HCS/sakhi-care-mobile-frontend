@@ -51,7 +51,8 @@ fun SakhiCareNavigation(
                 SplashRoot(
                     viewModel = hiltViewModel<SplashViewModel>(),
                     onAuthenticated = { backstack.add(AppDestination.PrivacyPolicy) },
-                    onUnauthenticated = { backstack.add(AppDestination.Authentication) }
+                    onUnauthenticated = { backstack.add(AppDestination.Authentication) },
+                    onForceUpdate = {}
                 )
             }
             entry<AppDestination.PrivacyPolicy> {
