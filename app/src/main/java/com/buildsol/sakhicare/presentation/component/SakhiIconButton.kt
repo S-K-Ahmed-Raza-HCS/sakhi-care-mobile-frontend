@@ -1,4 +1,4 @@
-package com.sakhicare.core.ui.components
+package com.buildsol.sakhicare.presentation.component
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon

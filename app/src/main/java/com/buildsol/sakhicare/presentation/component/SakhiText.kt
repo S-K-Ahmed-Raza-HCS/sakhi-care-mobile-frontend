@@ -1,4 +1,4 @@
-package com.sakhicare.core.ui.components
+package com.buildsol.sakhicare.presentation.component
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

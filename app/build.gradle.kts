@@ -69,6 +69,7 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.google.firebase.auth)
     implementation(libs.googleid)
+    implementation(libs.navigation3.runtime)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -96,13 +97,13 @@ dependencies {
     ksp(libs.room.compiler)
 
     // Firebase
-//    implementation(platform(libs.firebase.bom))
+    implementation(platform(libs.firebase.bom))
 //    implementation(libs.firebase.auth)
 //    implementation(libs.firebase.firestore)
 //    implementation(libs.firebase.analytics)
 //    implementation(libs.firebase.crashlytics)
 //    implementation(libs.firebase.config)
-//    implementation(libs.firebase.messaging)
+    implementation(libs.firebase.messaging)
 
     // Google Play Billing
     implementation(libs.billing)

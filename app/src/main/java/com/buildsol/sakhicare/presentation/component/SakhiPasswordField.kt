@@ -1,4 +1,4 @@
-package com.sakhicare.core.ui.components
+package com.buildsol.sakhicare.presentation.component
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
@@ -17,8 +17,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 fun SakhiPasswordField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String = "Password",
     modifier: Modifier = Modifier,
+    label: String = "Password",
     supportingText: String? = null,
     isError: Boolean = false,
     enabled: Boolean = true,
