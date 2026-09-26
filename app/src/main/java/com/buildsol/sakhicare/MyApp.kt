@@ -1,7 +1,6 @@
 package com.buildsol.sakhicare
 
 import android.app.Application
-import android.util.Log
 import com.buildsol.sakhicare.core.notification.SakhiNotificationChannelManager
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.HiltAndroidApp

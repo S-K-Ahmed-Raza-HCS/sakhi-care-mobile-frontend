@@ -9,6 +9,7 @@ import com.buildsol.sakhicare.BuildConfig
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import timber.log.Timber
 import javax.inject.Inject
 
 class GoogleSignInManager @Inject constructor(
@@ -19,12 +20,9 @@ class GoogleSignInManager @Inject constructor(
     suspend fun getIdToken(activityContext: Context): String {
 
         try {
-            Log.d("GoogleAuth", "1. Starting Google sign-in")
+            Timber.tag("GoogleAuth").d("1. Starting Google sign-in")
 
-            Log.d(
-                "GoogleAuth",
-                "2. Client ID = ${BuildConfig.GOOGLE_AUTH_ID}"
-            )
+            Timber.tag("GoogleAuth").d("2. Client ID = ${BuildConfig.GOOGLE_AUTH_ID}")
 
             val googleIdOption = GetGoogleIdOption.Builder()
                 .setServerClientId(
@@ -33,27 +31,24 @@ class GoogleSignInManager @Inject constructor(
                 .setFilterByAuthorizedAccounts(false)
                 .build()
 
-            Log.d("GoogleAuth", "3. GoogleIdOption created")
+            Timber.tag("GoogleAuth").d("3. GoogleIdOption created")
 
             val request = GetCredentialRequest.Builder()
                 .addCredentialOption(googleIdOption)
                 .build()
 
-            Log.d("GoogleAuth", "4. Credential request created")
+            Timber.tag("GoogleAuth").d("4. Credential request created")
 
             val result = credentialManager.getCredential(
                 context = activityContext,
                 request = request
             )
 
-            Log.d("GoogleAuth", "5. Credential received")
+            Timber.tag("GoogleAuth").d("5. Credential received")
 
             val credential = result.credential
 
-            Log.d(
-                "GoogleAuth",
-                "6. Credential type = ${credential::class.java.name}"
-            )
+            Timber.tag("GoogleAuth").d("6. Credential type = ${credential::class.java.name}")
 
             if (
                 credential is CustomCredential &&
@@ -61,17 +56,15 @@ class GoogleSignInManager @Inject constructor(
                 GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
             ) {
 
-                Log.d("GoogleAuth", "7. Google ID credential detected")
+                Timber.tag("GoogleAuth").d("7. Google ID credential detected")
 
                 val googleCredential =
                     GoogleIdTokenCredential.createFrom(
                         credential.data
                     )
 
-                Log.d(
-                    "GoogleAuth",
-                    "8. ID token received = ${googleCredential.idToken.isNotBlank()}"
-                )
+                Timber.tag("GoogleAuth")
+                    .d("8. ID token received = ${googleCredential.idToken.isNotBlank()}")
 
                 return googleCredential.idToken
             }
@@ -82,11 +75,7 @@ class GoogleSignInManager @Inject constructor(
 
         } catch (e: Exception) {
 
-            Log.e(
-                "GoogleAuth",
-                "GOOGLE SIGN-IN FAILED",
-                e
-            )
+            Timber.tag("GoogleAuth").e(e, "GOOGLE SIGN-IN FAILED")
 
             throw e
         }

@@ -1,10 +1,8 @@
 package com.buildsol.sakhicare.core.notification.firebase
 
 import android.content.ContentValues.TAG
-import android.util.Log
 import com.buildsol.sakhicare.core.notification.SakhiNotificationManager
 import com.buildsol.sakhicare.core.notification.mapper.NotificationMapper
-import com.buildsol.sakhicare.core.notification.model.AppNotification
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import dagger.hilt.android.AndroidEntryPoint
