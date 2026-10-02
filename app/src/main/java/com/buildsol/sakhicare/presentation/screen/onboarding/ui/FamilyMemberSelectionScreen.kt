@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +52,8 @@ private fun FamilyMemberSelectionContent(
     onAction: (OnboardingAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val entranceKey = uiState.currentStep
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -63,45 +64,53 @@ private fun FamilyMemberSelectionContent(
             ),
     ) {
 
-        SakhiOnboardingTopBar(
-            stepCount = uiState.currentStep.totalSteps,
-            currentStep = uiState.currentStep.stepIndex,
-            onBackClick = {
-                onAction(
-                    OnboardingAction.OnBackClicked
-                )
-            },
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 0) {
+            SakhiOnboardingTopBar(
+                stepCount = uiState.currentStep.totalSteps,
+                currentStep = uiState.currentStep.stepIndex,
+                onBackClick = {
+                    onAction(
+                        OnboardingAction.OnBackClicked
+                    )
+                },
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(24.dp)
         )
 
-        SakhiHtmlHeading(
-            html = "Who are you logging for?",
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 1) {
+            SakhiHtmlHeading(
+                html = "Who are you logging for?",
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(4.dp)
         )
 
-        SakhiHtmlText(
-            html = "We'll create a separate, private profile for them.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 2) {
+            SakhiHtmlText(
+                html = "We'll create a separate, private profile for them.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(24.dp)
         )
 
-        FamilyMemberGrid(
-            selectedMember = uiState.selectedFamilyMember,
-            onMemberSelected = {
-                onAction(
-                    OnboardingAction.OnFamilyMemberSelected(it)
-                )
-            },
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 3) {
+            FamilyMemberGrid(
+                selectedMember = uiState.selectedFamilyMember,
+                onMemberSelected = {
+                    onAction(
+                        OnboardingAction.OnFamilyMemberSelected(it)
+                    )
+                },
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(16.dp)
@@ -113,28 +122,32 @@ private fun FamilyMemberSelectionContent(
             modifier = Modifier.weight(1f)
         )
 
-        SakhiButton(
-            text = "Continue",
-            onClick = {
-                onAction(
-                    OnboardingAction.OnContinueClicked
-                )
-            },
-            enabled = uiState.selectedFamilyMember != null,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 4) {
+            SakhiButton(
+                text = "Continue",
+                onClick = {
+                    onAction(
+                        OnboardingAction.OnContinueClicked
+                    )
+                },
+                enabled = uiState.selectedFamilyMember != null,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(8.dp)
         )
 
-        SakhiText(
-            text = "You can add or switch profiles anytime from settings.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 5) {
+            SakhiText(
+                text = "You can add or switch profiles anytime from settings.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

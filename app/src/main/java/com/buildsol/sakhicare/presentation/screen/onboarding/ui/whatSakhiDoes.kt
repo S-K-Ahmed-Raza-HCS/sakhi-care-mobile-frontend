@@ -1,6 +1,12 @@
 package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -30,6 +37,7 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiFunctionalityRow
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiIconBox
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
+import com.buildsol.sakhicare.presentation.theme.IconSize
 
 private data class SakhiFeature(
     @param:DrawableRes val icon: Int,
@@ -45,8 +53,6 @@ fun WhatSakhiDoesScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-
-
     WhatSakhiDoesContent(
         uiState = uiState,
         onAction = viewModel::onAction,
@@ -61,6 +67,7 @@ private fun WhatSakhiDoesContent(
     modifier: Modifier = Modifier,
 ) {
     val t = uiState.texts
+    val entranceKey = uiState.currentStep
 
     val features = remember(t) {
         listOf(
@@ -83,6 +90,17 @@ private fun WhatSakhiDoesContent(
         )
     }
 
+    // Gentle pulse on the leaf icon — an intro moment for the first screen.
+    val leafPulse by rememberInfiniteTransition(label = "leaf_pulse").animateFloat(
+        initialValue = 1f,
+        targetValue = 1.07f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1600, easing = EaseOutCubic),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "leaf_pulse_value",
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -96,39 +114,54 @@ private fun WhatSakhiDoesContent(
         )
 
         Spacer(Modifier.height(24.dp))
-        SakhiIconBox(icon = painterResource(R.drawable.ic_leaf))
+        StaggeredEntrance(key = entranceKey, delayIndex = 0) {
+            SakhiIconBox(
+                icon = painterResource(R.drawable.ic_leaf),
+                modifier = Modifier.graphicsLayer { scaleX = leafPulse; scaleY = leafPulse },
+            )
+        }
         Spacer(Modifier.height(16.dp))
-        SakhiHtmlHeading(html = t[TextKey.Onboarding.ABOUT_TITLE].orEmpty())
+        StaggeredEntrance(key = entranceKey, delayIndex = 1) {
+            SakhiHtmlHeading(html = t[TextKey.Onboarding.ABOUT_TITLE].orEmpty())
+        }
         Spacer(Modifier.height(4.dp))
-        SakhiHtmlText(
-            html = t[TextKey.Onboarding.ABOUT_SUBTITLE].orEmpty(),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 2) {
+            SakhiHtmlText(
+                html = t[TextKey.Onboarding.ABOUT_SUBTITLE].orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
 
         Spacer(Modifier.height(24.dp))
-        features.forEach { f ->
-            SakhiFunctionalityRow(
-                icon = painterResource(f.icon),
-                title = f.title,
-                subtitle = f.subtitle,
-                iconTint = if (f.useAccent) MaterialTheme.colorScheme.primary
-                else Color(0xFF6B7F70),
-            )
+        features.forEachIndexed { index, f ->
+            StaggeredEntrance(key = entranceKey, delayIndex = 3 + index) {
+                SakhiFunctionalityRow(
+                    icon = painterResource(f.icon),
+                    title = f.title,
+                    subtitle = f.subtitle,
+                    iconTint = if (f.useAccent) MaterialTheme.colorScheme.primary
+                    else Color(0xFF6B7F70),
+                )
+            }
         }
 
         Spacer(Modifier.fillMaxWidth().weight(1f))
 
-        SakhiButton(
-            text = "Continue",
-            onClick = { onAction(OnboardingAction.OnContinueClicked) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 6) {
+            SakhiButton(
+                text = "Continue",
+                onClick = { onAction(OnboardingAction.OnContinueClicked) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Spacer(Modifier.height(8.dp))
-        SakhiHtmlText(
-            html = t[TextKey.Onboarding.ABOUT_DIAGNOSE_WARNING].orEmpty(),
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 7) {
+            SakhiHtmlText(
+                html = t[TextKey.Onboarding.ABOUT_DIAGNOSE_WARNING].orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

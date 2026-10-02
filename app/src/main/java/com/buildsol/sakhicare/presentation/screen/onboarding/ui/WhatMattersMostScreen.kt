@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,7 +26,6 @@ import com.buildsol.sakhicare.presentation.component.SakhiHtmlHeading
 import com.buildsol.sakhicare.presentation.component.SakhiHtmlText
 import com.buildsol.sakhicare.presentation.component.SakhiText
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingAction
-import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingEvent
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingGoal
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingUiState
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
@@ -52,6 +50,7 @@ private fun WhatMattersMostContent(
 ) {
     val t = uiState.texts
     val selected = uiState.selectedGoals
+    val entranceKey = uiState.currentStep
 
     Column(
         modifier = modifier
@@ -66,66 +65,78 @@ private fun WhatMattersMostContent(
         )
 
         Spacer(Modifier.height(24.dp))
-        SakhiHtmlHeading(html = t[TextKey.Onboarding.SAKHI_FEATURE_TITLE].orEmpty())
+        StaggeredEntrance(key = entranceKey, delayIndex = 0) {
+            SakhiHtmlHeading(html = t[TextKey.Onboarding.SAKHI_FEATURE_TITLE].orEmpty())
+        }
         Spacer(Modifier.height(4.dp))
-        SakhiHtmlText(
-            html = t[TextKey.Onboarding.SAKHI_FEATURE_SUBTITLE].orEmpty(),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 1) {
+            SakhiHtmlText(
+                html = t[TextKey.Onboarding.SAKHI_FEATURE_SUBTITLE].orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
 
         Spacer(Modifier.height(24.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SakhiToggleOptionCard(
-                icon = painterResource(R.drawable.ic_drop_filled),
-                title = t[TextKey.Onboarding.SAKHI_FEATURE_TRACKING_PERIOD_FEAT].orEmpty(),
-                iconTint = Color(0xFF3B82F6),
-                selected = OnboardingGoal.TrackPeriod in selected,
-                onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.TrackPeriod)) },
-                modifier = Modifier.weight(1f),
-            )
-            SakhiToggleOptionCard(
-                icon = painterResource(R.drawable.ic_mood),
-                title = "Understand my mood",
-                iconTint = Color(0xFFF97316),
-                selected = OnboardingGoal.UnderstandMood in selected,
-                onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.UnderstandMood)) },
-                modifier = Modifier.weight(1f),
-            )
+            StaggeredEntrance(key = entranceKey, delayIndex = 2, modifier = Modifier.weight(1f)) {
+                SakhiToggleOptionCard(
+                    icon = painterResource(R.drawable.ic_drop_filled),
+                    title = t[TextKey.Onboarding.SAKHI_FEATURE_TRACKING_PERIOD_FEAT].orEmpty(),
+                    iconTint = Color(0xFF3B82F6),
+                    selected = OnboardingGoal.TrackPeriod in selected,
+                    onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.TrackPeriod)) },
+                )
+            }
+            StaggeredEntrance(key = entranceKey, delayIndex = 3, modifier = Modifier.weight(1f)) {
+                SakhiToggleOptionCard(
+                    icon = painterResource(R.drawable.ic_mood),
+                    title = "Understand my mood",
+                    iconTint = Color(0xFFF97316),
+                    selected = OnboardingGoal.UnderstandMood in selected,
+                    onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.UnderstandMood)) },
+                )
+            }
         }
         Spacer(Modifier.height(12.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SakhiToggleOptionCard(
-                icon = painterResource(R.drawable.ic_chart),
-                title = t[TextKey.Onboarding.SAKHI_FEATURE_LOG_HEALTH_FEAT].orEmpty(),
-                iconTint = Color(0xFF22C55E),
-                selected = OnboardingGoal.LogHealthMetrics in selected,
-                onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.LogHealthMetrics)) },
-                modifier = Modifier.weight(1f),
-            )
-            SakhiToggleOptionCard(
-                icon = painterResource(R.drawable.ic_stethoscope),
-                title = t[TextKey.Onboarding.SAKHI_FEATURE_DOCTOR_VISIT_FEAT].orEmpty(),
-                iconTint = Color(0xFF3B82F6),
-                selected = OnboardingGoal.PrepareForDoctorVisit in selected,
-                onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.PrepareForDoctorVisit)) },
-                modifier = Modifier.weight(1f),
-            )
+            StaggeredEntrance(key = entranceKey, delayIndex = 4, modifier = Modifier.weight(1f)) {
+                SakhiToggleOptionCard(
+                    icon = painterResource(R.drawable.ic_chart),
+                    title = t[TextKey.Onboarding.SAKHI_FEATURE_LOG_HEALTH_FEAT].orEmpty(),
+                    iconTint = Color(0xFF22C55E),
+                    selected = OnboardingGoal.LogHealthMetrics in selected,
+                    onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.LogHealthMetrics)) },
+                )
+            }
+            StaggeredEntrance(key = entranceKey, delayIndex = 5, modifier = Modifier.weight(1f)) {
+                SakhiToggleOptionCard(
+                    icon = painterResource(R.drawable.ic_stethoscope),
+                    title = t[TextKey.Onboarding.SAKHI_FEATURE_DOCTOR_VISIT_FEAT].orEmpty(),
+                    iconTint = Color(0xFF3B82F6),
+                    selected = OnboardingGoal.PrepareForDoctorVisit in selected,
+                    onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.PrepareForDoctorVisit)) },
+                )
+            }
         }
 
         Spacer(Modifier.weight(1f))
 
-        SakhiButton(
-            text = "Continue",
-            onClick = { onAction(OnboardingAction.OnContinueClicked) },
-            enabled = selected.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 6) {
+            SakhiButton(
+                text = "Continue",
+                onClick = { onAction(OnboardingAction.OnContinueClicked) },
+                enabled = selected.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Spacer(Modifier.height(8.dp))
-        SakhiText(
-            text = "You can pick more than one goal anytime from settings.",
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 7) {
+            SakhiText(
+                text = "You can pick more than one goal anytime from settings.",
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -22,12 +21,12 @@ import com.buildsol.sakhicare.presentation.component.SakhiButton
 import com.buildsol.sakhicare.presentation.component.SakhiHtmlHeading
 import com.buildsol.sakhicare.presentation.component.SakhiHtmlText
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingAction
-import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingEvent
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingUiState
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiCheckboxRow
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiIconBox
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
+import com.buildsol.sakhicare.presentation.theme.IconSize
 
 
 @Composable
@@ -52,6 +51,7 @@ private fun PrivacyFirstContent(
 ) {
     val t = uiState.texts
     val consents = uiState.privacyConsents
+    val entranceKey = uiState.currentStep
 
     Column(
         modifier = modifier
@@ -66,41 +66,55 @@ private fun PrivacyFirstContent(
         )
 
         Spacer(Modifier.height(24.dp))
-        SakhiIconBox(icon = painterResource(R.drawable.ic_shield))
+        StaggeredEntrance(key = entranceKey, delayIndex = 0) {
+            SakhiIconBox(icon = painterResource(R.drawable.ic_shield))
+        }
         Spacer(Modifier.height(16.dp))
-        SakhiHtmlHeading(html = t[TextKey.Onboarding.PRIVACY].orEmpty())
+        StaggeredEntrance(key = entranceKey, delayIndex = 1) {
+            SakhiHtmlHeading(html = t[TextKey.Onboarding.PRIVACY].orEmpty())
+        }
         Spacer(Modifier.height(4.dp))
-        SakhiHtmlText(
-            html = t[TextKey.Onboarding.PRIVACY_SUBTEXT].orEmpty(),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 2) {
+            SakhiHtmlText(
+                html = t[TextKey.Onboarding.PRIVACY_SUBTEXT].orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
 
         Spacer(Modifier.height(24.dp))
-        SakhiCheckboxRow(
-            checked = consents.agreedToTerms,
-            onCheckedChange = { onAction(OnboardingAction.OnTermsConsentToggled(it)) },
-            html = t[TextKey.Consent.TERMS_AND_PRIVACY_CONSENT].orEmpty(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 3) {
+            SakhiCheckboxRow(
+                checked = consents.agreedToTerms,
+                onCheckedChange = { onAction(OnboardingAction.OnTermsConsentToggled(it)) },
+                html = t[TextKey.Consent.TERMS_AND_PRIVACY_CONSENT].orEmpty(),
+            )
+        }
         Spacer(Modifier.height(16.dp))
-        SakhiCheckboxRow(
-            checked = consents.agreedToDataProcessing,
-            onCheckedChange = { onAction(OnboardingAction.OnDataProcessingConsentToggled(it)) },
-            html = t[TextKey.Consent.HEALTH_DATA_PROCESSING].orEmpty(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 4) {
+            SakhiCheckboxRow(
+                checked = consents.agreedToDataProcessing,
+                onCheckedChange = { onAction(OnboardingAction.OnDataProcessingConsentToggled(it)) },
+                html = t[TextKey.Consent.HEALTH_DATA_PROCESSING].orEmpty(),
+            )
+        }
         Spacer(Modifier.height(16.dp))
-        SakhiCheckboxRow(
-            checked = consents.agreedToTelemedicineSharing,
-            onCheckedChange = { onAction(OnboardingAction.OnTelemedicineConsentToggled(it)) },
-            html = t[TextKey.Consent.TELEMEDICINE_HISTORY_SHARING].orEmpty(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 5) {
+            SakhiCheckboxRow(
+                checked = consents.agreedToTelemedicineSharing,
+                onCheckedChange = { onAction(OnboardingAction.OnTelemedicineConsentToggled(it)) },
+                html = t[TextKey.Consent.TELEMEDICINE_HISTORY_SHARING].orEmpty(),
+            )
+        }
 
         Spacer(Modifier.weight(1f))
 
-        SakhiButton(
-            text = "Agree and Continue",
-            onClick = { onAction(OnboardingAction.OnContinueClicked) },
-            enabled = consents.allAccepted,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 6) {
+            SakhiButton(
+                text = "Agree and Continue",
+                onClick = { onAction(OnboardingAction.OnContinueClicked) },
+                enabled = consents.allAccepted,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

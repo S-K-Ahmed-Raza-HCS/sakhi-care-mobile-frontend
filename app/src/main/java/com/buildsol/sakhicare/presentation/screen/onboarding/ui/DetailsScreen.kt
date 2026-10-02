@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,6 +55,7 @@ private fun DetailsContent(
     modifier: Modifier = Modifier,
 ) {
     val texts = uiState.texts
+    val entranceKey = uiState.currentStep
 
     Column(
         modifier = modifier
@@ -67,15 +67,17 @@ private fun DetailsContent(
     ) {
 
         // Back
-        SakhiOnboardingTopBar(
-            stepCount = uiState.currentStep.totalSteps,
-            currentStep = uiState.currentStep.stepIndex,
-            onBackClick = {
-                onAction(
-                    OnboardingAction.OnBackClicked
-                )
-            },
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 0) {
+            SakhiOnboardingTopBar(
+                stepCount = uiState.currentStep.totalSteps,
+                currentStep = uiState.currentStep.stepIndex,
+                onBackClick = {
+                    onAction(
+                        OnboardingAction.OnBackClicked
+                    )
+                },
+            )
+        }
 
 
         Spacer(
@@ -83,101 +85,117 @@ private fun DetailsContent(
         )
 
         // Title
-        SakhiHtmlHeading(
-            html = texts[
-                TextKey.Onboarding.DETAILS_TITLE
-            ].orEmpty(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 1) {
+            SakhiHtmlHeading(
+                html = texts[
+                    TextKey.Onboarding.DETAILS_TITLE
+                ].orEmpty(),
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(4.dp)
         )
 
         // Subtitle
-        SakhiHtmlBody(
-            html = texts[
-                TextKey.Onboarding.DETAILS_SUBTITLE
-            ].orEmpty(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 2) {
+            SakhiHtmlBody(
+                html = texts[
+                    TextKey.Onboarding.DETAILS_SUBTITLE
+                ].orEmpty(),
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(28.dp)
         )
 
         // Name
-        SakhiTextField(
-            value = uiState.name,
-            onValueChange = {
-                onAction(
-                    OnboardingAction.OnNameChanged(it)
-                )
-            },
-            label = "Name",
-            placeholder = "What should we call you?",
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 3) {
+            SakhiTextField(
+                value = uiState.name,
+                onValueChange = {
+                    onAction(
+                        OnboardingAction.OnNameChanged(it)
+                    )
+                },
+                label = "Name",
+                placeholder = "What should we call you?",
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(20.dp)
         )
 
         // Age
-        SakhiTextField(
-            value = uiState.age,
-            onValueChange = { onAction(OnboardingAction.OnAgeChanged(it)) },
-            label = "Age",
-            placeholder = "e.g. 24",
-            supportingText = "Minimum age 18",
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number
+        StaggeredEntrance(key = entranceKey, delayIndex = 4) {
+            SakhiTextField(
+                value = uiState.age,
+                onValueChange = { onAction(OnboardingAction.OnAgeChanged(it)) },
+                label = "Age",
+                placeholder = "e.g. 24",
+                supportingText = "Minimum age 18",
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number
+                )
             )
-        )
+        }
 
         Spacer(
             modifier = Modifier.height(20.dp)
         )
 
         // Mobile number
-        SakhiTextField(
-            value = uiState.phoneNumber,
-            onValueChange = { onAction(OnboardingAction.OnPhoneNumberChanged(it)) },
-            label = "Mobile number",
-            placeholder = "1234567890",
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Phone
+        StaggeredEntrance(key = entranceKey, delayIndex = 5) {
+            SakhiTextField(
+                value = uiState.phoneNumber,
+                onValueChange = { onAction(OnboardingAction.OnPhoneNumberChanged(it)) },
+                label = "Mobile number",
+                placeholder = "1234567890",
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Phone
+                )
             )
-        )
+        }
 
         Spacer(
             modifier = Modifier.height(8.dp)
         )
 
-        SakhiText(
-            text = "We never share your phone number with anyone.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 6) {
+            SakhiText(
+                text = "We never share your phone number with anyone.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         Spacer(
             modifier = Modifier.weight(1f)
         )
 
-        SakhiDivider()
+        StaggeredEntrance(key = entranceKey, delayIndex = 7) {
+            SakhiDivider()
+        }
 
         Spacer(
             modifier = Modifier.height(16.dp)
         )
 
         // Continue
-        SakhiButton(
-            text = "Continue",
-            onClick = {
-                onAction(
-                    OnboardingAction.OnContinueClicked
-                )
-            },
-            enabled = uiState.isDetailsValid,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        StaggeredEntrance(key = entranceKey, delayIndex = 8) {
+            SakhiButton(
+                text = "Continue",
+                onClick = {
+                    onAction(
+                        OnboardingAction.OnContinueClicked
+                    )
+                },
+                enabled = uiState.isDetailsValid,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(10.dp)
