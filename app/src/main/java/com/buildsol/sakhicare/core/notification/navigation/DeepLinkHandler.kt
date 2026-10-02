@@ -8,9 +8,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DeepLinkHandler @Inject constructor(
-    private val appDeepLinks: AppDeepLinks
-) {
+class DeepLinkHandler @Inject constructor() {
 
     fun handle(intent: Intent?) : AppDestination? {
         if (intent == null) return null

@@ -73,7 +73,7 @@ val Typography = Typography(
     bodySmall = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp
+        fontSize = 12.sp
     ),
 
     labelLarge = TextStyle(

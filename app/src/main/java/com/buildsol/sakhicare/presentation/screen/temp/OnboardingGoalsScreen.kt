@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.buildsol.sakhicare.presentation.component.SakhiButton
 import com.buildsol.sakhicare.presentation.component.SakhiText
+import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
 
 
 enum class SakhiGoal {

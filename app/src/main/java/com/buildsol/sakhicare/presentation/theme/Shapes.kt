@@ -20,8 +20,8 @@ val Shapes = Shapes(
 )
 
 data object IconSize{
-    val small: Dp = 25.dp
-    val medium: Dp = 35.dp
-    val large: Dp = 40.dp
-    val extraLarge: Dp = 55.dp
+    val small: Dp = 24.dp
+    val medium: Dp = 32.dp
+    val large: Dp = 38.dp
+    val extraLarge: Dp = 44.dp
 }

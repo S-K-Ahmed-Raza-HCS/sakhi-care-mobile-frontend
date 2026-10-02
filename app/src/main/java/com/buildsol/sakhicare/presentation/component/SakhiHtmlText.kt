@@ -2,19 +2,22 @@ package com.buildsol.sakhicare.presentation.component
 
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
+import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.text.HtmlCompat
 
 @Composable
-private fun SakhiHtmlText(
+fun SakhiHtmlText(
     html: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
@@ -32,8 +35,14 @@ private fun SakhiHtmlText(
         },
         update = { textView ->
 
+            val cleanHtml = html
+                .replace(Regex("<p>\\s*"), "")
+                .replace(Regex("\\s*</p>"), "\n")
+                .trim()
+
+
             textView.text = HtmlCompat.fromHtml(
-                html,
+                cleanHtml,
                 HtmlCompat.FROM_HTML_MODE_LEGACY
             )
 
@@ -77,7 +86,9 @@ fun SakhiHtmlHeading(
     SakhiHtmlText(
         html = html,
         modifier = modifier,
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontWeight = FontWeight(600)
+        ),
     )
 }
 

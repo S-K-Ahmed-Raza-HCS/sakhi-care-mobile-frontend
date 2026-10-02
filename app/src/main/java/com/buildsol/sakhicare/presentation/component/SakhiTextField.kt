@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.presentation.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,7 @@ fun SakhiTextField(
     isError: Boolean = false,
     enabled: Boolean = true,
     singleLine: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     OutlinedTextField(
         value = value,
@@ -30,5 +32,6 @@ fun SakhiTextField(
         enabled = enabled,
         singleLine = singleLine,
         shape = MaterialTheme.shapes.medium,
+        keyboardOptions = keyboardOptions,
     )
 }
