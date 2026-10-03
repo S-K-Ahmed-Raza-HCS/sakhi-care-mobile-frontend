@@ -1,4 +1,4 @@
-package com.buildsol.sakhicare.presentation.screen.onboarding.ui
+package com.buildsol.sakhicare.presentation.screen.onboarding.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseOutCubic
@@ -14,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 
 /**
  * Wraps content so it fades and slides up into place when the screen becomes visible.

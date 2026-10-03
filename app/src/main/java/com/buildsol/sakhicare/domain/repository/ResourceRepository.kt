@@ -2,7 +2,7 @@ package com.buildsol.sakhicare.domain.repository
 
 import com.buildsol.sakhicare.domain.model.Result
 
-interface TextRepository {
+interface ResourceRepository {
 
     suspend fun syncTexts(
         language: String = "en"
@@ -12,4 +12,9 @@ interface TextRepository {
         key: String,
         default: String = ""
     ): String
+
+    fun getImages(
+        key: String,
+        default: String = ""
+    ):String
 }

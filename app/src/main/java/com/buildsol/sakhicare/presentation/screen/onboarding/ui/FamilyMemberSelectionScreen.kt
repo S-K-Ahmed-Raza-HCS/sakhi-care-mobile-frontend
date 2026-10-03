@@ -3,17 +3,18 @@ package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,12 +24,11 @@ import com.buildsol.sakhicare.presentation.component.SakhiHtmlText
 import com.buildsol.sakhicare.presentation.component.SakhiText
 import com.buildsol.sakhicare.presentation.screen.onboarding.FamilyMember
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingAction
-import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingEvent
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingUiState
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.FamilyMemberButton
-import com.buildsol.sakhicare.presentation.screen.onboarding.component.FamilyPrivacyMessage
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
+import com.buildsol.sakhicare.presentation.screen.onboarding.component.StaggeredEntrance
 
 
 @Composable
@@ -142,7 +142,9 @@ private fun FamilyMemberSelectionContent(
         StaggeredEntrance(key = entranceKey, delayIndex = 5) {
             SakhiText(
                 text = "You can add or switch profiles anytime from settings.",
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontWeight = FontWeight(300)
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -161,7 +163,8 @@ private fun FamilyMemberGrid(
     ) {
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
+                .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
 
@@ -181,13 +184,13 @@ private fun FamilyMemberGrid(
                     onMemberSelected(FamilyMember.Sister)
                 },
                 modifier = Modifier
-                    .height(60.dp)
                     .weight(1f),
             )
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
+                .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
 

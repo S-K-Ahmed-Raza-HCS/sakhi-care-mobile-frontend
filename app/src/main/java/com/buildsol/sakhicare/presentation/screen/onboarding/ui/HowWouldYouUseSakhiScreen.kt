@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buildsol.sakhicare.R
 import com.buildsol.sakhicare.data.local.text.TextKey
-import com.buildsol.sakhicare.presentation.component.SakhiButton
 import com.buildsol.sakhicare.presentation.component.SakhiHtmlHeading
 import com.buildsol.sakhicare.presentation.component.SakhiHtmlText
 import com.buildsol.sakhicare.presentation.component.SakhiText
@@ -28,6 +26,7 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.UsageOption
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOptionCard
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
+import com.buildsol.sakhicare.presentation.screen.onboarding.component.StaggeredEntrance
 
 @Composable
 fun HowWouldYouUseSakhiScreen(

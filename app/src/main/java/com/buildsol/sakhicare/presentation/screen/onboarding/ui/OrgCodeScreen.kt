@@ -1,22 +1,16 @@
 package com.buildsol.sakhicare.presentation.screen.onboarding.ui
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buildsol.sakhicare.R
@@ -28,11 +22,11 @@ import com.buildsol.sakhicare.presentation.component.SakhiHtmlHeading
 import com.buildsol.sakhicare.presentation.component.SakhiText
 import com.buildsol.sakhicare.presentation.component.SakhiTextField
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingAction
-import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingEvent
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingUiState
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiIconBox
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
+import com.buildsol.sakhicare.presentation.screen.onboarding.component.StaggeredEntrance
 
 @Composable
 fun OrgCodeScreen(

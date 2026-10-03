@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.presentation.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -72,7 +73,8 @@ val Typography = Typography(
 
     bodySmall = TextStyle(
         fontFamily = BodyFont,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight(300),
+        color = Color(0xFF9F9F9F),
         fontSize = 12.sp
     ),
 

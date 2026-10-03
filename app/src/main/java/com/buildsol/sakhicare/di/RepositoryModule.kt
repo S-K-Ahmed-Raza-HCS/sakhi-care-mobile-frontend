@@ -2,10 +2,10 @@ package com.buildsol.sakhicare.di
 
 import com.buildsol.sakhicare.data.repository.AppConfigRepositoryImpl
 import com.buildsol.sakhicare.data.repository.AuthRepositoryImpl
-import com.buildsol.sakhicare.data.repository.TextRepositoryImpl
+import com.buildsol.sakhicare.data.repository.ResourceRepositoryImpl
 import com.buildsol.sakhicare.domain.repository.AppConfigRepository
 import com.buildsol.sakhicare.domain.repository.AuthRepository
-import com.buildsol.sakhicare.domain.repository.TextRepository
+import com.buildsol.sakhicare.domain.repository.ResourceRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,8 +25,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTextRepository(
-        repositoryImpl: TextRepositoryImpl
-    ): TextRepository
+        repositoryImpl: ResourceRepositoryImpl
+    ): ResourceRepository
 
     @Binds
     @Singleton

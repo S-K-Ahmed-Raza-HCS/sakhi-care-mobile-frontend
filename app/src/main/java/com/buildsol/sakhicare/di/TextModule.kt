@@ -1,7 +1,7 @@
 package com.buildsol.sakhicare.di
 
 import com.buildsol.sakhicare.data.remote.api.TextApi
-import com.buildsol.sakhicare.data.local.text.TextMap
+import com.buildsol.sakhicare.data.local.text.ResMap
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,8 +15,8 @@ object TextModule {
 
     @Provides
     @Singleton
-    fun provideTextMap(): TextMap {
-        return TextMap()
+    fun provideTextMap(): ResMap {
+        return ResMap()
     }
 
     @Provides

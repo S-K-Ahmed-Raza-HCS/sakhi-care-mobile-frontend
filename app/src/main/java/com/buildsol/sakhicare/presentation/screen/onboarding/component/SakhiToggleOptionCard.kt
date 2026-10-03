@@ -34,14 +34,12 @@ fun SakhiToggleOptionCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    // Press scale — a subtle "squeeze" that makes the card feel tappable.
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.96f else 1f,
         animationSpec = tween(110),
         label = "toggle_press",
     )
 
-    // Border width animates when selection changes.
     val borderWidth by animateFloatAsState(
         targetValue = if (selected) 2f else 1f,
         animationSpec = tween(180),

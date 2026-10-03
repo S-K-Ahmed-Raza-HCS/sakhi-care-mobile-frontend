@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +25,7 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiCheckboxRow
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiIconBox
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
-import com.buildsol.sakhicare.presentation.theme.IconSize
+import com.buildsol.sakhicare.presentation.screen.onboarding.component.StaggeredEntrance
 
 
 @Composable
