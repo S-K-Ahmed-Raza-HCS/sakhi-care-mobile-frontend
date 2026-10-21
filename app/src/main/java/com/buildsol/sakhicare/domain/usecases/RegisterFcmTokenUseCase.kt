@@ -1,8 +1,9 @@
 package com.buildsol.sakhicare.domain.usecases
 
 import com.buildsol.sakhicare.domain.repository.NotificationRepository
+import javax.inject.Inject
 
-class RegisterFcmTokenUseCase(
+class RegisterFcmTokenUseCase @Inject constructor(
     private val repository: NotificationRepository
 ) {
 

@@ -33,14 +33,15 @@ class ResourceRepositoryImpl @Inject constructor(
             textMap.update(
                 response.result.data
             )
-            Log.println(Log.DEBUG,"textMap",response.toString())
+            Log.e("DEBUG","textMap $response.toString()")
             Result.success(Unit)
 
         } catch (e: Exception) {
-
+            Log.e("DEBUG","textMap $e.toString()")
             Result.failure(
                 TextError.UNKNOWN
             )
+
         }
     }
 
@@ -54,10 +55,4 @@ class ResourceRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getImages(key: String, default: String): String {
-        return  textMap.getOrDefaultImages(
-            key = key,
-            default = default
-        )
-    }
 }

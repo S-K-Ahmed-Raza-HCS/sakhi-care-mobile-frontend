@@ -3,7 +3,7 @@ package com.buildsol.sakhicare.presentation.screen.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buildsol.sakhicare.data.local.text.TextKey
-import com.buildsol.sakhicare.domain.usecases.GetTextUseCase
+import com.buildsol.sakhicare.domain.usecases.GetResUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val getTextUseCase: GetTextUseCase
+    private val getResUseCase: GetResUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
@@ -186,7 +186,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun loadTexts(step: OnboardingStep) {
-        val fetched = keysFor(step).associateWith { key -> getTextUseCase(key) }
+        val fetched = keysFor(step).associateWith { key -> getResUseCase(key) }
 
         _uiState.update {
             it.copy(currentStep = step, texts = it.texts + fetched)

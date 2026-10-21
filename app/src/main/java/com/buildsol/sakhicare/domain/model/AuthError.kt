@@ -1,5 +1,7 @@
 package com.buildsol.sakhicare.domain.model
 
+import com.buildsol.sakhicare.core.model.Error
+
 enum class AuthError(
     override val message: String
 ) : Error {

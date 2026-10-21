@@ -1,4 +1,4 @@
-package com.buildsol.sakhicare.domain.model
+package com.buildsol.sakhicare.core.model
 
 interface Error {
     val message: String

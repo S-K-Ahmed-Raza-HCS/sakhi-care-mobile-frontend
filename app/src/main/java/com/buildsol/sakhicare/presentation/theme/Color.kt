@@ -2,67 +2,65 @@ package com.buildsol.sakhicare.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-/* --------------------------------------------------
-   Primary Brand Colors
---------------------------------------------------- */
+/* ---------- Brand ---------- */
+val BlossomPink = Color(0xFFFD8CA5)          // primary, unchanged
+val PlumInk = Color(0xFF4A1426)              // onPrimary
+val PinkContainer = Color(0xFFFFDCE4)
+val OnPinkContainer = Color(0xFF5A1A30)
 
-val BlossomPink = Color(0xFFFD8CA5)
-val RosePink = Color(0xFFD88FA4)
-val DeepRose = Color(0xFFB85F7A)
+val Lilac = Color(0xFFB79AD6)                // secondary
+val LilacInk = Color(0xFF2E1A47)
+val LilacContainer = Color(0xFFEDE3F7)
+val OnLilacContainer = Color(0xFF2E1A47)
 
-/* --------------------------------------------------
-   Secondary
---------------------------------------------------- */
+val Peach = Color(0xFFF4A582)                // tertiary
+val PeachInk = Color(0xFF4A1F10)
+val PeachContainer = Color(0xFFFFE3D4)
+val OnPeachContainer = Color(0xFF4A1F10)
 
-val Lavender = Color(0xFF7A5CA8)
-val SoftLilac = Color(0xFFDCCEEB)
-
-/* --------------------------------------------------
-   Background
---------------------------------------------------- */
-
-val Background = Color(0xFFFDF7F8)
-val Surface = Color(0xFFFFFCFC)
-val SurfaceVariant = Color(0xFFF7ECEF)
-
-/* --------------------------------------------------
-   Accent
---------------------------------------------------- */
-
-val Sunflower = Color(0xFFF6BE54)
-val Peach = Color(0xFFF8D1BF)
-val Mint = Color(0xFFB8E3D1)
-
-/* --------------------------------------------------
-   Semantic
---------------------------------------------------- */
-
-val Success = Color(0xFF5DAE7A)
-val Warning = Color(0xFFF3B562)
-val Error = Color(0xFFD95C5C)
-val Info = Color(0xFF73A6E6)
-
-/* --------------------------------------------------
-   Text
---------------------------------------------------- */
+/* ---------- Light neutrals ---------- */
+val LightBackground = Color(0xFFFFF8F9)
+val LightSurfaceVariant = Color(0xFFF7ECEF)
+val LightContainerLowest = Color(0xFFFFFFFF)
+val LightContainerLow = Color(0xFFFFF1F4)
+val LightContainer = Color(0xFFFCEEF1)
+val LightContainerHigh = Color(0xFFF7E7EB)
+val LightContainerHighest = Color(0xFFF2E0E5)
 
 val TextPrimary = Color(0xFF2F2A2C)
 val TextSecondary = Color(0xFF61595C)
-val TextHint = Color(0xFF8D8688)
+val Outline = Color(0xFF8D7B80)              // borders that must be visible
+val OutlineVariant = Color(0xFFE8DADD)       // subtle dividers (your old Border)
 
-/* --------------------------------------------------
-   Border
---------------------------------------------------- */
+val ErrorLight = Color(0xFFBA3A3A)
+val ErrorContainerLight = Color(0xFFFFDAD6)
+val OnErrorContainerLight = Color(0xFF410002)
 
-val Border = Color(0xFFE8DADD)
-
-/* --------------------------------------------------
-   Dark Theme
---------------------------------------------------- */
-
+/* ---------- Dark ---------- */
 val DarkBackground = Color(0xFF1F1A1C)
-val DarkSurface = Color(0xFF2B2427)
 val DarkSurfaceVariant = Color(0xFF3B3336)
+val DarkContainerLowest = Color(0xFF191416)
+val DarkContainerLow = Color(0xFF261F22)
+val DarkContainer = Color(0xFF2B2427)
+val DarkContainerHigh = Color(0xFF362E31)
+val DarkContainerHighest = Color(0xFF41383C)
+
+val DarkPinkContainer = Color(0xFF6B2A40)
+val DarkOnPinkContainer = Color(0xFFFFD9E2)
+val DarkLilac = Color(0xFFD0B8EB)
+val DarkLilacInk = Color(0xFF3A2556)
+val DarkLilacContainer = Color(0xFF4F3A6E)
+val DarkOnLilacContainer = Color(0xFFEBDDFF)
+val DarkPeach = Color(0xFFF7B99C)
+val DarkPeachContainer = Color(0xFF6B3A24)
+val DarkOnPeachContainer = Color(0xFFFFDBCB)
 
 val DarkTextPrimary = Color(0xFFF7F2F4)
 val DarkTextSecondary = Color(0xFFD7CED1)
+val DarkOutline = Color(0xFF9E9094)
+val DarkOutlineVariant = Color(0xFF4D4346)
+
+val ErrorDark = Color(0xFFFFB4AB)
+val OnErrorDark = Color(0xFF690005)
+val ErrorContainerDark = Color(0xFF93000A)
+val OnErrorContainerDark = Color(0xFFFFDAD6)

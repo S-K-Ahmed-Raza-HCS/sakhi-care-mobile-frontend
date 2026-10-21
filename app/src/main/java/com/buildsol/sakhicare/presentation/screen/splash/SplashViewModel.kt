@@ -7,7 +7,7 @@ import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.domain.model.Result
 import com.buildsol.sakhicare.domain.model.StartupDecision
 import com.buildsol.sakhicare.domain.usecases.CheckAppConfigUseCase
-import com.buildsol.sakhicare.domain.usecases.SyncTextsUseCase
+import com.buildsol.sakhicare.domain.usecases.SyncResUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     private val checkAppConfigUseCase: CheckAppConfigUseCase,
-    private val syncTextsUseCase: SyncTextsUseCase,
+    private val syncResUseCase: SyncResUseCase,
     private val sessionDataSource: SessionDataSource
 ) : ViewModel() {
 
@@ -114,7 +114,7 @@ class SplashViewModel @Inject constructor(
                 )
             }
 
-            when (val result = syncTextsUseCase()) {
+            when (val result = syncResUseCase()) {
                 is Result.Success -> {
                     _state.update {
                         it.copy(

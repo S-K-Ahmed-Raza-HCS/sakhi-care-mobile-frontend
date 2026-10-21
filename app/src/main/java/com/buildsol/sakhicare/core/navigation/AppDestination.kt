@@ -14,7 +14,7 @@ sealed interface AppDestination : NavKey {
     data object Onboarding : AppDestination
 
     @Serializable
-    data object Login : AppDestination
+    data object Profile : AppDestination
 
     @Serializable
     data object Home : AppDestination

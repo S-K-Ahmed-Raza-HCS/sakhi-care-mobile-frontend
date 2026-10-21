@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">Sakhi Care</string>
+
+    <string name="cycle_status_title">Cycle status</string>
+    <string name="cycle_status_edit">Edit cycle</string>
+    <string name="cycle_status_start_now">Start Now</string>
+    <string name="cycle_status_log">Log</string>
+    <string name="cycle_status_cycle_day">Cycle day</string>
+    <string name="cycle_status_ring_description">Cycle day %1$d of %2$d</string>
+    <string name="cycle_status_period_late">Period late</string>
+    <string name="cycle_status_period_due">Period due</string>
+    <string name="cycle_status_today">Today</string>
+    <string name="cycle_status_unavailable">Unavailable</string>
+    <string name="cycle_status_until_next_period">Until next period</string>
+    <string name="cycle_status_past_expected">Past expected date</string>
+    <string name="cycle_status_fertile_window">fertile window</string>
+    <string name="cycle_status_turn_on">Turn on</string>
+    <plurals name="cycle_status_days">
+        <item quantity="one">%d Day</item>
+        <item quantity="other">%d Days</item>
+    </plurals>
 </resources>

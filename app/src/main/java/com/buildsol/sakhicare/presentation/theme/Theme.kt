@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -17,50 +18,77 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val LightColors = lightColorScheme(
-
     primary = BlossomPink,
-    onPrimary = Surface,
+    onPrimary = PlumInk,
+    primaryContainer = PinkContainer,
+    onPrimaryContainer = OnPinkContainer,
 
-    secondary = Lavender,
-    onSecondary = Surface,
+    secondary = Lilac,
+    onSecondary = LilacInk,
+    secondaryContainer = LilacContainer,
+    onSecondaryContainer = OnLilacContainer,
 
-    tertiary = Sunflower,
+    tertiary = Peach,
+    onTertiary = PeachInk,
+    tertiaryContainer = PeachContainer,
+    onTertiaryContainer = OnPeachContainer,
 
-    background = Background,
+    background = LightBackground,
     onBackground = TextPrimary,
-
-    surface = Surface,
+    surface = LightBackground,
     onSurface = TextPrimary,
-
-    surfaceVariant = SurfaceVariant,
+    surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = TextSecondary,
+    surfaceContainerLowest = LightContainerLowest,
+    surfaceContainerLow = LightContainerLow,
+    surfaceContainer = LightContainer,
+    surfaceContainerHigh = LightContainerHigh,
+    surfaceContainerHighest = LightContainerHighest,
 
-    error = Error,
-    onError = Surface,
+    outline = Outline,
+    outlineVariant = OutlineVariant,
 
-    outline = Border
+    error = ErrorLight,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = OnErrorContainerLight,
 )
 
 private val DarkColors = darkColorScheme(
-
     primary = BlossomPink,
-    onPrimary = DarkBackground,
+    onPrimary = PlumInk,
+    primaryContainer = DarkPinkContainer,
+    onPrimaryContainer = DarkOnPinkContainer,
 
-    secondary = Lavender,
-    onSecondary = DarkBackground,
+    secondary = DarkLilac,
+    onSecondary = DarkLilacInk,
+    secondaryContainer = DarkLilacContainer,
+    onSecondaryContainer = DarkOnLilacContainer,
 
-    tertiary = Sunflower,
+    tertiary = DarkPeach,
+    onTertiary = PeachInk,
+    tertiaryContainer = DarkPeachContainer,
+    onTertiaryContainer = DarkOnPeachContainer,
 
     background = DarkBackground,
     onBackground = DarkTextPrimary,
-
-    surface = DarkSurface,
+    surface = DarkBackground,
     onSurface = DarkTextPrimary,
-
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkTextSecondary,
+    surfaceContainerLowest = DarkContainerLowest,
+    surfaceContainerLow = DarkContainerLow,
+    surfaceContainer = DarkContainer,
+    surfaceContainerHigh = DarkContainerHigh,
+    surfaceContainerHighest = DarkContainerHighest,
 
-    error = Error
+    outline = DarkOutline,
+    outlineVariant = DarkOutlineVariant,
+
+    error = ErrorDark,
+    onError = OnErrorDark,
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = OnErrorContainerDark,
 )
 enum class WindowSize {
     ExtraSmall,

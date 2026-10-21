@@ -136,8 +136,6 @@ fun OnboardingRootScreen(
     AnimatedContent(
         targetState = route,
         transitionSpec = {
-            // Directional slide: forward (Continue) pushes the next screen up from below,
-            // backward (Back) pulls the previous screen down into view.
             val goingForward = stepRank(targetState) >= stepRank(initialState)
             val enterOffset: (Int) -> Int = { if (goingForward) it else -it }
             val exitOffset: (Int) -> Int = { if (goingForward) -it else it }

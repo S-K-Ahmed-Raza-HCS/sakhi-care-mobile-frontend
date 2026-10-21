@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buildsol.sakhicare.BuildConfig
 import com.buildsol.sakhicare.domain.model.Result
-import com.buildsol.sakhicare.domain.usecase.auth.SignupUseCase
+import com.buildsol.sakhicare.domain.usecases.SignupUseCase
 import com.buildsol.sakhicare.domain.usecases.GoogleSignInUseCase
 import com.buildsol.sakhicare.domain.usecases.LoginUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel

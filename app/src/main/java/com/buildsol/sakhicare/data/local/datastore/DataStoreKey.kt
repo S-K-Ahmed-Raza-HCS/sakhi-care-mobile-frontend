@@ -14,4 +14,6 @@ object DataStoreKey {
     val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
 
     val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+
+    val FERTILE_WINDOW_ENABLED = booleanPreferencesKey("fertile_window_enabled")
 }

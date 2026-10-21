@@ -15,13 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
-/**
- * Wraps content so it fades and slides up into place when the screen becomes visible.
- * Each block is given a [delayIndex] so successive blocks on the same screen enter in a
- * staggered cascade. The visible state is driven internally by [key]: the first time a
- * given key is seen the blocks start hidden, then a LaunchedEffect flips them visible
- * on the next frame — so navigating back into a screen re-triggers the entrance.
- */
+
 @Composable
 fun StaggeredEntrance(
     key: Any,

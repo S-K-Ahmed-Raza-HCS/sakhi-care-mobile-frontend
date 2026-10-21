@@ -1,6 +1,6 @@
 package com.buildsol.sakhicare.domain.model
 
-import com.buildsol.sakhicare.domain.model.Error
+import com.buildsol.sakhicare.core.model.Error
 
 enum class TextError(
     override val message: String

@@ -3,8 +3,10 @@ package com.buildsol.sakhicare.di
 import android.content.Context
 import com.buildsol.sakhicare.BuildConfig
 import com.buildsol.sakhicare.data.auth.GoogleSignInManager
+import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.remote.api.AuthApiService
 import com.buildsol.sakhicare.data.remote.api.ConfigApi
+import com.buildsol.sakhicare.data.remote.api.ProfileApiService
 import com.buildsol.sakhicare.data.remote.api.TextApi
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
@@ -37,7 +39,9 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideOkHttpClient(
+        sessionDataSource: SessionDataSource
+    ): OkHttpClient {
 
         return OkHttpClient.Builder()
             .addInterceptor { chain ->
@@ -47,8 +51,12 @@ object NetworkModule {
                         "x-api-key",
                         BuildConfig.CLIENT_ID
                     )
-                    .build()
-                chain.proceed(request)
+
+                sessionDataSource.getAccessToken()?.let { token ->
+                    request.addHeader("Authorization", "Bearer $token")
+                }
+
+                chain.proceed(request.build())
             }
             .addInterceptor(
                 HttpLoggingInterceptor().apply {
@@ -101,5 +109,15 @@ object NetworkModule {
     ): ConfigApi =
         retrofit.create(ConfigApi::class.java)
 
+
+    @Provides
+    @Singleton
+    fun provideProfileApiService(
+        retrofit: Retrofit
+    ): ProfileApiService{
+        return retrofit.create(
+            ProfileApiService::class.java
+        )
+    }
 
 }

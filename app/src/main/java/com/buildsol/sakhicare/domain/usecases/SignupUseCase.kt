@@ -1,4 +1,4 @@
-package com.buildsol.sakhicare.domain.usecase.auth
+package com.buildsol.sakhicare.domain.usecases
 
 import com.buildsol.sakhicare.domain.model.AuthError
 import com.buildsol.sakhicare.domain.model.AuthResult

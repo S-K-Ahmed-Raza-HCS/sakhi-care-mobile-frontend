@@ -97,7 +97,7 @@ fun SplashRoot(
 
         is SplashStartupState.Error -> {
             MaintenanceScreen(
-                message = startupState.message
+                message = "There is some error in the app"
             )
             // the error screen should be implemented
         }

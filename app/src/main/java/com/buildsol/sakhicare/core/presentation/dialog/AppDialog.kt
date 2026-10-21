@@ -17,9 +17,11 @@ import com.buildsol.sakhicare.presentation.theme.iconSizes
 
 @Composable
 fun AppDialog(
+    modifier:Modifier = Modifier,
     state: DialogUiState
 ) {
     AlertDialog(
+        modifier = modifier,
         onDismissRequest = state.onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
@@ -40,15 +42,6 @@ fun AppDialog(
                     text =  state.dismissButtonText,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        icon = {
-            if (state.icon != null) {
-                Image(
-                    painter = painterResource(id = state.icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(MaterialTheme.iconSizes.large)
                 )
             }
         },
@@ -75,12 +68,12 @@ fun AppDialogPreview() {
     SakhiCareTheme {
         Box(modifier = Modifier.fillMaxSize()){
             AppDialog(
+                modifier = Modifier,
                 DialogUiState(onDismiss = {},
                 onConfirm = {},
                 title = "Do you want to leave ?",
                 description = "This will take you out of the app."
                 )
-
 
             )
         }

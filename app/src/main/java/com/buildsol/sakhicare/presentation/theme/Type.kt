@@ -68,13 +68,12 @@ val Typography = Typography(
     bodyMedium = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp
+        fontSize = 14.sp
     ),
 
     bodySmall = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight(300),
-        color = Color(0xFF9F9F9F),
         fontSize = 12.sp
     ),
 

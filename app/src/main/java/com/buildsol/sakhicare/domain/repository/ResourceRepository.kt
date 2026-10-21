@@ -12,9 +12,4 @@ interface ResourceRepository {
         key: String,
         default: String = ""
     ): String
-
-    fun getImages(
-        key: String,
-        default: String = ""
-    ):String
 }

@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.services)
+    id("org.sonarqube") version "7.3.1.8318"
 }
 
 val localProperties = Properties().apply{
@@ -53,8 +54,18 @@ android {
     }
 }
 
+sonar {
+    properties {
+        property("sonar.projectKey", "SakhiCare")
+        property("sonar.projectName", "Sakhi Care")
+        property("sonar.host.url", "http://localhost:9000")
+        property("sonar.token", System.getenv("SONAR_TOKEN"))
+    }
+}
+
 dependencies {
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -69,6 +80,7 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.google.firebase.auth)
     implementation(libs.googleid)
+    implementation(libs.material3)
     implementation(libs.navigation3.runtime)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -154,5 +166,8 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
 
     implementation(libs.androidx.compose.material.icons.extended)
+
+    //Kizitonwose Calendar
+    implementation(libs.compose)
 
 }

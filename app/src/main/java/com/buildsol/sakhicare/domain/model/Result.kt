@@ -1,5 +1,7 @@
 package com.buildsol.sakhicare.domain.model
 
+import com.buildsol.sakhicare.core.model.Error
+
 sealed class Result<out T> {
     data class Success<out T>(val value: T) : Result<T>()
     data class Failure(val error: Error) : Result<Nothing>()
