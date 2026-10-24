@@ -38,7 +38,6 @@ class RecommendationViewModel @Inject constructor(
         viewModelScope.launch {
             getRecommendations().collect { items ->
                 _state.update { current ->
-                    // keep answers the user already gave if the source re-emits
                     val guesses = current.cards
                         .filterIsInstance<CardUi.Myth>()
                         .associate { it.id to it.guess }

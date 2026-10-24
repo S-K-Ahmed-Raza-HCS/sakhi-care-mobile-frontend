@@ -22,7 +22,7 @@ fun AppDialog(
 ) {
     AlertDialog(
         modifier = modifier,
-        onDismissRequest = state.onDismiss,
+        onDismissRequest = state.onDismiss ?: state.onReject,
         containerColor = MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -37,9 +37,9 @@ fun AppDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = state.onDismiss) {
+            TextButton(onClick = state.onReject) {
                 Text(
-                    text =  state.dismissButtonText,
+                    text =  state.rejectButtonText,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

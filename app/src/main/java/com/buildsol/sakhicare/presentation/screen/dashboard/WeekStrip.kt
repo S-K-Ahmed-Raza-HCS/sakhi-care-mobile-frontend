@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -62,6 +63,7 @@ fun WeekStrip(
     today: LocalDate,
     selected: LocalDate,
     loggedDays: Set<LocalDate>,
+    dayTypes: Map<LocalDate, CycleDayType>,
     onSelect: (LocalDate) -> Unit,
     onMonthChange: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
@@ -96,9 +98,10 @@ fun WeekStrip(
             DayCell(
                 modifier = Modifier
                     .fillParentMaxWidth(1f / VISIBLE_DAYS)
+                    .widthIn(min = 70.dp , max = 90.dp)
                     .padding(horizontal = 4.dp),
                 day = date,
-                type = CycleDayType.None,
+                type = dayTypes[date] ?: CycleDayType.None,
                 isSelected = date == selected,
                 isToday = date == today,
                 isLogged = date in loggedDays,
@@ -111,8 +114,16 @@ fun WeekStrip(
 
 enum class CycleDayType {
     None,
+
+    /** Logged by the user: solid fill. */
     Period,
+
+    /** Estimated: same hue, light tint, so logged vs predicted differs in intensity, not hue. */
+    PredictedPeriod,
     OvulationWindow,
+
+    /** Logged spotting: no fill, a dot under the number. */
+    Spotting,
 }
 
 @Immutable
@@ -153,7 +164,9 @@ fun DayCell(
     val container by animateColorAsState(
         targetValue = when (type) {
             CycleDayType.Period -> scheme.primary
+            CycleDayType.PredictedPeriod -> scheme.primary.copy(alpha = 0.16f)
             CycleDayType.OvulationWindow -> ovulation.container
+            CycleDayType.Spotting,
             CycleDayType.None -> Color.Transparent
         },
         animationSpec = tween(300),
@@ -162,6 +175,8 @@ fun DayCell(
     val content by animateColorAsState(
         targetValue = when (type) {
             CycleDayType.Period -> scheme.onPrimary
+            CycleDayType.PredictedPeriod,
+            CycleDayType.Spotting -> scheme.primary
             CycleDayType.OvulationWindow -> ovulation.content
             CycleDayType.None -> if (enabled) scheme.onSurface
             else scheme.onSurface.copy(alpha = 0.38f)
@@ -169,14 +184,24 @@ fun DayCell(
         animationSpec = tween(300),
         label = "content",
     )
+    // Unselected days have no border: a full outline grid competes with selection.
     val border by animateColorAsState(
         targetValue = when {
-            isSelected -> scheme.primary
+            isSelected -> if(type == CycleDayType.Period) scheme.outline else scheme.primary
             isToday -> scheme.primary.copy(alpha = 0.5f)
-            else -> scheme.outlineVariant
+            else -> Color.Transparent
         },
         animationSpec = tween(200),
         label = "border",
+    )
+    val cellFill by animateColorAsState(
+        targetValue = if (isToday && !isSelected && type == CycleDayType.None) {
+            scheme.surfaceContainerHigh
+        } else {
+            Color.Transparent
+        },
+        animationSpec = tween(200),
+        label = "cellFill",
     )
     val dotScale by animateFloatAsState(
         targetValue = if (isLogged) 1f else 0f,
@@ -191,7 +216,9 @@ fun DayCell(
                 stateDescription = listOfNotNull(
                     when (type) {
                         CycleDayType.Period -> "period day"
-                        CycleDayType.OvulationWindow -> "ovulation window"
+                        CycleDayType.PredictedPeriod -> "predicted period day"
+                        CycleDayType.OvulationWindow -> "estimated fertile window"
+                        CycleDayType.Spotting -> "spotting"
                         CycleDayType.None -> null
                     },
                     "logged".takeIf { isLogged },
@@ -207,6 +234,7 @@ fun DayCell(
                 indication = null,
                 onClick = onClick,
             )
+            .background(cellFill)
             .background(container)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -232,14 +260,23 @@ fun DayCell(
                 maxLines = 1,
                 softWrap = false,
             )
+            if (type == CycleDayType.Spotting) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 4.dp)
+                        .size(4.dp)
+                        .background(content, CircleShape)
+                )
+            }
         }
-        Spacer(Modifier.height(4.dp))
-        Box(
-            Modifier
-                .size(5.dp)
-                .graphicsLayer { scaleX = dotScale; scaleY = dotScale }
-                .background(scheme.primary, CircleShape)
-        )
+//        Spacer(Modifier.height(4.dp))
+//        Box(
+//            Modifier
+//                .size(5.dp)
+//                .graphicsLayer { scaleX = dotScale; scaleY = dotScale }
+//                .background(scheme.primary, CircleShape)
+//        )
     }
 }
 
@@ -253,6 +290,13 @@ private fun WeekStripPreview() {
                 today = today,
                 selected = today,
                 loggedDays = setOf(today.minusDays(1), today.minusDays(3)),
+                dayTypes = mapOf(
+                    today.minusDays(3) to CycleDayType.Period,
+                    today.minusDays(2) to CycleDayType.Period,
+                    today.minusDays(1) to CycleDayType.Spotting,
+                    today.plusDays(2) to CycleDayType.PredictedPeriod,
+                    today.plusDays(3) to CycleDayType.OvulationWindow,
+                ),
                 onSelect = {},
                 onMonthChange = {},
                 modifier = Modifier.padding(vertical = 16.dp),
@@ -290,9 +334,26 @@ private fun DayCellPreview() {
                 )
                 DayCell(
                     day = LocalDate.of(2026, 10, 18),
+                    type = CycleDayType.PredictedPeriod,
+                    isSelected = false,
+                    isToday = false,
+                    enabled = true,
+                    onClick = {},
+                )
+                DayCell(
+                    day = LocalDate.of(2026, 10, 19),
                     type = CycleDayType.OvulationWindow,
                     isSelected = false,
                     isToday = false,
+                    enabled = true,
+                    onClick = {},
+                )
+                DayCell(
+                    day = LocalDate.of(2026, 10, 20),
+                    type = CycleDayType.Spotting,
+                    isSelected = false,
+                    isToday = false,
+                    isLogged = true,
                     enabled = true,
                     onClick = {},
                 )

@@ -133,7 +133,7 @@ private fun CardContainer(
         modifier = modifier
             .height(CardHeight)
             .clip(MaterialTheme.shapes.medium)
-            .border(1.5.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
+            .border(1.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
             .padding(10.dp),
         content = content
     )

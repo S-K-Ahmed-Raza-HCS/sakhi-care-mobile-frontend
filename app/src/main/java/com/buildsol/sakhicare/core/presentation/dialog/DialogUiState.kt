@@ -5,8 +5,9 @@ import androidx.annotation.DrawableRes
 data class DialogUiState(
     val title: String = "",
     val confirmButtonText: String = "Confirm",
-    val dismissButtonText: String = "Cancel",
+    val rejectButtonText: String = "Cancel",
     val description: String? = null,
-    val onDismiss: () -> Unit = {},
+    val onDismiss: (() -> Unit)? = null,
+    val onReject : (() -> Unit) = {},
     val onConfirm: () -> Unit = {}
 )

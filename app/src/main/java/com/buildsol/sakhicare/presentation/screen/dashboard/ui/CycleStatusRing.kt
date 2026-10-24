@@ -11,6 +11,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +50,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -70,7 +72,7 @@ import com.buildsol.sakhicare.presentation.screen.dashboard.NextPeriodUi
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
 import kotlin.math.roundToInt
 
-private val RingSize = 220.dp
+private val RingSize = 200.dp
 private val RingStroke = 20.dp
 private val BoxHeight = 56.dp
 
@@ -94,9 +96,17 @@ fun CycleStatusCard(
         label = "cardTint",
     )
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(24.dp), color = tint) {
+    Surface(
+        modifier = modifier
+            .border(1.dp, scheme.outlineVariant, MaterialTheme.shapes.large),
+        shape = RoundedCornerShape(24.dp), color = tint,
+        shadowElevation = 2.dp,
+        tonalElevation = 2.dp
+
+    ){
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
@@ -183,7 +193,7 @@ private fun CycleRing(
             val stroke = Stroke(width = strokePx)
 
             // Days are measured in "cycle-day units": day d occupies [d - 1, d].
-            fun arc(fromDay: Float, toDay: Float, color: Color, alpha: Float = 1f) {
+            fun arc(fromDay: Float, toDay: Float, color: Color, alpha: Float = 1f,cap: StrokeCap = StrokeCap.Butt) {
                 if (toDay <= fromDay) return
                 drawArc(
                     color = color,
@@ -193,7 +203,7 @@ private fun CycleRing(
                     topLeft = topLeft,
                     size = arcSize,
                     alpha = alpha,
-                    style = stroke,
+                    style = Stroke(strokePx,cap = cap),
                 )
             }
 
@@ -219,9 +229,9 @@ private fun CycleRing(
 
                 // 3. Elapsed days: soft primary tint, solid inside the period / fertile window
                 arc(0f, elapsed, primary, 0.38f * a)
-                arc(0f, minOf(elapsed, periodEnd), primary, a)
+                arc(0f, minOf(elapsed, periodEnd), primary, a,cap = StrokeCap.Round)
                 content.fertileDays?.let {
-                    arc((it.first - 1).toFloat(), minOf(elapsed, it.last.toFloat()), tertiary, a)
+                    arc((it.first - 1).toFloat(), minOf(elapsed, it.last.toFloat()), tertiary, a,cap = StrokeCap.Round)
                 }
             }
 

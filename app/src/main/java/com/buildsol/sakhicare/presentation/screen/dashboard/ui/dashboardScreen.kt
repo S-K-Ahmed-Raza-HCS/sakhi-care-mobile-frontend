@@ -1,19 +1,13 @@
 package com.buildsol.sakhicare.presentation.screen.dashboard.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,36 +22,45 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.buildsol.sakhicare.presentation.component.FabBottomBar
-import com.buildsol.sakhicare.presentation.component.NavItem
+import com.buildsol.sakhicare.core.presentation.dialog.AppDialog
+import com.buildsol.sakhicare.core.presentation.dialog.DialogUiState
+import com.buildsol.sakhicare.presentation.component.AnimateOnVisible
+import com.buildsol.sakhicare.presentation.component.BottomBarSpacer
+import com.buildsol.sakhicare.presentation.component.BottomBarWrapper
+import com.buildsol.sakhicare.presentation.component.DashboardHeader
+import com.buildsol.sakhicare.presentation.component.DashboardHeaderUi
+import com.buildsol.sakhicare.presentation.screen.dashboard.CycleDayType
 import com.buildsol.sakhicare.presentation.screen.dashboard.CycleStatusEffect
 import com.buildsol.sakhicare.presentation.screen.dashboard.CycleStatusIntent
 import com.buildsol.sakhicare.presentation.screen.dashboard.CycleStatusState
 import com.buildsol.sakhicare.presentation.screen.dashboard.WeekStrip
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.CycleStatusViewModel
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.CycleTrendsViewModel
+import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardIntent
+import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardViewModel
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.RecommendationViewModel
 import java.time.LocalDate
 import java.time.YearMonth
-
 
 @Composable
 fun DashboardRoute(
     onNavigateToLogPeriod: () -> Unit,
     onNavigateToEditCycle: () -> Unit,
     onNavigateToInsights: () -> Unit,
+    dashboardViewModel: DashboardViewModel = hiltViewModel(),
     statusViewModel: CycleStatusViewModel = hiltViewModel(),
     trendsViewModel: CycleTrendsViewModel = hiltViewModel(),
     recommendationViewModel: RecommendationViewModel = hiltViewModel(),
 ) {
+    val dash by dashboardViewModel.state.collectAsStateWithLifecycle()
     val statusState by statusViewModel.state.collectAsStateWithLifecycle()
 
     // Without this, the lambdas captured on first composition can go stale
     val logCb by rememberUpdatedState(onNavigateToLogPeriod)
     val editCb by rememberUpdatedState(onNavigateToEditCycle)
 
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(statusViewModel) {
         statusViewModel.effects.collect { effect ->
@@ -68,74 +71,142 @@ fun DashboardRoute(
         }
     }
 
-    Scaffold(modifier = Modifier.fillMaxSize().background(Color.Transparent), bottomBar = {
-        FabBottomBar(
-            items = listOf(
-                NavItem("Home", Icons.Default.Home),
-                NavItem("My cycle", Icons.Default.WaterDrop),
-                NavItem("My patterns", Icons.Default.BarChart),
-                NavItem("Get help", Icons.Default.FavoriteBorder)
-            ),
-            selectedIndex = selected,
-            onItemClick = { selected = it },
-            onFabClick = { /* open log screen */ }
-        ) },
-        containerColor = Color.Transparent)
-    {paddingValues ->
-        DashboardScreen(
-            modifier = Modifier.padding(paddingValues),
-            statusState = statusState,
-            onStatusIntent = statusViewModel::onIntent,
-            trends = {
-                CycleTrendsRoute(
-                    onNavigateToInsights = onNavigateToInsights,
-                    viewModel = trendsViewModel,
-                )
-            },
-            recommendations = {
-                RecommendationSection(viewModel = recommendationViewModel)
-            },
+    LaunchedEffect(dashboardViewModel) {
+        dashboardViewModel.effects.collect {
+            // Only one effect exists today (SavedAsSpotting).
+            snackbar.showSnackbar("Logged as spotting. It's too soon after your last period.")
+        }
+    }
+
+    if (dash.periodPrompt != null) {
+        PeriodPromptDialog(
+            onNewPeriod = { dashboardViewModel.onIntent(DashboardIntent.ResolvePrompt(true)) },
+            onSpotting = { dashboardViewModel.onIntent(DashboardIntent.ResolvePrompt(false)) },
+            onDismiss = { dashboardViewModel.onIntent(DashboardIntent.DismissPrompt) },
         )
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { paddingValues ->
+        BottomBarWrapper(
+            selectedTab = selectedTab,
+            onTabSelected = { selectedTab = it },
+            onFabClick = { logCb() },
+            modifier = Modifier.padding(paddingValues)
+        ){
+            DashboardScreen(
+                modifier = Modifier,
+                header = dash.header,
+                today = dash.today,
+                loggedDays = dash.loggedDays,
+                dayTypes = dash.dayTypes,
+                statusState = statusState,
+                onStatusIntent = statusViewModel::onIntent,
+                showQuickQuestion = dash.showQuickQuestion,
+                onQuickAnswer = { isPeriodToday ->
+                    dashboardViewModel.onIntent(DashboardIntent.QuickAnswer(isPeriodToday))
+                },
+                trends = {
+                    CycleTrendsRoute(
+                        onNavigateToInsights = onNavigateToInsights,
+                        viewModel = trendsViewModel,
+                    )
+                },
+                recommendations = {
+                    RecommendationSection(viewModel = recommendationViewModel)
+                },
+            )
+
+        }
     }
 }
 
 @Composable
+private fun PeriodPromptDialog(
+    onNewPeriod: () -> Unit,
+    onSpotting: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AppDialog(
+        state = DialogUiState(
+            title = "New period or spotting?",
+            description = "This is less than 3 weeks after your last period started.",
+            confirmButtonText = "New period",
+            rejectButtonText = "Spotting",
+            onConfirm = onNewPeriod,
+            onReject = onSpotting,
+            onDismiss = onDismiss,
+        )
+    )
+}
+
+@Composable
 fun DashboardScreen(
+    header: DashboardHeaderUi,
+    today: LocalDate,
+    loggedDays: Set<LocalDate>,
+    dayTypes: Map<LocalDate, CycleDayType>,
     statusState: CycleStatusState,
     onStatusIntent: (CycleStatusIntent) -> Unit,
+    showQuickQuestion: Boolean,
+    onQuickAnswer: (Boolean) -> Unit,
     trends: @Composable () -> Unit,
     recommendations: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val today = remember { LocalDate.now() }
-    var selected by rememberSaveable { mutableStateOf(today) } // LocalDate is Serializable
+    var selected by rememberSaveable { mutableStateOf(today) }
     var visibleMonth by remember { mutableStateOf(YearMonth.from(today)) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 16.dp),
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // header: streak + month label go here (visibleMonth)
-
-        Box(Modifier.padding(horizontal = 16.dp)) {
+        item(key = "header") {
+            AnimateOnVisible(key = "header") {
+                DashboardHeader(
+                    header = header,
+                    visibleMonth = visibleMonth,
+                    onMonthClick = { /* open month picker */ },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        }
+        item(key = "week") { AnimateOnVisible(key = "week") {
             WeekStrip(
                 today = today,
                 selected = selected,
-                loggedDays = emptySet(), // no source for this yet, see below
+                loggedDays = loggedDays,
+                dayTypes = dayTypes,
                 onSelect = { selected = it },
                 onMonthChange = { visibleMonth = it },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        } }
+        if (showQuickQuestion) {
+            item(key = "quick") { AnimateOnVisible(key = "quick") {
+                QuickQuestionCard(
+                    onAnswer = onQuickAnswer,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            }
+        }
+        item(key = "status") { AnimateOnVisible(key = "status") {
+            CycleStatusCard(
+                state = statusState,
+                onIntent = onStatusIntent,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
-
-        Box(Modifier.padding(horizontal = 16.dp)) {
-            CycleStatusCard(statusState, onStatusIntent) // your ring composable
         }
-
-        recommendations() // no outer padding, see below
-
-        Box(Modifier.padding(horizontal = 16.dp)) { trends() }
+        item(key = "recs") { AnimateOnVisible(key = "recs") { recommendations() } }
+        item(key = "trends") { AnimateOnVisible(key = "trends") { trends() } }
+        item(key = "spacer") { BottomBarSpacer() }
     }
+
+
 }

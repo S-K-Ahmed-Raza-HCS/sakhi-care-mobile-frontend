@@ -1,14 +1,21 @@
 package com.buildsol.sakhicare.presentation.component
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -24,6 +31,7 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -48,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.buildsol.sakhicare.presentation.theme.IconSize
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
 import kotlin.math.atan2
 import kotlin.math.sqrt
@@ -68,7 +78,6 @@ class NotchedBarShape(
         val f = with(density) { filletRadius.toPx() }
         val cx = size.width / 2f
 
-        // fillet circle center is at (cx ± d, f), touching the notch circle externally
         val d = sqrt(r * r + 2f * r * f)
         val theta = Math.toDegrees(atan2(f, d).toDouble()).toFloat()
 
@@ -77,10 +86,9 @@ class NotchedBarShape(
             quadraticTo(0f, 0f, corner, 0f)
             lineTo(cx - d, 0f)
 
-            // left fillet: from its top point (-90°) clockwise to the tangent point
             arcTo(Rect(Offset(cx - d, f), f), -90f, 90f - theta, false)
 
-            // notch: left tangent point, counter-clockwise through the bottom, to the right tangent point
+
             arcTo(Rect(Offset(cx, 0f), r), 180f - theta, -(180f - 2f * theta), false)
 
             // right fillet: from the tangent point clockwise up to its top point (270°)
@@ -110,25 +118,44 @@ fun FabBottomBar(
     val gap = 8.dp
     val active = MaterialTheme.colorScheme.primary
     val inactive = MaterialTheme.colorScheme.onSurface
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.96f else 1f,
+        animationSpec = spring(),
+        label = "toggle_press",
+    )
 
-    Box(modifier.fillMaxWidth().navigationBarsPadding().border(1.dp,Color.Black), contentAlignment = Alignment.TopCenter) {
+
+
+
+    Box(modifier
+        .fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Row(
             modifier = Modifier
                 .padding(top = fabSize / 2)
                 .fillMaxWidth()
-                .height(64.dp)
-                .background(MaterialTheme.colorScheme.secondaryContainer, NotchedBarShape(fabSize / 2 + gap)),
+                .height(65.dp)
+                .background(
+                    MaterialTheme.colorScheme.secondaryContainer,
+                    NotchedBarShape(fabSize / 2 + gap)
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             @Composable
             fun RowScope.Item(index: Int) {
                 val item = items[index]
-                val color = if (index == selectedIndex) active else inactive
+                val color by animateColorAsState(
+                    targetValue = if(index == selectedIndex) active else inactive,
+                    label = "color",
+                    animationSpec = tween(easing = FastOutSlowInEasing)
+                )
+
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = interactionSource,
                             indication = null
                         ) { onItemClick(index) },
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -147,12 +174,21 @@ fun FabBottomBar(
                 .size(fabSize)
                 .clip(CircleShape)
                 .background(active)
-                .clickable(onClick = onFabClick),
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onFabClick
+                )
+                .graphicsLayer{
+                    scaleX = scale
+                    scaleY = scale
+                },
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.Add, contentDescription = "Log", tint = Color.White)
-                Text("Log", fontSize = 10.sp, color = Color.White)
+                Icon(Icons.Default.Add, contentDescription = "Log", tint = Color.White,modifier = Modifier.size(
+                    IconSize.small))
+                Text("Log", style = MaterialTheme.typography.labelSmall, color = Color.White)
             }
         }
     }
@@ -167,6 +203,20 @@ fun FabBottomBarPreview() {
         Scaffold(
             modifier = Modifier.background(Color.Black),
             bottomBar = {
+
+            },
+            containerColor = Color.Transparent
+        ) { pad ->
+            val modifier = Modifier.padding(pad)/* content */
+
+            Column(modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.secondary)) {
+                Text("Hello")
+                Text("World")
+            }
+
+            Box(modifier = Modifier.fillMaxSize(),contentAlignment = Alignment.BottomCenter){
                 FabBottomBar(
                     items = listOf(
                         NavItem("Home", Icons.Default.Home),
@@ -178,11 +228,46 @@ fun FabBottomBarPreview() {
                     onItemClick = { selected = it },
                     onFabClick = { /* open log screen */ }
                 )
-            },
-            containerColor = Color.Transparent
-        ) { pad ->
-            val modifier = Modifier.padding(pad)/* content */
+            }
         }
     }
 
+}
+
+
+@Composable
+fun BottomBarWrapper(
+    selectedTab : Int,
+    modifier : Modifier,
+    onTabSelected : (Int) -> Unit,
+    onFabClick: () -> Unit,
+    content : @Composable () -> Unit
+){
+    Surface(modifier = modifier
+        .fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ){
+        Column(modifier = Modifier.fillMaxSize()){
+            content()
+        }
+        Box(modifier = Modifier.fillMaxSize(),contentAlignment = Alignment.BottomCenter){
+            FabBottomBar(
+                items = listOf(
+                    NavItem("Home", Icons.Default.Home),
+                    NavItem("My cycle", Icons.Default.WaterDrop),
+                    NavItem("My patterns", Icons.Default.BarChart),
+                    NavItem("Get help", Icons.Default.FavoriteBorder)
+                ),
+                selectedIndex = selectedTab,
+                onItemClick = onTabSelected,
+                onFabClick = onFabClick
+            )
+        }
+    }
+
+}
+
+@Composable
+fun BottomBarSpacer(modifier: Modifier = Modifier){
+    Spacer(modifier.fillMaxWidth().height(60.dp))
 }

@@ -61,7 +61,7 @@ fun CycleBarChart(
     val measurer = rememberTextMeasurer()
 
     val progress = remember(bars) { Animatable(0f) }
-    LaunchedEffect(bars) { progress.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(bars) { progress.animateTo(1f, tween(delayMillis = 300, durationMillis = 700, easing = FastOutSlowInEasing)) }
 
     val yMax = remember(bars, averageDays, typicalRange) {
         val peak = maxOf(

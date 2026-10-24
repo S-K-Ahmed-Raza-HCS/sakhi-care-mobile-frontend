@@ -32,66 +32,101 @@ val Typography = Typography(
     displayMedium = TextStyle(
         fontFamily = HeadingFont,
         fontWeight = FontWeight.Bold,
-        fontSize = 29.sp
+        fontSize = 29.sp,
+        lineHeight = 36.sp
+    ),
+
+    displaySmall = TextStyle(
+        fontFamily = HeadingFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 25.sp,
+        lineHeight = 32.sp
     ),
 
     headlineLarge = TextStyle(
         fontFamily = HeadingFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 25.sp
+        fontSize = 25.sp,
+        lineHeight = 32.sp
     ),
 
     headlineMedium = TextStyle(
         fontFamily = HeadingFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp
+        fontSize = 22.sp,
+        lineHeight = 28.sp
+    ),
+
+    headlineSmall = TextStyle(
+        fontFamily = HeadingFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp
     ),
 
     titleLarge = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 25.sp
+        fontSize = 20.sp,
+        lineHeight = 26.sp
     ),
 
     titleMedium = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.Medium,
-        fontSize = 18.sp
+        fontSize = 18.sp,
+        lineHeight = 24.sp
+    ),
+
+    titleSmall = TextStyle(
+        fontFamily = BodyFont,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp,
+        lineHeight = 20.sp
     ),
 
     bodyLarge = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp
+        fontSize = 16.sp,
+        lineHeight = 24.sp
     ),
 
     bodyMedium = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     ),
 
     bodySmall = TextStyle(
         fontFamily = BodyFont,
-        fontWeight = FontWeight(300),
-        fontSize = 12.sp
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp
     ),
 
     labelLarge = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp
     ),
 
     labelMedium = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.Medium,
-        fontSize = 13.sp
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.2.sp
     ),
 
     labelSmall = TextStyle(
         fontFamily = BodyFont,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.sp
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.4.sp
     )
 )

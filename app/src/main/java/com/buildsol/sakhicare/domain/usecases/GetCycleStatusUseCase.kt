@@ -1,10 +1,10 @@
 package com.buildsol.sakhicare.domain.usecases
 
+import com.buildsol.sakhicare.core.domain.fertileWindow
 import com.buildsol.sakhicare.domain.model.CurrentCycle
 import com.buildsol.sakhicare.domain.model.CyclePhase
 import com.buildsol.sakhicare.domain.model.CycleStatus
 import com.buildsol.sakhicare.domain.model.FertileWindow
-import com.buildsol.sakhicare.domain.repository.CurrentCycleRepository
 import com.buildsol.sakhicare.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -19,16 +19,16 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 class GetCycleStatusUseCase @Inject constructor(
-    private val cycles: CurrentCycleRepository,
+    private val cycleData: ObserveCycleDataUseCase,
     private val fertilePrefs: UserPreferencesRepository,
     private val clock: Clock,
 ) {
     operator fun invoke(): Flow<CycleStatus> =
         combine(
-            cycles.observeCurrentCycle(),
+            cycleData(),
             fertilePrefs.observeEnabled(),
             today(),
-        ) { cycle, fertileOn, today -> compute(cycle, fertileOn, today) }
+        ) { data, fertileOn, today -> compute(data.currentCycle, fertileOn, today) }
 
     /** Re-emits at midnight so the card moves to the next day without a restart. */
     private fun today(): Flow<LocalDate> = flow {
@@ -44,14 +44,14 @@ class GetCycleStatusUseCase @Inject constructor(
         if (cycle == null) return CycleStatus.Empty
 
         val cycleDay = ChronoUnit.DAYS.between(cycle.startDate, today).toInt() + 1
-        if (cycleDay < 1) return CycleStatus.Empty // start date in the future: treat as not started
+        if (cycleDay < 1) return CycleStatus.Empty
 
         val nextStart = cycle.startDate.plusDays(cycle.cycleLengthDays.toLong())
         val daysUntil = ChronoUnit.DAYS.between(today, nextStart).toInt()
         val fertile = if (fertileOn) cycle.fertileWindow() else null
 
         val phase = when {
-            daysUntil <= 0 -> CyclePhase.Overdue
+            daysUntil < 0 -> CyclePhase.Overdue // 0 = due today, which the UI shows as DueToday
             cycleDay <= cycle.periodLengthDays -> CyclePhase.Period
             fertile != null && cycleDay in fertile.startDay..fertile.endDay -> CyclePhase.Fertile
             else -> CyclePhase.Regular
@@ -72,20 +72,7 @@ class GetCycleStatusUseCase @Inject constructor(
      * 5 days before ovulation + ovulation day. Clamped so it never overlaps the period.
      * This is an estimate and is unreliable for irregular cycles.
      */
-    private fun CurrentCycle.fertileWindow(): FertileWindow? {
-        val ovulationDay = cycleLengthDays - LUTEAL_PHASE_DAYS + 1 // 28-day cycle -> day 15
-        val startDay = maxOf(ovulationDay - DAYS_BEFORE_OVULATION, periodLengthDays + 1)
-        if (startDay > ovulationDay) return null
-        return FertileWindow(
-            start = startDate.plusDays(startDay - 1L),
-            end = startDate.plusDays(ovulationDay - 1L),
-            startDay = startDay,
-            endDay = ovulationDay,
-        )
-    }
 
-    private companion object {
-        const val LUTEAL_PHASE_DAYS = 14
-        const val DAYS_BEFORE_OVULATION = 5
-    }
+
+
 }

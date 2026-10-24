@@ -1,19 +1,18 @@
 package com.buildsol.sakhicare.domain.usecases
 
 import com.buildsol.sakhicare.domain.model.CycleTrends
-import com.buildsol.sakhicare.domain.repository.CycleRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
 class GetCycleTrendsUseCase @Inject constructor(
-    private val repository: CycleRepository,
+    private val cycleData: ObserveCycleDataUseCase,
 ) {
     operator fun invoke(): Flow<CycleTrends> =
-        repository.observeHistory().map { history ->
-            val recent = history.completedCycles
-                .sortedBy{ it.startDate }
+        cycleData().map { data ->
+            val recent = data.completedCycles
+                .sortedBy { it.startDate }
                 .takeLast(REQUIRED_CYCLES)
 
             if (recent.size < REQUIRED_CYCLES) {
@@ -22,7 +21,7 @@ class GetCycleTrendsUseCase @Inject constructor(
                 CycleTrends.Unlocked(
                     cycles = recent,
                     averageLengthDays = recent.map { it.lengthDays }.average().roundToInt(),
-                    freeDays = history.freeDays,
+                    freeDays = null, // TODO: not derivable until "free days" is defined
                 )
             }
         }

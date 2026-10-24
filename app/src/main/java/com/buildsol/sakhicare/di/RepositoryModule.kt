@@ -2,18 +2,20 @@ package com.buildsol.sakhicare.di
 
 import com.buildsol.sakhicare.data.repository.AppConfigRepositoryImpl
 import com.buildsol.sakhicare.data.repository.AuthRepositoryImpl
-import com.buildsol.sakhicare.data.repository.FakeCurrentCycleRepository
 import com.buildsol.sakhicare.data.repository.ProfileApiRepository
 import com.buildsol.sakhicare.data.repository.RecommendationRepositoryImpl
 import com.buildsol.sakhicare.data.repository.ResourceRepositoryImpl
+import com.buildsol.sakhicare.data.repository.cycle.FakeCycleSettingsRepository
+import com.buildsol.sakhicare.data.repository.cycle.FakeDayLogRepository
 import com.buildsol.sakhicare.domain.repository.AppConfigRepository
 import com.buildsol.sakhicare.domain.repository.AuthRepository
-import com.buildsol.sakhicare.domain.repository.CurrentCycleRepository
 import com.buildsol.sakhicare.domain.repository.CycleRepository
+import com.buildsol.sakhicare.domain.repository.CycleSettingsRepository
+import com.buildsol.sakhicare.domain.repository.DayLogRepository
 import com.buildsol.sakhicare.domain.repository.ProfileRepository
 import com.buildsol.sakhicare.domain.repository.RecommendationRepository
 import com.buildsol.sakhicare.domain.repository.ResourceRepository
-import com.buildsol.sakhicare.presentation.screen.dashboard.FakeCycleRepository
+import com.buildsol.sakhicare.data.repository.cycle.FakeCycleRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -54,9 +56,19 @@ abstract class RepositoryModule {
         repository: RecommendationRepositoryImpl
     ): RecommendationRepository
 
+
     @Binds
     @Singleton
-    abstract fun bindCurrentCycleRepository(impl: FakeCurrentCycleRepository): CurrentCycleRepository
+    abstract fun bindDayLogRepository(
+        repository: FakeDayLogRepository
+    ): DayLogRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCycleSettingsRepository(
+        repository: FakeCycleSettingsRepository
+    ): CycleSettingsRepository
+
 
     @Binds
     @Singleton

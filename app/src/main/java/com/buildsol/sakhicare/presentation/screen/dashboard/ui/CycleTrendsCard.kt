@@ -8,6 +8,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +56,7 @@ import com.buildsol.sakhicare.presentation.screen.dashboard.CycleTrendsState
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.CycleTrendsViewModel
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
 
-/** Stateful entry point: collects state, forwards effects. */
+
 @Composable
 fun CycleTrendsRoute(
     onNavigateToInsights: () -> Unit,
@@ -83,8 +84,12 @@ fun CycleTrendsCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        modifier = modifier.fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
+        shape = MaterialTheme.shapes.large,
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        ),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(
@@ -157,16 +162,20 @@ private fun ContentBody(state: CycleTrendsState.Content, onIntent: (CycleTrendsI
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    CycleBarChart(
-        bars = state.bars,
-        averageDays = state.averageDays,
-        selectedIndex = state.selectedIndex,
-        onBarClick = { onIntent(CycleTrendsIntent.BarClicked(it)) },
-        contentDescription = description,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp),
-    )
+    Box(modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ){
+        CycleBarChart(
+            bars = state.bars,
+            averageDays = state.averageDays,
+            selectedIndex = state.selectedIndex,
+            onBarClick = { onIntent(CycleTrendsIntent.BarClicked(it)) },
+            contentDescription = description,
+            modifier = Modifier
+                .fillMaxWidth(0.95f)
+                .height(180.dp),
+        )
+    }
 
     val caption = state.selectedIndex
         ?.let { "${state.bars[it].rangeLabel} · ${state.bars[it].lengthDays} days" }
@@ -231,7 +240,10 @@ private fun LoadingBody() {
             .fillMaxWidth()
             .height(200.dp)
             .pulse()
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)),
+            .background(
+                MaterialTheme.colorScheme.surfaceContainerHighest,
+                RoundedCornerShape(12.dp)
+            ),
     )
 }
 
@@ -250,7 +262,9 @@ private fun StatTiles(state: CycleTrendsState) {
             label = "Avg. cycle length",
             icon = Icons.Outlined.WaterDrop,
             isLoading = isLoading,
-            modifier = Modifier.weight(1f).fillMaxHeight()
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
         )
 
         StatTile(
@@ -258,7 +272,9 @@ private fun StatTiles(state: CycleTrendsState) {
             label = "Free days",
             icon = Icons.Outlined.EventAvailable,
             isLoading = isLoading,
-            modifier = Modifier.weight(1f).fillMaxHeight()
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
         )
     }
 }

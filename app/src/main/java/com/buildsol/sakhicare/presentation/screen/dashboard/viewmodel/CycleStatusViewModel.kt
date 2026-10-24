@@ -51,7 +51,6 @@ class CycleStatusViewModel @Inject constructor(
             CycleStatusIntent.EditClicked ->
                 viewModelScope.launch { _effects.send(CycleStatusEffect.NavigateToEditCycle) }
 
-            // The UI only wires this up while the fertile window is off, so it only turns it on.
             // TODO: decide what the right box does once it is on.
             CycleStatusIntent.FertileWindowClicked ->
                 viewModelScope.launch { setFertileWindowEnabled(true) }
