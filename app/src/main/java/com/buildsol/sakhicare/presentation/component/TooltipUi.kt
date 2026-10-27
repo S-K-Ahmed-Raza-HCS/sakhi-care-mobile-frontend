@@ -103,7 +103,6 @@ fun AppTooltip(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     cornerRadius: Dp = TooltipDefaults.CornerRadius,
-    // Default 0: inside a Popup the window clips the shadow anyway.
     elevation: Dp = 0.dp,
 ) {
     val shape = remember(cornerRadius, caret) { TooltipShape(cornerRadius, caret) }
@@ -137,13 +136,7 @@ fun AppTooltip(
     }
 }
 
-/**
- * Wraps [anchor] and shows [tooltip] in a popup with the caret pointing at the anchor.
- * Visibility is driven entirely by [tooltip] (null = hidden), so it fits state-driven MVI.
- *
- * Dismissal: outside tap and back press call [onDismiss]. Optionally also after
- * [autoDismissMillis]. The caller must clear its state in [onDismiss].
- */
+
 @Composable
 fun TooltipAnchor(
     tooltip: TooltipUi?,
@@ -237,7 +230,6 @@ private data class TooltipShape(
 
         val cx = caret.centerX(size.width, radius, layoutDirection == LayoutDirection.Rtl, density)
         val halfWidth = with(density) { caret.width.toPx() } / 2f
-        // Base overlaps the body by 1px so no hairline shows between the two shapes.
         val caretPath = Path().apply {
             if (caret.side == TooltipSide.Bottom) {
                 moveTo(cx - halfWidth, bottom - 1f)
@@ -278,7 +270,6 @@ private class TooltipPositionProvider(
             isRtl = layoutDirection == LayoutDirection.Rtl,
             density = density,
         )
-        // Clamped to the window; at the screen edge the caret ends up off-centre.
         val x = (anchorBounds.center.x - caretX.roundToInt())
             .coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
 

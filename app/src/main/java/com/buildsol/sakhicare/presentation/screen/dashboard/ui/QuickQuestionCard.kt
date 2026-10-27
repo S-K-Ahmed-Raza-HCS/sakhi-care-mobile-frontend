@@ -25,11 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.buildsol.sakhicare.presentation.theme.BlossomPink
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
 
-// Deeper than BlossomPink on purpose: white text on 0xFFFD8CA5 is only ~2.2:1,
-// on this it is ~5.2:1. Move it into the theme if other screens need it.
-private val QuickCardPink = Color(0xFFB8446A)
+
+private val QuickCardPink = BlossomPink
 private val OnQuickCard = Color.White
 
 @Composable

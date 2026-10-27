@@ -2,7 +2,7 @@ package com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yourapp.home.domain.model.Recommendation
+import com.buildsol.sakhicare.domain.model.Recommendation
 import com.buildsol.sakhicare.domain.usecases.GetRecommendationsUseCase
 import com.buildsol.sakhicare.presentation.screen.dashboard.CardUi
 import com.buildsol.sakhicare.presentation.screen.dashboard.RecommendationIntent

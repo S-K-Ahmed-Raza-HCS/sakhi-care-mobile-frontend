@@ -1,13 +1,14 @@
+
 package com.buildsol.sakhicare.di
 
 import android.content.Context
 import com.buildsol.sakhicare.BuildConfig
+import com.buildsol.sakhicare.core.network.PayloadEncryptionInterceptor
 import com.buildsol.sakhicare.data.auth.GoogleSignInManager
 import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.remote.api.AuthApiService
 import com.buildsol.sakhicare.data.remote.api.ConfigApi
 import com.buildsol.sakhicare.data.remote.api.ProfileApiService
-import com.buildsol.sakhicare.data.remote.api.TextApi
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
@@ -28,41 +29,67 @@ object NetworkModule {
     private const val BASE_URL =
         "https://apis.sakhicare.healcancersupport.com/"
 
+    // Replace this placeholder with the exact AAD agreed with
+    // the backend team before enabling encrypted API calls.
+    private const val PAYLOAD_AAD =
+        "REPLACE_WITH_BACKEND_CONFIRMED_AAD"
+
     @Provides
     @Singleton
-    fun provideJson(): Json {
-        return Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-        }
+    fun provideJson(): Json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
+
+    @Provides
+    @Singleton
+    fun providePayloadEncryptionInterceptor(
+        sessionDataSource: SessionDataSource
+    ): PayloadEncryptionInterceptor {
+        return PayloadEncryptionInterceptor(
+            authTokenProvider = {
+                sessionDataSource.getAccessToken()
+            },
+            aad = PAYLOAD_AAD
+        )
     }
 
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        sessionDataSource: SessionDataSource
+        sessionDataSource: SessionDataSource,
+        payloadEncryptionInterceptor: PayloadEncryptionInterceptor
     ): OkHttpClient {
 
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            // Avoid logging plaintext bodies or sensitive headers.
+            level = HttpLoggingInterceptor.Level.BASIC
+        }
+
         return OkHttpClient.Builder()
+            // Encrypt/decrypt payloads around the downstream interceptors.
+            .addInterceptor(payloadEncryptionInterceptor)
+
+            // Attach authentication and the existing API client ID.
             .addInterceptor { chain ->
                 val request = chain.request()
                     .newBuilder()
-                    .addHeader(
-                        "x-api-key",
-                        BuildConfig.CLIENT_ID
-                    )
+                    .header("x-api-key", BuildConfig.CLIENT_ID)
 
-                sessionDataSource.getAccessToken()?.let { token ->
-                    request.addHeader("Authorization", "Bearer $token")
-                }
+                sessionDataSource.getAccessToken()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { token ->
+                        request.header(
+                            "Authorization",
+                            "Bearer $token"
+                        )
+                    }
 
                 chain.proceed(request.build())
             }
-            .addInterceptor(
-                HttpLoggingInterceptor().apply {
-                    level = HttpLoggingInterceptor.Level.BODY
-                }
-            )
+
+            // This logger sees encrypted request bodies.
+            .addInterceptor(loggingInterceptor)
             .build()
     }
 
@@ -72,7 +99,6 @@ object NetworkModule {
         json: Json,
         okHttpClient: OkHttpClient
     ): Retrofit {
-
         return Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
@@ -88,19 +114,15 @@ object NetworkModule {
     @Singleton
     fun provideAuthApiService(
         retrofit: Retrofit
-    ): AuthApiService {
-        return retrofit.create(
-            AuthApiService::class.java
-        )
-    }
+    ): AuthApiService =
+        retrofit.create(AuthApiService::class.java)
 
     @Provides
     @Singleton
     fun provideGoogleSignInManager(
         @ApplicationContext context: Context
-    ): GoogleSignInManager {
-        return GoogleSignInManager(context)
-    }
+    ): GoogleSignInManager =
+        GoogleSignInManager(context)
 
     @Provides
     @Singleton
@@ -109,15 +131,12 @@ object NetworkModule {
     ): ConfigApi =
         retrofit.create(ConfigApi::class.java)
 
-
     @Provides
     @Singleton
     fun provideProfileApiService(
         retrofit: Retrofit
-    ): ProfileApiService{
-        return retrofit.create(
-            ProfileApiService::class.java
-        )
-    }
+    ): ProfileApiService =
+        retrofit.create(ProfileApiService::class.java)
+
 
 }

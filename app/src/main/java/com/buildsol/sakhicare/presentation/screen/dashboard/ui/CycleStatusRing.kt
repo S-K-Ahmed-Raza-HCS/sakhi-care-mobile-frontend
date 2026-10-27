@@ -152,10 +152,9 @@ private fun CycleRing(
     val scheme = MaterialTheme.colorScheme
     val content = state as? CycleStatusState.Content
     val cycleLength = content?.cycleLength ?: 1
-    // Ring never overflows: when the period is late it stays full and pulses instead.
     val targetDay = content?.let { minOf(it.cycleDay, it.cycleLength) } ?: 0
 
-    // One animatable drives both the sweep and the day counter, so they stay in sync.
+
     val shownDay = remember { Animatable(0f) }
     LaunchedEffect(targetDay) {
         shownDay.animateTo(targetDay.toFloat(), tween(1100, easing = FastOutSlowInEasing))

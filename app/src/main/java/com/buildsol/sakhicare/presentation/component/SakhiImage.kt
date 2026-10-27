@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -23,6 +24,9 @@ fun SakhiImage(
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
     contentScale: ContentScale = ContentScale.Crop,
+    onLoading: ((AsyncImagePainter.State.Loading) -> Unit)? = null,
+    onSuccess: ((AsyncImagePainter.State.Success) -> Unit)? = null,
+    onError: ((AsyncImagePainter.State.Error) -> Unit)? = null,
     placeholder: Painter? = null,
     error: Painter? = placeholder,
     colorFilter: ColorFilter? = null,
@@ -39,6 +43,9 @@ fun SakhiImage(
     AsyncImage(
         model = request,
         contentDescription = contentDescription,
+        onLoading = onLoading,
+        onSuccess = onSuccess,
+        onError = onError,
         modifier = modifier
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant),   // shows while loading

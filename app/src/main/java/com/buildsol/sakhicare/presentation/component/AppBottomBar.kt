@@ -121,7 +121,7 @@ fun FabBottomBar(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.96f else 1f,
+        targetValue = if (isPressed) 0.9f else 1f,
         animationSpec = spring(),
         label = "toggle_press",
     )
@@ -137,7 +137,7 @@ fun FabBottomBar(
                 .fillMaxWidth()
                 .height(65.dp)
                 .background(
-                    MaterialTheme.colorScheme.secondaryContainer,
+                    Color.White,
                     NotchedBarShape(fabSize / 2 + gap)
                 ),
             verticalAlignment = Alignment.CenterVertically
@@ -172,8 +172,7 @@ fun FabBottomBar(
         Box(
             modifier = Modifier
                 .size(fabSize)
-                .clip(CircleShape)
-                .background(active)
+
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -182,7 +181,8 @@ fun FabBottomBar(
                 .graphicsLayer{
                     scaleX = scale
                     scaleY = scale
-                },
+                }
+                .background(active,CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

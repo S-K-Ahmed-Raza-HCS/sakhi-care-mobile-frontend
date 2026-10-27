@@ -1,4 +1,4 @@
-package com.yourapp.home.domain.model
+package com.buildsol.sakhicare.domain.model
 
 sealed interface Recommendation {
     val id: String

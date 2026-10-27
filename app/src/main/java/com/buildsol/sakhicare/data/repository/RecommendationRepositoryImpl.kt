@@ -1,6 +1,6 @@
 package com.buildsol.sakhicare.data.repository
 
-import com.yourapp.home.domain.model.Recommendation
+import com.buildsol.sakhicare.domain.model.Recommendation
 import com.buildsol.sakhicare.domain.repository.RecommendationRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
