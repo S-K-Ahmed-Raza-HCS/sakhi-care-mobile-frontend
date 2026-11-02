@@ -85,7 +85,6 @@ fun AppRoot() {
         snackbarHost = { SnackbarHost(state = snackbarHostState) }
     ) { padding ->
         SakhiCareNavigation(
-            onSetUiState = { appUiState = it },
             modifier = Modifier.padding(padding),
             backstack = backStack
         )

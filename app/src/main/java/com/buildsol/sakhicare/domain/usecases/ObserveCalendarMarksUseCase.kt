@@ -8,7 +8,9 @@ import com.buildsol.sakhicare.domain.model.DerivedCycleData
 import com.buildsol.sakhicare.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
@@ -44,13 +46,13 @@ class ObserveCalendarMarksUseCase @Inject constructor(
         today: LocalDate,
     ): Map<LocalDate, CalendarMark> {
         val marks = HashMap<LocalDate, CalendarMark>()
-        val logged = logs.associateBy { it.date }
+        val logged = logs.associateBy { millisToLocalDate(it.startDateMillis) }
 
         // 1. Logged facts always win. NOT_PERIOD gets no mark, and (below) blocks predictions.
         for (log in logs) {
             when (log.type) {
-                DayType.PERIOD -> marks[log.date] = CalendarMark.PERIOD
-                DayType.SPOTTING -> marks[log.date] = CalendarMark.SPOTTING
+                DayType.PERIOD -> marks[millisToLocalDate(log.startDateMillis)] = CalendarMark.PERIOD
+                DayType.SPOTTING -> marks[millisToLocalDate(log.startDateMillis)] = CalendarMark.SPOTTING
                 DayType.NOT_PERIOD -> Unit
             }
         }
@@ -60,8 +62,10 @@ class ObserveCalendarMarksUseCase @Inject constructor(
             if (date !in logged) marks.putIfAbsent(date, mark)
         }
 
-        fun predictRange(start: LocalDate, endInclusive: LocalDate, mark: CalendarMark) {
-            for (i in 0..ChronoUnit.DAYS.between(start, endInclusive)) {
+        fun predictRange(startMillis: Long, endMillis: Long, mark: CalendarMark) {
+            val start = millisToLocalDate(startMillis)
+            val end = millisToLocalDate(endMillis)
+            for (i in 0..ChronoUnit.DAYS.between(start, end)) {
                 predict(start.plusDays(i), mark)
             }
         }
@@ -69,33 +73,35 @@ class ObserveCalendarMarksUseCase @Inject constructor(
         val cycle = data.currentCycle ?: return marks
 
         // Unlogged days inside the current period (already capped by NOT_PERIOD logs).
-        data.estimatedPeriodDays.forEach { predict(it, CalendarMark.PREDICTED_PERIOD) }
+        data.estimatedPeriodDays.forEach { predict(millisToLocalDate(it), CalendarMark.PREDICTED_PERIOD) }
 
         // Next period: only if it hasn't started yet. If the user is late, the status card says
         // so; painting past days as predicted period would be wrong.
-        val nextStart = cycle.startDate.plusDays(cycle.cycleLengthDays.toLong())
-        val projectNext = !nextStart.isBefore(today)
+        val nextStartMillis = cycle.startDateMillis + cycle.cycleLengthDays * 86_400_000L
+        val projectNext = millisToLocalDate(nextStartMillis) >= today
         if (projectNext) {
             predictRange(
-                nextStart,
-                nextStart.plusDays(cycle.periodLengthDays - 1L),
+                nextStartMillis,
+                nextStartMillis + (cycle.periodLengthDays - 1) * 86_400_000L,
                 CalendarMark.PREDICTED_PERIOD,
             )
         }
 
         if (fertileOn) {
-            cycle.fertileWindow()?.let { predictRange(it.start, it.end, CalendarMark.FERTILE) }
+            cycle.fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE) }
             if (projectNext) {
                 CurrentCycle(
-                    startDate = nextStart,
+                    startDateMillis = nextStartMillis,
                     cycleLengthDays = cycle.cycleLengthDays,
                     periodLengthDays = cycle.periodLengthDays,
-                ).fertileWindow()?.let { predictRange(it.start, it.end, CalendarMark.FERTILE) }
+                ).fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE) }
             }
         }
 
         return marks
     }
+
+    private fun millisToLocalDate(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
 
     private companion object {
         // WeekStrip shows from the 1st of last month, which is at most 61 days back.

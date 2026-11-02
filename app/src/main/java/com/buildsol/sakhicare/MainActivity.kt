@@ -63,8 +63,7 @@ class MainActivity : ComponentActivity() {
 
                     SakhiCareNavigation(
                         modifier = Modifier.padding(innerPadding),
-                        backstack = backStack,
-                        onSetUiState = {}
+                        backstack = backStack
                     )
                 }
             }

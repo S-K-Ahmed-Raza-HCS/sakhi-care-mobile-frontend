@@ -2,6 +2,7 @@ package com.buildsol.sakhicare.presentation.screen.cycleLog
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.buildsol.sakhicare.domain.usecases.SetFertileWindowEnabledUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,7 +14,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CycleSetupViewModel @Inject constructor() : ViewModel() {
+class CycleSetupViewModel @Inject constructor(
+    private val setFertileDaysUseCase: SetFertileWindowEnabledUseCase
+) : ViewModel() {
 
     private val _state = MutableStateFlow(CycleSetupState())
     val state: StateFlow<CycleSetupState> = _state.asStateFlow()
@@ -53,7 +56,9 @@ class CycleSetupViewModel @Inject constructor() : ViewModel() {
 
             is CycleSetupIntent.FertileDaysChosen -> {
                 _state.update { it.copy(showFertileDays = intent.show) }
-                // TODO: persist cycle data + fertile window preference, then navigate
+               viewModelScope.launch {
+                   setFertileDaysUseCase(intent.show)
+               }
                 send(CycleSetupEffect.NavigateHome)
             }
 

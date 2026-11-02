@@ -19,8 +19,8 @@ fun CurrentCycle.fertileWindow(): FertileWindow? {
     val startDay = maxOf(ovulationDay - DAYS_BEFORE_OVULATION, periodLengthDays + 1)
     if (startDay > ovulationDay) return null
     return FertileWindow(
-        start = startDate.plusDays(startDay - 1L),
-        end = startDate.plusDays(ovulationDay - 1L),
+        startMillis = startDateMillis + (startDay - 1L) * 86_400_000L,
+        endMillis = startDateMillis + (ovulationDay - 1L) * 86_400_000L,
         startDay = startDay,
         endDay = ovulationDay,
     )

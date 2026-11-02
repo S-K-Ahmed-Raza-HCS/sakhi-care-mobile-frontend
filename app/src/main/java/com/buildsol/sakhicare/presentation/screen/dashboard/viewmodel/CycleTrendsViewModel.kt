@@ -20,7 +20,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.ZoneId
 import java.util.Locale
 import javax.inject.Inject
 
@@ -71,7 +74,9 @@ private fun Cycle.toUi(): CycleBarUi {
     val monthDay = DateTimeFormatter.ofPattern("MMM d", locale)
     return CycleBarUi(
         lengthDays = lengthDays,
-        axisLabel = "${month.format(startDate)}–${month.format(nextStartDate)}",
-        rangeLabel = "${monthDay.format(startDate)} – ${monthDay.format(nextStartDate)}",
+        axisLabel = "${month.format(millisToLocalDate(startDateMillis))}–${month.format(millisToLocalDate(nextStartDateMillis))}",
+        rangeLabel = "${monthDay.format(millisToLocalDate(startDateMillis))} – ${monthDay.format(millisToLocalDate(nextStartDateMillis))}",
     )
 }
+
+private fun millisToLocalDate(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()

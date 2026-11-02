@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
@@ -51,12 +53,18 @@ class CycleStatusViewModel @Inject constructor(
             CycleStatusIntent.EditClicked ->
                 viewModelScope.launch { _effects.send(CycleStatusEffect.NavigateToEditCycle) }
 
-            // TODO: decide what the right box does once it is on.
             CycleStatusIntent.FertileWindowClicked ->
                 viewModelScope.launch { setFertileWindowEnabled(true) }
         }
     }
+
+    fun navigateToLogPeriod() {
+        viewModelScope.launch {
+            _effects.send(CycleStatusEffect.NavigateToLogPeriod)
+        }
+    }
 }
+
 
 private fun CycleStatus.toState(): CycleStatusState = when (this) {
     CycleStatus.Empty -> CycleStatusState.Empty
@@ -84,5 +92,7 @@ private fun CyclePhase.toUi(): CyclePhaseUi = when (this) {
 
 private fun FertileWindow.toRangeLabel(): String {
     val fmt = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-    return "${fmt.format(start)} – ${fmt.format(end)}"
+    return "${fmt.format(millisToLocalDate(startMillis))} – ${fmt.format(millisToLocalDate(endMillis))}"
 }
+
+private fun millisToLocalDate(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()

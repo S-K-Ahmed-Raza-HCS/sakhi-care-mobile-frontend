@@ -39,8 +39,10 @@ import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.CycleTrend
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardIntent
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardViewModel
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.RecommendationViewModel
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun DashboardRoute(
@@ -54,6 +56,9 @@ fun DashboardRoute(
 ) {
     val dash by dashboardViewModel.state.collectAsStateWithLifecycle()
     val statusState by statusViewModel.state.collectAsStateWithLifecycle()
+
+    var popup by remember { mutableStateOf(false) }
+    var showedOnce by remember { mutableStateOf(false) }
 
     // Without this, the lambdas captured on first composition can go stale
     val logCb by rememberUpdatedState(onNavigateToLogPeriod)
@@ -76,6 +81,25 @@ fun DashboardRoute(
             // Only one effect exists today (SavedAsSpotting).
             snackbar.showSnackbar("Logged as spotting. It's too soon after your last period.")
         }
+    }
+
+    LaunchedEffect(Unit){
+        if (!showedOnce) {
+            delay(1000.milliseconds)
+            popup = true
+            showedOnce = true
+        }
+    }
+    if (popup) {
+        LogDialog(
+            avatar = "https://i.pravatar.cc/300?u=user123",
+            onContinue = {
+                popup = false
+                statusViewModel.navigateToLogPeriod()
+            },
+            circleSize = 88.dp,
+            onDismissRequest = { popup = false }
+        )
     }
 
     if (dash.periodPrompt != null) {
@@ -112,6 +136,7 @@ fun DashboardRoute(
                 trends = {
                     CycleTrendsRoute(
                         onNavigateToInsights = onNavigateToInsights,
+                        modifier = Modifier.padding(horizontal = 16.dp),
                         viewModel = trendsViewModel,
                     )
                 },

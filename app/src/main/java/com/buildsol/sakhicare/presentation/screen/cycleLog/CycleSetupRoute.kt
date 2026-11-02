@@ -31,6 +31,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -135,7 +136,7 @@ private fun FormContent(state: CycleSetupState, onIntent: (CycleSetupIntent) -> 
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Checkbox(checked = state.isPregnant, onCheckedChange = null)
+                Switch(checked = state.isPregnant, onCheckedChange = null)
                 Spacer(Modifier.width(12.dp))
                 Text("Are you pregnant?", style = MaterialTheme.typography.bodySmall)
             }
@@ -218,7 +219,7 @@ private fun FertileDaysContent(onIntent: (CycleSetupIntent) -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                     SakhiButton(
-                        text = "No, Hide it",
+                        text = "No, Skip for now.",
                         onClick = { onIntent(CycleSetupIntent.FertileDaysChosen(false)) },
                         variant = SakhiButtonVariant.Text,
                     )

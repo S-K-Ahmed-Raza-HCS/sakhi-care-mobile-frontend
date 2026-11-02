@@ -12,7 +12,7 @@ class GetCycleTrendsUseCase @Inject constructor(
     operator fun invoke(): Flow<CycleTrends> =
         cycleData().map { data ->
             val recent = data.completedCycles
-                .sortedBy { it.startDate }
+                .sortedBy { it.startDateMillis }
                 .takeLast(REQUIRED_CYCLES)
 
             if (recent.size < REQUIRED_CYCLES) {

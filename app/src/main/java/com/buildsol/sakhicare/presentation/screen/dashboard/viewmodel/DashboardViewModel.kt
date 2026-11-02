@@ -21,11 +21,13 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** Shown as a dialog: "Is this a new period or spotting?" */
-data class PeriodPrompt(val date: LocalDate)
+data class PeriodPrompt(val dateMillis: Long)
 
 data class DashboardState(
     val header: DashboardHeaderUi,
@@ -35,6 +37,7 @@ data class DashboardState(
     /** What the week strip paints for each date. Missing key = nothing. */
     val dayTypes: Map<LocalDate, CycleDayType> = emptyMap(),
     val showQuickQuestion: Boolean = false,
+    val showLogPopUp: Boolean = false,
     val periodPrompt: PeriodPrompt? = null,
 )
 
@@ -71,7 +74,7 @@ class DashboardViewModel @Inject constructor(
 
     val state: StateFlow<DashboardState> =
         combine(
-            observeDayLogs().map { logs -> logs.map { it.date }.toSet() },
+            observeDayLogs().map { logs -> logs.map { millisToLocalDate(it.startDateMillis) }.toSet() },
             observeToday(),
             observeCalendarMarks().map { marks -> marks.mapValues { it.value.toUi() } },
             periodPrompt,
@@ -94,6 +97,7 @@ class DashboardViewModel @Inject constructor(
             ),
         )
 
+
     fun onIntent(intent: DashboardIntent) {
         when (intent) {
             is DashboardIntent.QuickAnswer -> viewModelScope.launch {
@@ -105,7 +109,7 @@ class DashboardViewModel @Inject constructor(
             is DashboardIntent.ResolvePrompt -> {
                 val prompt = periodPrompt.value ?: return
                 periodPrompt.value = null
-                viewModelScope.launch { logDay.resolvePeriod(prompt.date, intent.isNewPeriod) }
+                viewModelScope.launch { logDay.resolvePeriod(prompt.dateMillis, intent.isNewPeriod) }
             }
 
             DashboardIntent.DismissPrompt -> periodPrompt.value = null
@@ -114,7 +118,7 @@ class DashboardViewModel @Inject constructor(
 
     private suspend fun handle(result: PeriodLogResult) {
         when (result) {
-            is PeriodLogResult.NeedsConfirmation -> periodPrompt.value = PeriodPrompt(result.date)
+            is PeriodLogResult.NeedsConfirmation -> periodPrompt.value = PeriodPrompt(result.dateMillis)
             PeriodLogResult.SavedAsSpotting -> _effects.send(DashboardEffect.SavedAsSpotting)
             PeriodLogResult.Saved -> Unit
         }
@@ -150,3 +154,5 @@ private fun CalendarMark.toUi(): CycleDayType = when (this) {
     CalendarMark.FERTILE -> CycleDayType.OvulationWindow
     CalendarMark.SPOTTING -> CycleDayType.Spotting
 }
+
+private fun millisToLocalDate(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()

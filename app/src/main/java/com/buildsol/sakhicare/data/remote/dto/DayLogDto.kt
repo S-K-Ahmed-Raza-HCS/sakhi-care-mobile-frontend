@@ -2,16 +2,15 @@ package com.buildsol.sakhicare.data.remote.dto
 
 import com.buildsol.sakhicare.domain.model.DayLog
 import com.buildsol.sakhicare.domain.model.DayType
-import java.time.LocalDate
 
 /** API payload. Keep this separate from the domain model so backend JSON can evolve independently. */
 data class DayLogDto(
-    val date: String,
+    val startDateMillis: Long,
     val type: String,
 ) {
-    fun toDomain(): DayLog = DayLog(LocalDate.parse(date), DayType.valueOf(type.uppercase()))
+    fun toDomain(): DayLog = DayLog(startDateMillis, DayType.valueOf(type.uppercase()))
 
     companion object {
-        fun fromDomain(log: DayLog) = DayLogDto(date = log.date.toString(), type = log.type.name)
+        fun fromDomain(log: DayLog) = DayLogDto(startDateMillis = log.startDateMillis, type = log.type.name)
     }
 }

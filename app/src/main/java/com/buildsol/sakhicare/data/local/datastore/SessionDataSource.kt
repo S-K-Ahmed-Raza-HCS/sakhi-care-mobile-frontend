@@ -10,7 +10,7 @@ import javax.inject.Singleton
 @Singleton
 class SessionDataSource @Inject constructor(
     private val dataStoreHelper: DataStoreHelper,
-    @ApplicationScope private val applicationScope: CoroutineScope
+    @param:ApplicationScope private val applicationScope: CoroutineScope
 ) : TokenProvider {
 
     @Volatile

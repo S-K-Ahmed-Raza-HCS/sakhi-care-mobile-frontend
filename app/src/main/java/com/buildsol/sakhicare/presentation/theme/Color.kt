@@ -3,7 +3,7 @@ package com.buildsol.sakhicare.presentation.theme
 import androidx.compose.ui.graphics.Color
 
 /* ---------- Brand ---------- */
-val BlossomPink = Color(0xFFFD8CA5)          // primary, unchanged
+val BlossomPink = Color(0xFFD6547A)          // primary, unchanged
 val PlumInk = Color(0xFF4A1426)              // onPrimary
 val PinkContainer = Color(0xFFFFDCE4)
 val OnPinkContainer = Color(0xFF5A1A30)

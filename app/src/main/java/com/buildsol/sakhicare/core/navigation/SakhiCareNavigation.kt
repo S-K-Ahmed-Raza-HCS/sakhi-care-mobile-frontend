@@ -3,15 +3,13 @@ package com.buildsol.sakhicare.core.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.buildsol.sakhicare.core.presentation.app.AppUiState
-import com.buildsol.sakhicare.core.presentation.app.appViewModel
 import com.buildsol.sakhicare.presentation.screen.auth.AuthViewModel
 import com.buildsol.sakhicare.presentation.screen.auth.ui.AuthRoot
+import com.buildsol.sakhicare.presentation.screen.cycleLog.CycleSetupRoute
 import com.buildsol.sakhicare.presentation.screen.dashboard.ui.DashboardRoute
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingRootScreen
@@ -23,7 +21,6 @@ import com.buildsol.sakhicare.presentation.screen.splash.ui.SplashRoot
 
 @Composable
 fun SakhiCareNavigation(
-    onSetUiState:(AppUiState)->Unit,
     modifier:Modifier = Modifier,
     backstack: NavBackStack<NavKey>
 ) {
@@ -70,8 +67,15 @@ fun SakhiCareNavigation(
             entry<AppDestination.Home>{
                 DashboardRoute(
                     onNavigateToInsights = {},
-                    onNavigateToLogPeriod = {},
+                    onNavigateToLogPeriod = {backstack.add(AppDestination.CycleLog)},
                     onNavigateToEditCycle = {}
+                )
+            }
+
+            entry<AppDestination.CycleLog> {
+                CycleSetupRoute(
+                    onNavigateHome = { backstack.add(AppDestination.Home) },
+                    onNavigateBack = { backstack.add(AppDestination.Home) }
                 )
             }
         },

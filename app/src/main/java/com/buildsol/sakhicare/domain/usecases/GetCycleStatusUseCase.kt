@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
@@ -43,11 +45,14 @@ class GetCycleStatusUseCase @Inject constructor(
     private fun compute(cycle: CurrentCycle?, fertileOn: Boolean, today: LocalDate): CycleStatus {
         if (cycle == null) return CycleStatus.Empty
 
-        val cycleDay = ChronoUnit.DAYS.between(cycle.startDate, today).toInt() + 1
+        val cycleDay = ChronoUnit.DAYS.between(
+            Instant.ofEpochMilli(cycle.startDateMillis).atZone(ZoneId.systemDefault()).toLocalDate(),
+            today
+        ).toInt() + 1
         if (cycleDay < 1) return CycleStatus.Empty
 
-        val nextStart = cycle.startDate.plusDays(cycle.cycleLengthDays.toLong())
-        val daysUntil = ChronoUnit.DAYS.between(today, nextStart).toInt()
+        val nextStartMillis = cycle.startDateMillis + cycle.cycleLengthDays * 86_400_000L
+        val daysUntil = ChronoUnit.DAYS.between(today, Instant.ofEpochMilli(nextStartMillis).atZone(ZoneId.systemDefault()).toLocalDate()).toInt()
         val fertile = if (fertileOn) cycle.fertileWindow() else null
 
         val phase = when {

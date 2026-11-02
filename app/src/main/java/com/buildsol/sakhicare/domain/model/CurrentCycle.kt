@@ -1,10 +1,8 @@
 package com.buildsol.sakhicare.domain.model
 
-import java.time.LocalDate
-
 /** Input: the cycle the user is currently in. Null from the repository = no period logged at all. */
 data class CurrentCycle(
-    val startDate: LocalDate,
+    val startDateMillis: Long,
     val cycleLengthDays: Int,
     val periodLengthDays: Int,
 )
@@ -13,8 +11,8 @@ enum class CyclePhase { Regular, Period, Fertile, Overdue }
 
 /** Cycle-day numbers are 1-based. [start]/[end] are inclusive. */
 data class FertileWindow(
-    val start: LocalDate,
-    val end: LocalDate,
+    val startMillis: Long,
+    val endMillis: Long,
     val startDay: Int,
     val endDay: Int,
 )

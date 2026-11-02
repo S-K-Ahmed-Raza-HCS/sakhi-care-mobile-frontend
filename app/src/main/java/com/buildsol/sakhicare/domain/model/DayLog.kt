@@ -1,12 +1,10 @@
 package com.buildsol.sakhicare.domain.model
 
-import java.time.LocalDate
-
 enum class DayType { PERIOD, SPOTTING, NOT_PERIOD }
 
 
 data class DayLog(
-    val date: LocalDate,
+    val startDateMillis: Long,
     val type: DayType,
 )
 

@@ -1,4 +1,4 @@
-package com.buildsol.sakhicare.core.domain // adjust to your real package
+package com.buildsol.sakhicare.core.domain
 
 import com.buildsol.sakhicare.domain.model.CurrentCycle
 import com.buildsol.sakhicare.domain.model.Cycle
@@ -6,7 +6,9 @@ import com.buildsol.sakhicare.domain.model.CycleSettings
 import com.buildsol.sakhicare.domain.model.DayLog
 import com.buildsol.sakhicare.domain.model.DayType
 import com.buildsol.sakhicare.domain.model.DerivedCycleData
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -21,11 +23,11 @@ enum class PeriodLogDecision {
 class CycleCalculator @Inject constructor() {
 
     fun derive(days: List<DayLog>, settings: CycleSettings): DerivedCycleData {
-        val byDate = days.associateBy { it.date }
+        val byDate = days.associateBy { toLocalDate(it.startDateMillis) }
         val runs = buildRuns(byDate, settings.averagePeriodLengthDays)
         if (runs.isEmpty()) return DerivedCycleData.EMPTY
 
-        val starts = runs.map { it.start }
+        val starts = runs.map { toEpochMilli(it.start) }
 
         // History: every plausible cycle, so a confirmed short or long cycle is shown honestly.
         val recordedCycles = starts
@@ -48,13 +50,14 @@ class CycleCalculator @Inject constructor() {
 
         val estimated = datesBetween(latest.start, periodEnd)
             .filter { byDate[it] == null }
+            .map { toEpochMilli(it) }
             .toSet()
 
         return DerivedCycleData(
             periodStarts = starts,
             completedCycles = recordedCycles,
             currentCycle = CurrentCycle(
-                startDate = latest.start,
+                startDateMillis = toEpochMilli(latest.start),
                 cycleLengthDays = cycleLength,
                 periodLengthDays = periodLength,
             ),
@@ -65,9 +68,10 @@ class CycleCalculator @Inject constructor() {
     fun checkPeriodLog(
         days: List<DayLog>,
         settings: CycleSettings,
-        date: LocalDate,
+        dateMillis: Long,
     ): PeriodLogDecision {
-        val byDate = days.associateBy { it.date } + (date to DayLog(date, DayType.PERIOD))
+        val date = toLocalDate(dateMillis)
+        val byDate = days.associateBy { toLocalDate(it.startDateMillis) } + (date to DayLog(dateMillis, DayType.PERIOD))
         val starts = buildRuns(byDate, settings.averagePeriodLengthDays).map { it.start }
 
         val i = starts.indexOf(date)
@@ -92,7 +96,7 @@ class CycleCalculator @Inject constructor() {
     private fun buildRuns(byDate: Map<LocalDate, DayLog>, periodLength: Int): List<PeriodRun> {
         val periodDays = byDate.values
             .filter { it.type == DayType.PERIOD }
-            .map { it.date }
+            .map { toLocalDate(it.startDateMillis) }
             .sorted()
 
         return periodDays.fold(emptyList()) { runs, date ->
@@ -142,6 +146,12 @@ class CycleCalculator @Inject constructor() {
         return if (sorted.size % 2 == 1) sorted[mid]
         else ((sorted[mid - 1] + sorted[mid]) / 2.0).roundToInt()
     }
+
+    private fun toLocalDate(millis: Long): LocalDate =
+        Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+
+    private fun toEpochMilli(ld: LocalDate): Long =
+        ld.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
     companion object {
         /** Shown in history. Anything outside is treated as a data error. */
