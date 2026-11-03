@@ -16,15 +16,26 @@ class SessionDataSource @Inject constructor(
     @Volatile
     private var cachedAccessToken: String? = null
 
+    @Volatile
+    private var cachedUserId: String? = null
+
     init {
         applicationScope.launch {
             getToken().collect { token ->
                 cachedAccessToken = token.takeIf { it.isNotBlank() }
             }
         }
+        applicationScope.launch {
+            getUserId().collect { userId ->
+                cachedUserId = userId.takeIf { it.isNotBlank() }
+            }
+        }
     }
 
     override fun getAccessToken(): String? = cachedAccessToken
+
+    /** Non-suspending read used by the encryption interceptor to build the per-request AAD. */
+    fun getCachedUserId(): String? = cachedUserId
 
     suspend fun saveSession(userId: String, accessToken: String) {
         dataStoreHelper.put(DataStoreKey.USER_ID, userId)
@@ -46,5 +57,6 @@ class SessionDataSource @Inject constructor(
         dataStoreHelper.remove(DataStoreKey.ACCESS_TOKEN)
         dataStoreHelper.remove(DataStoreKey.AUTHENTICATED)
         cachedAccessToken = null
+        cachedUserId = null
     }
 }

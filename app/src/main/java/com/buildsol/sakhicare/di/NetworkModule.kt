@@ -8,6 +8,8 @@ import com.buildsol.sakhicare.data.auth.GoogleSignInManager
 import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.remote.api.AuthApiService
 import com.buildsol.sakhicare.data.remote.api.ConfigApi
+import com.buildsol.sakhicare.data.remote.api.CycleSettingsApiService
+import com.buildsol.sakhicare.data.remote.api.PeriodLogApiService
 import com.buildsol.sakhicare.data.remote.api.ProfileApiService
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
@@ -29,11 +31,6 @@ object NetworkModule {
     private const val BASE_URL =
         "https://apis.sakhicare.healcancersupport.com/"
 
-    // Replace this placeholder with the exact AAD agreed with
-    // the backend team before enabling encrypted API calls.
-    private const val PAYLOAD_AAD =
-        "REPLACE_WITH_BACKEND_CONFIRMED_AAD"
-
     @Provides
     @Singleton
     fun provideJson(): Json = Json {
@@ -50,7 +47,10 @@ object NetworkModule {
             authTokenProvider = {
                 sessionDataSource.getAccessToken()
             },
-            aad = PAYLOAD_AAD
+            // The backend binds the GCM AAD to "${METHOD}:${PATHNAME}:${USER_ID}".
+            userIdProvider = {
+                sessionDataSource.getCachedUserId()
+            }
         )
     }
 
@@ -137,6 +137,20 @@ object NetworkModule {
         retrofit: Retrofit
     ): ProfileApiService =
         retrofit.create(ProfileApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun providePeriodLogApiService(
+        retrofit: Retrofit
+    ): PeriodLogApiService =
+        retrofit.create(PeriodLogApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCycleSettingsApiService(
+        retrofit: Retrofit
+    ): CycleSettingsApiService =
+        retrofit.create(CycleSettingsApiService::class.java)
 
 
 }

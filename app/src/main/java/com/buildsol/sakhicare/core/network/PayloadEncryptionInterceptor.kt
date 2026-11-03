@@ -17,7 +17,7 @@ import javax.crypto.spec.SecretKeySpec
 
 class PayloadEncryptionInterceptor(
     private val authTokenProvider: () -> String?,
-    private val aad: String
+    private val userIdProvider: () -> String?
 ) : Interceptor {
 
     private val publicPrefixes = listOf(
@@ -44,6 +44,10 @@ class PayloadEncryptionInterceptor(
         val keyBytes = Hkdf.deriveKey(token)
         val secretKey = SecretKeySpec(keyBytes, "AES")
 
+        // Backend binds the GCM AAD to "${METHOD}:${PATHNAME}:${USER_ID}".
+        val userId = userIdProvider().orEmpty()
+        val aad = "${originalRequest.method}:$path:$userId"
+
         val requestBuilder = originalRequest.newBuilder()
             .header("x-payload-encrypted", "true")
 
@@ -57,7 +61,8 @@ class PayloadEncryptionInterceptor(
             val plaintext = buffer.readUtf8()
             val encryptedEnvelope = encryptEnvelope(
                 plaintext = plaintext,
-                key = secretKey
+                key = secretKey,
+                aad = aad
             )
 
             val encryptedBody = encryptedEnvelope.toRequestBody(
@@ -90,7 +95,8 @@ class PayloadEncryptionInterceptor(
 
             val decrypted = decryptEnvelope(
                 envelopeJson = rawBody,
-                key = secretKey
+                key = secretKey,
+                aad = aad
             )
 
             return response.newBuilder()
@@ -107,7 +113,8 @@ class PayloadEncryptionInterceptor(
 
     private fun encryptEnvelope(
         plaintext: String,
-        key: SecretKeySpec
+        key: SecretKeySpec,
+        aad: String
     ): String {
         val iv = ByteArray(12).apply {
             SecureRandom().nextBytes(this)
@@ -147,7 +154,8 @@ class PayloadEncryptionInterceptor(
 
     private fun decryptEnvelope(
         envelopeJson: String,
-        key: SecretKeySpec
+        key: SecretKeySpec,
+        aad: String
     ): String {
         val envelope = JSONObject(envelopeJson)
 
