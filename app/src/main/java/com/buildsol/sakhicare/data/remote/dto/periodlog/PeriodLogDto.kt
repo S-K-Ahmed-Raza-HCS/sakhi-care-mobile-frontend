@@ -12,7 +12,5 @@ import kotlinx.serialization.Serializable
 data class PeriodLogDto(
     val date: String,
     val type: String,
-    val id: String? = null,
-    val createdAt: String? = null,
-    val updatedAt: String? = null,
+    val timestamp: String? = null
 )

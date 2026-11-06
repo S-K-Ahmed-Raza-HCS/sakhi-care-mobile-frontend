@@ -55,6 +55,7 @@ sealed interface DashboardIntent {
 sealed interface DashboardEffect {
     /** User said "period" but it was too close to the last one, so it was saved as spotting. */
     data object SavedAsSpotting : DashboardEffect
+    data object NavigateToProfile : DashboardEffect
 }
 
 @HiltViewModel
@@ -121,6 +122,12 @@ class DashboardViewModel @Inject constructor(
             is PeriodLogResult.NeedsConfirmation -> periodPrompt.value = PeriodPrompt(result.dateMillis)
             PeriodLogResult.SavedAsSpotting -> _effects.send(DashboardEffect.SavedAsSpotting)
             PeriodLogResult.Saved -> Unit
+        }
+    }
+
+    fun navigateToProfile(){
+        viewModelScope.launch {
+            _effects.send(DashboardEffect.NavigateToProfile)
         }
     }
 

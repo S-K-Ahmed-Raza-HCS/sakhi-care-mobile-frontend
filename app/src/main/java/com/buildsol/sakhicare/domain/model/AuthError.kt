@@ -6,13 +6,32 @@ enum class AuthError(
     override val message: String
 ) : Error {
 
+    // Validation
     INVALID_EMAIL("Invalid email address"),
     INVALID_PASSWORD("Invalid password"),
-    INVALID_CREDENTIALS("Invalid email or password"),
 
+    // Authentication
+    INVALID_CREDENTIALS("Invalid email or password"),
     INVALID_GOOGLE_TOKEN("Google authentication failed"),
-    NO_INTERNET("No internet connection"),
     UNAUTHORIZED("Unauthorized"),
+    ACCOUNT_PENDING_DELETION("Your account is pending deletion"),
+
+    // OTP
+    INVALID_OTP("Invalid verification code"),
+    OTP_EXPIRED("Verification code has expired"),
+    OTP_MAX_ATTEMPTS("Maximum verification attempts exceeded"),
+    RATE_LIMIT_EXCEEDED("Too many requests. Please try again later"),
+
+    // Account
+    ACCOUNT_ALREADY_EXISTS("An account with this email already exists"),
+    ACCOUNT_NOT_FOUND("Account not found"),
+    ACCOUNT_RESTORE_FAILED("Unable to restore your account"),
+
+    // Session
+    TOKEN_EXPIRED("Your session has expired"),
+    TOKEN_REVOKED("Your session is no longer valid"),
+
+    // Network / General
+    NO_INTERNET("No internet connection"),
     UNKNOWN("Something went wrong")
 }
-

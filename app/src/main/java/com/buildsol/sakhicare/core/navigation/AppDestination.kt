@@ -20,30 +20,16 @@ sealed interface AppDestination : NavKey {
     data object Home : AppDestination
 
     @Serializable
+    data object Settings : AppDestination
+
+
+    @Serializable
     data object PrivacyPolicy : AppDestination
 
     @Serializable
     data object PadLog : AppDestination
     @Serializable
     data object WaterLog : AppDestination
-    @Serializable
-    data object WhatSakhiDoes: AppDestination
-    @Serializable
-    data object TrackingPreferences: AppDestination
-    @Serializable
-    data object FertileDayView : AppDestination
-    @Serializable
-    data object EstimateFertileWay : AppDestination
-    @Serializable
-    data object FertileWindowReadyView : AppDestination
-    @Serializable
-    data object ReminderOptIn : AppDestination
-
-    @Serializable
-    data object CrampLog : AppDestination
-
-    @Serializable
-    data object SymptomLog : AppDestination
 
     @Serializable
     data object CycleLog : AppDestination

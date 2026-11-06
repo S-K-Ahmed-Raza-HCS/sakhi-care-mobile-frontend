@@ -6,5 +6,8 @@ import kotlinx.serialization.Serializable
 data class SignupRequestDto(
     val email: String,
     val password: String,
-    val name: String? = null
+    val name: String,
+    val phoneNumber: String? = null,
+    val age: Int? = null,
+    val otpCode: String
 )

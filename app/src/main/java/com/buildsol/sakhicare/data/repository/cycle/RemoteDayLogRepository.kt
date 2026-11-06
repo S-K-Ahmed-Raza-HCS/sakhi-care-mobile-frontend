@@ -61,14 +61,26 @@ class RemoteDayLogRepository @Inject constructor(
 
     override suspend fun delete(date: LocalDate) {
         val response = api.deleteDayLog(date.toWireDate())
-        response.result.error?.let { error(it.asMessage("delete period log")) }
-        cache.update { it - wireDateToMillis(response.result.data?.date ?: date.toWireDate()) }
-    }
 
+        response.result.error?.let {
+            error(it.message ?: it.code ?: "Failed to delete period log")
+        }
+
+        if (response.result.data == null) {
+            error("No delete confirmation returned by server")
+        }
+
+        cache.update {
+            it - date.atStartOfDay(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli()
+        }
+    }
     private fun today(): LocalDate = LocalDate.now(clock)
 
     private fun localDateOf(millis: Long): LocalDate =
         Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
 
-    private fun ApiErrorDto.asMessage(action: String) = "Failed to $action: ${message ?: code ?: "unknown error"}"
+    private fun ApiErrorDto.asMessage(action: String) =
+        "Failed to $action: ${message ?: code ?: "unknown error"}"
 }

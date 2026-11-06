@@ -11,6 +11,7 @@ import com.buildsol.sakhicare.data.remote.api.ConfigApi
 import com.buildsol.sakhicare.data.remote.api.CycleSettingsApiService
 import com.buildsol.sakhicare.data.remote.api.PeriodLogApiService
 import com.buildsol.sakhicare.data.remote.api.ProfileApiService
+import com.buildsol.sakhicare.data.remote.api.RecommendationApi
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
@@ -22,6 +23,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
@@ -36,6 +38,9 @@ object NetworkModule {
     fun provideJson(): Json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
+        explicitNulls = true
+        classDiscriminator = "type"
+
     }
 
     @Provides
@@ -69,16 +74,20 @@ object NetworkModule {
         return OkHttpClient.Builder()
             // Encrypt/decrypt payloads around the downstream interceptors.
             .addInterceptor(payloadEncryptionInterceptor)
-
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             // Attach authentication and the existing API client ID.
             .addInterceptor { chain ->
                 val request = chain.request()
                     .newBuilder()
+
                     .header("x-api-key", BuildConfig.CLIENT_ID)
 
                 sessionDataSource.getAccessToken()
                     ?.takeIf { it.isNotBlank() }
                     ?.let { token ->
+                        println("Bearer $token")
                         request.header(
                             "Authorization",
                             "Bearer $token"
@@ -151,6 +160,13 @@ object NetworkModule {
         retrofit: Retrofit
     ): CycleSettingsApiService =
         retrofit.create(CycleSettingsApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideRecommendationApiService(
+        retrofit: Retrofit
+    ): RecommendationApi =
+        retrofit.create(RecommendationApi::class.java)
 
 
 }

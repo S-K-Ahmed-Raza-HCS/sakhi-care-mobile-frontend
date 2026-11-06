@@ -15,6 +15,7 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingRootScreen
 import com.buildsol.sakhicare.presentation.screen.profile.ProfileScreen
 import com.buildsol.sakhicare.presentation.screen.profile.ProfileViewModel
+import com.buildsol.sakhicare.presentation.screen.settings.SettingsScreen
 import com.buildsol.sakhicare.presentation.screen.splash.SplashViewModel
 import com.buildsol.sakhicare.presentation.screen.splash.ui.SplashRoot
 
@@ -30,7 +31,7 @@ fun SakhiCareNavigation(
             entry<AppDestination.Splash> {
                 SplashRoot(
                     viewModel = hiltViewModel<SplashViewModel>(),
-                    onAuthenticated = { backstack.add(AppDestination.Onboarding) },
+                    onAuthenticated = { backstack.add(AppDestination.Home) },
                     onUnauthenticated = { backstack.add(AppDestination.Authentication) },
                     onForceUpdate = {}
                 )
@@ -41,7 +42,7 @@ fun SakhiCareNavigation(
                 OnboardingRootScreen(
                     modifier = modifier,
                     viewModel = hiltViewModel<OnboardingViewModel>(),
-                    onOnboardingCompleted = {  }
+                    onOnboardingCompleted = {backstack.add(AppDestination.Home)  }
                 )
             }
 
@@ -53,14 +54,16 @@ fun SakhiCareNavigation(
                     modifier = modifier,
                     viewModel = hiltViewModel<AuthViewModel>(),
                     onAuthenticated = {
-                        backstack.add(AppDestination.PrivacyPolicy)
+                        backstack.add(AppDestination.Onboarding)
                     }
                 )
             }
 
             entry<AppDestination.Profile> {
                 ProfileScreen(
-                    viewModel =  hiltViewModel<ProfileViewModel>()
+                    viewModel = hiltViewModel<ProfileViewModel>(),
+                    onNavigateBack = {backstack.removeLastOrNull()},
+                    onNavigateToFirstScreen = {}
                 )
             }
 
@@ -68,7 +71,8 @@ fun SakhiCareNavigation(
                 DashboardRoute(
                     onNavigateToInsights = {},
                     onNavigateToLogPeriod = {backstack.add(AppDestination.CycleLog)},
-                    onNavigateToEditCycle = {}
+                    onNavigateToEditCycle = {},
+                    onNavigateToProfile = {backstack.add(AppDestination.Profile)}
                 )
             }
 
@@ -77,6 +81,19 @@ fun SakhiCareNavigation(
                     onNavigateHome = { backstack.add(AppDestination.Home) },
                     onNavigateBack = { backstack.add(AppDestination.Home) }
                 )
+            }
+
+            entry<AppDestination.Settings> {
+                SettingsScreen(
+                    viewModel = hiltViewModel(),
+                    onNavigateBack = { backstack.removeLastOrNull() },
+                    onNavigateToEditProfile = {backstack.add(AppDestination.Profile)},
+                    onNavigateToAddAccount = {},
+                    onNavigateToHelpSupport = {},
+                    onNavigateToPrivacy = {},
+                    onNavigateToTerms = {  },
+                )
+
             }
         },
     )

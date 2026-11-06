@@ -36,14 +36,23 @@ class RecommendationViewModel @Inject constructor(
 
     private fun observeRecommendations() {
         viewModelScope.launch {
-            getRecommendations().collect { items ->
+            val items = getRecommendations()
+
+            if(items.data == null){
+                _state.update { current ->
+                    current.copy(
+                        isLoading = false,
+                        cards = emptyList()
+                    )
+                }
+            }else{
                 _state.update { current ->
                     val guesses = current.cards
                         .filterIsInstance<CardUi.Myth>()
                         .associate { it.id to it.guess }
                     current.copy(
                         isLoading = false,
-                        cards = items.map { it.toUi(guesses[it.id]) }
+                        cards = items.data?.map { it.toUi(guesses[it.id]) } ?: emptyList()
                     )
                 }
             }

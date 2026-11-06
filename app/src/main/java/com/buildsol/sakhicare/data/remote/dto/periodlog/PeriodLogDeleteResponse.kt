@@ -6,17 +6,16 @@ import kotlinx.serialization.Serializable
 /** `DELETE /api/v1/period-logs/{date}` response. */
 @Serializable
 data class PeriodLogDeleteResponse(
-    val result: PeriodLogDeleteResult,
+    val result: PeriodLogDeleteResult
 )
 
 @Serializable
 data class PeriodLogDeleteResult(
     val data: PeriodLogDeleteData? = null,
-    val error: ApiErrorDto? = null,
+    val error: ApiErrorDto? = null
 )
 
 @Serializable
 data class PeriodLogDeleteData(
-    val deleted: Boolean,
-    val date: String,
+    val message: String
 )

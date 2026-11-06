@@ -41,6 +41,7 @@ data class DashboardHeaderUi(
     val quoteReply: String,
     val streakLogged: Int,
     val streakGoal: Int,
+    val avatarUrl: String? = null
 )
 
 /** Greeting row, quote card, and logging streak row with the month pill. */
@@ -49,20 +50,25 @@ fun DashboardHeader(
     header: DashboardHeaderUi,
     visibleMonth: YearMonth,
     onMonthClick: () -> Unit,
+    onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        GreetingRow(header.userName)
+        GreetingRow(header.userName, avatarUrl = header.avatarUrl,onProfileClick)
         QuoteCard(header.quoteLine, header.quoteReply)
         StreakRow(header.streakLogged, header.streakGoal, visibleMonth, onMonthClick)
     }
 }
 
 @Composable
-private fun GreetingRow(userName: String) {
+private fun GreetingRow(
+    userName: String,
+    avatarUrl : String? = null,
+    onProfileClick: () -> Unit = {}
+) {
     // Computed once per composition of this row; it does not tick over at midnight.
     val greeting = remember { greetingFor(LocalTime.now()) }
 
@@ -75,6 +81,13 @@ private fun GreetingRow(userName: String) {
             modifier = Modifier.weight(1f),
         )
         // Placeholder avatar: swap the Icon for an AsyncImage/painterResource when you have one.
+        ProfileAvatar(
+            avatarUrl = "https://i.pravatar.cc/300?u=user123",
+            name = userName,
+            size = 48.dp,
+            modifier = Modifier.size(48.dp),
+            onClick = onProfileClick
+        )
         Box(
             modifier = Modifier
                 .size(32.dp)

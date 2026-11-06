@@ -6,4 +6,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PeriodLogUpsertRequest(
     val type: String,
+    val timestamp: String? = null
 )

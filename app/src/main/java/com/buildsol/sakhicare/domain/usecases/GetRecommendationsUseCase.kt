@@ -4,10 +4,11 @@ import com.buildsol.sakhicare.domain.model.Recommendation
 import com.buildsol.sakhicare.domain.repository.RecommendationRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import com.buildsol.sakhicare.domain.model.Result
 
 class GetRecommendationsUseCase @Inject constructor(
     private val repository: RecommendationRepository
 ) {
-    operator fun invoke(): Flow<List<Recommendation>> =
+    suspend operator fun invoke(): Result<List<Recommendation>> =
         repository.getTodayRecommendations()
 }

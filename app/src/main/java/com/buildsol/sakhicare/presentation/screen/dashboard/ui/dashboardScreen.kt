@@ -36,6 +36,7 @@ import com.buildsol.sakhicare.presentation.screen.dashboard.CycleStatusState
 import com.buildsol.sakhicare.presentation.screen.dashboard.WeekStrip
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.CycleStatusViewModel
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.CycleTrendsViewModel
+import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardEffect
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardIntent
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardViewModel
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.RecommendationViewModel
@@ -49,6 +50,7 @@ fun DashboardRoute(
     onNavigateToLogPeriod: () -> Unit,
     onNavigateToEditCycle: () -> Unit,
     onNavigateToInsights: () -> Unit,
+    onNavigateToProfile: () -> Unit,
     dashboardViewModel: DashboardViewModel = hiltViewModel(),
     statusViewModel: CycleStatusViewModel = hiltViewModel(),
     trendsViewModel: CycleTrendsViewModel = hiltViewModel(),
@@ -63,6 +65,8 @@ fun DashboardRoute(
     // Without this, the lambdas captured on first composition can go stale
     val logCb by rememberUpdatedState(onNavigateToLogPeriod)
     val editCb by rememberUpdatedState(onNavigateToEditCycle)
+    val profileCb by rememberUpdatedState(onNavigateToProfile)
+
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
@@ -77,9 +81,14 @@ fun DashboardRoute(
     }
 
     LaunchedEffect(dashboardViewModel) {
-        dashboardViewModel.effects.collect {
-            // Only one effect exists today (SavedAsSpotting).
-            snackbar.showSnackbar("Logged as spotting. It's too soon after your last period.")
+        dashboardViewModel.effects.collect { effect ->
+            when(effect){
+               DashboardEffect.NavigateToProfile -> profileCb()
+                DashboardEffect.SavedAsSpotting -> {
+                    snackbar.showSnackbar("Logged as spotting. It's too soon after your last period.")
+                }
+            }
+
         }
     }
 
@@ -128,6 +137,7 @@ fun DashboardRoute(
                 loggedDays = dash.loggedDays,
                 dayTypes = dash.dayTypes,
                 statusState = statusState,
+                onProfileClick = {},
                 onStatusIntent = statusViewModel::onIntent,
                 showQuickQuestion = dash.showQuickQuestion,
                 onQuickAnswer = { isPeriodToday ->
@@ -178,6 +188,7 @@ fun DashboardScreen(
     onStatusIntent: (CycleStatusIntent) -> Unit,
     showQuickQuestion: Boolean,
     onQuickAnswer: (Boolean) -> Unit,
+    onProfileClick: () -> Unit,
     trends: @Composable () -> Unit,
     recommendations: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -197,6 +208,7 @@ fun DashboardScreen(
                     visibleMonth = visibleMonth,
                     onMonthClick = { /* open month picker */ },
                     modifier = Modifier.padding(horizontal = 16.dp),
+                    onProfileClick = onProfileClick,
                 )
             }
         }

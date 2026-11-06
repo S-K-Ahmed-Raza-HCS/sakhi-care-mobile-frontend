@@ -1,8 +1,8 @@
 package com.buildsol.sakhicare.domain.repository
 
 import com.buildsol.sakhicare.domain.model.Recommendation
-import kotlinx.coroutines.flow.Flow
+import com.buildsol.sakhicare.domain.model.Result
 
 interface RecommendationRepository {
-    fun getTodayRecommendations(): Flow<List<Recommendation>>
+    suspend fun getTodayRecommendations(): Result<List<Recommendation>>
 }

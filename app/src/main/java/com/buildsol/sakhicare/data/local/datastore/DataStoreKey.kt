@@ -16,4 +16,7 @@ object DataStoreKey {
     val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
 
     val FERTILE_WINDOW_ENABLED = booleanPreferencesKey("fertile_window_enabled")
+
+    val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+    val SESSION_ID = stringPreferencesKey("session_id")
 }

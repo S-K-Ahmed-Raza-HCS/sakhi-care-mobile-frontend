@@ -37,11 +37,24 @@ class SessionDataSource @Inject constructor(
     /** Non-suspending read used by the encryption interceptor to build the per-request AAD. */
     fun getCachedUserId(): String? = cachedUserId
 
-    suspend fun saveSession(userId: String, accessToken: String) {
+    suspend fun saveSession(
+        userId: String,
+        accessToken: String,
+        refreshToken: String,
+        sessionId: String
+    ) {
         dataStoreHelper.put(DataStoreKey.USER_ID, userId)
         dataStoreHelper.put(DataStoreKey.ACCESS_TOKEN, accessToken)
+        dataStoreHelper.put(DataStoreKey.REFRESH_TOKEN, refreshToken)
+        dataStoreHelper.put(DataStoreKey.SESSION_ID, sessionId)
         dataStoreHelper.put(DataStoreKey.AUTHENTICATED, true)
     }
+
+    fun getRefreshToken(): Flow<String> =
+        dataStoreHelper.get(DataStoreKey.REFRESH_TOKEN, "")
+
+    fun getSessionId(): Flow<String> =
+        dataStoreHelper.get(DataStoreKey.SESSION_ID, "")
 
     fun getToken(): Flow<String> =
         dataStoreHelper.get(DataStoreKey.ACCESS_TOKEN, "")
@@ -55,7 +68,10 @@ class SessionDataSource @Inject constructor(
     suspend fun clearSession() {
         dataStoreHelper.remove(DataStoreKey.USER_ID)
         dataStoreHelper.remove(DataStoreKey.ACCESS_TOKEN)
+        dataStoreHelper.remove(DataStoreKey.REFRESH_TOKEN)
+        dataStoreHelper.remove(DataStoreKey.SESSION_ID)
         dataStoreHelper.remove(DataStoreKey.AUTHENTICATED)
+
         cachedAccessToken = null
         cachedUserId = null
     }

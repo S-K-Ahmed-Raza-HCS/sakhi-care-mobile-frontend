@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
         setContent {
 
             val backStack = rememberNavBackStack(
-                AppDestination.Home
+                AppDestination.Splash
             )
 
             // Initial intent
