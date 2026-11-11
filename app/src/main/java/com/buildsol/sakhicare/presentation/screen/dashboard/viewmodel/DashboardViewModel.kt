@@ -2,9 +2,12 @@ package com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.buildsol.sakhicare.domain.model.UserProfile
 import com.buildsol.sakhicare.domain.usecases.CalendarMark
+import com.buildsol.sakhicare.domain.usecases.GetProfileUseCase
 import com.buildsol.sakhicare.domain.usecases.LogDayUseCase
 import com.buildsol.sakhicare.domain.usecases.ObserveCalendarMarksUseCase
+import com.buildsol.sakhicare.domain.usecases.ObserveCycleDataUseCase
 import com.buildsol.sakhicare.domain.usecases.ObserveDayLogsUseCase
 import com.buildsol.sakhicare.domain.usecases.ObserveTodayUseCase
 import com.buildsol.sakhicare.domain.usecases.PeriodLogResult
@@ -37,7 +40,8 @@ data class DashboardState(
     /** What the week strip paints for each date. Missing key = nothing. */
     val dayTypes: Map<LocalDate, CycleDayType> = emptyMap(),
     val showQuickQuestion: Boolean = false,
-    val showLogPopUp: Boolean = false,
+    /** Setup prompt: true only while no period has ever been logged. Defaults false so it never flashes while data loads. */
+    val showSetupPrompt: Boolean = false,
     val periodPrompt: PeriodPrompt? = null,
 )
 
@@ -63,12 +67,17 @@ class DashboardViewModel @Inject constructor(
     observeDayLogs: ObserveDayLogsUseCase,
     observeToday: ObserveTodayUseCase,
     observeCalendarMarks: ObserveCalendarMarksUseCase,
+    observeCycleData: ObserveCycleDataUseCase,
+    private val getProfileUseCase: GetProfileUseCase,
     private val logDay: LogDayUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
     // Dialog is state, not a one-shot effect, so it survives rotation and is never dropped.
     private val periodPrompt = MutableStateFlow<PeriodPrompt?>(null)
+
+    /** Null until the fetch lands, and on failure: the header keeps falling back to DEFAULT_HEADER. */
+    private val profile = MutableStateFlow<UserProfile?>(null)
 
     private val _effects = Channel<DashboardEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
@@ -78,22 +87,31 @@ class DashboardViewModel @Inject constructor(
             observeDayLogs().map { logs -> logs.map { millisToLocalDate(it.startDateMillis) }.toSet() },
             observeToday(),
             observeCalendarMarks().map { marks -> marks.mapValues { it.value.toUi() } },
-            periodPrompt,
-        ) { logged, today, dayTypes, prompt ->
+            // currentCycle is null until a PERIOD day exists, so this is "has she logged once".
+            observeCycleData().map { it.currentCycle == null },
+            // combine() has no typed overload past 5 flows, so the two ViewModel-local ones fold together.
+            combine(profile, periodPrompt) { user, prompt -> user to prompt },
+        ) { logged, today, dayTypes, noPeriodLogged, local ->
+            val (user, prompt) = local
             DashboardState(
-                header = PLACEHOLDER_HEADER.copy(streakLogged = streak(logged, today)),
+                header = DEFAULT_HEADER.copy(
+                    userName = user?.name?.takeIf { it.isNotBlank() } ?: DEFAULT_HEADER.userName,
+                    avatarUrl = user?.avatarUrl,
+                    streakLogged = streak(logged, today),
+                ),
                 today = today,
                 loggedDays = logged,
                 dayTypes = dayTypes,
                 // Derived from data, so the answer persists without a separate store.
                 showQuickQuestion = today !in logged,
+                showSetupPrompt = noPeriodLogged,
                 periodPrompt = prompt,
             )
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = DashboardState(
-                header = PLACEHOLDER_HEADER,
+                header = DEFAULT_HEADER,
                 today = LocalDate.now(clock),
             ),
         )
@@ -131,11 +149,25 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
+    /** Call after editing the profile elsewhere so the header picks up a new name or avatar. */
+    fun refreshProfile() = loadProfile()
+
+    private fun loadProfile() {
+        viewModelScope.launch {
+            // A failure is silent on purpose: the header falls back to DEFAULT_HEADER.
+            getProfileUseCase().onSuccess { profile.value = it }
+        }
+    }
+
+    init {
+        loadProfile()
+    }
+
     private companion object {
         const val STREAK_GOAL = 30
 
-        // TODO: replace with real user name / quote source once one exists.
-        val PLACEHOLDER_HEADER = DashboardHeaderUi(
+        // userName / avatarUrl come from the profile; the quote still needs a real source.
+        val DEFAULT_HEADER = DashboardHeaderUi(
             userName = "Sakhi",
             quoteLine = "Ugh, these cramps are real.",
             quoteReply = "Noted the cramps today \u2014 go easy on yourself.",

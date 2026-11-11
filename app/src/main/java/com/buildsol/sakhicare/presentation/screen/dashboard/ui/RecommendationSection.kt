@@ -70,6 +70,24 @@ private val NoFg = Color(0xFFE53935)
 private val YesBg = Color(0xFFCDEFD3)
 private val YesFg = Color(0xFF2E9E4F)
 
+// Theme-aware semantic colors (used as fallbacks when theme colors are preferred)
+@Composable
+private fun InsightAmberColor() = MaterialTheme.colorScheme.tertiaryContainer
+@Composable
+private fun InsightAmberContent() = MaterialTheme.colorScheme.onTertiaryContainer
+@Composable
+private fun MythBlueColor() = MaterialTheme.colorScheme.secondaryContainer
+@Composable
+private fun MythBlueContent() = MaterialTheme.colorScheme.onSecondaryContainer
+@Composable
+private fun NoBgColor() = MaterialTheme.colorScheme.errorContainer
+@Composable
+private fun NoFgColor() = MaterialTheme.colorScheme.onErrorContainer
+@Composable
+private fun YesBgColor() = MaterialTheme.colorScheme.secondaryContainer
+@Composable
+private fun YesFgColor() = MaterialTheme.colorScheme.onSecondaryContainer
+
 private val CardHeight = 150.dp
 private val CardShape = RoundedCornerShape(16.dp)
 
@@ -150,11 +168,12 @@ private fun CardHeader(icon: @Composable () -> Unit, title: String, color: Color
 
 @Composable
 private fun InsightCard(card: CardUi.Insight, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
     CardContainer(modifier) {
         CardHeader(
-            icon = { Icon(Icons.Outlined.Lightbulb, null, tint = InsightAmber, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(Icons.Outlined.Lightbulb, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(20.dp)) },
             title = "Insights",
-            color = InsightAmber
+            color = scheme.onTertiaryContainer
         )
         Spacer(Modifier.height(10.dp))
         Text(card.body, style = MaterialTheme.typography.bodyMedium)
@@ -167,11 +186,12 @@ private fun MythCard(
     onAnswer: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scheme = MaterialTheme.colorScheme
     CardContainer(modifier) {
         CardHeader(
-            icon = { Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, tint = MythBlue, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp)) },
             title = "Myth buster",
-            color = MythBlue
+            color = scheme.onSecondaryContainer
         )
         Spacer(Modifier.height(8.dp))
         Text(card.question, style = MaterialTheme.typography.bodyMedium)
@@ -213,6 +233,7 @@ private fun AnswerButtons(onAnswer: (Boolean) -> Unit) {
 
 @Composable
 private fun AnswerPanel(correctAnswer: Boolean, explanation: String) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -222,7 +243,7 @@ private fun AnswerPanel(correctAnswer: Boolean, explanation: String) {
         Text(
             text = explanation,
             style = MaterialTheme.typography.bodySmall,
-            color = if (correctAnswer) YesFg else NoFg
+            color = if (correctAnswer) scheme.onSecondaryContainer else scheme.onErrorContainer
         )
     }
 }
@@ -233,18 +254,19 @@ private fun VerdictIcon(
     onClick: (() -> Unit)?,
     description: String?
 ) {
+    val scheme = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .size(30.dp)
             .clip(CircleShape)
-            .background(if (correct) YesBg else NoBg)
+            .background(if (correct) scheme.secondaryContainer else scheme.errorContainer)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = if (correct) Icons.Default.Check else Icons.Default.Close,
             contentDescription = description,
-            tint = if (correct) YesFg else NoFg,
+            tint = if (correct) scheme.onSecondaryContainer else scheme.onErrorContainer,
             modifier = Modifier.size(IconSize.small)
         )
     }

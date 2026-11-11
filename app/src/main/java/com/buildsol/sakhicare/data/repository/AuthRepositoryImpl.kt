@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.data.repository
 
 import android.content.Context
+import android.util.Log
 import com.buildsol.sakhicare.data.auth.GoogleSignInManager
 import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.mapper.toDomain
@@ -17,6 +18,7 @@ import com.buildsol.sakhicare.data.remote.dto.login.VerifyOtpRequestDto
 import com.buildsol.sakhicare.domain.model.AuthError
 import com.buildsol.sakhicare.domain.model.AuthResult
 import com.buildsol.sakhicare.domain.model.AuthTokens
+import com.buildsol.sakhicare.domain.model.OtpInfo
 import com.buildsol.sakhicare.domain.model.OtpType
 import com.buildsol.sakhicare.domain.model.Result
 import com.buildsol.sakhicare.domain.repository.AuthRepository
@@ -37,7 +39,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun sendOtp(
         email: String,
         type: OtpType
-    ): Result<Unit> = execute {
+    ): Result<OtpInfo> = execute {
         val response = authApiService.sendOtp(
             SendOtpRequestDto(email, type.name)
         )
@@ -47,6 +49,7 @@ class AuthRepositoryImpl @Inject constructor(
         if (response.result.data == null) {
             throw IllegalStateException("No OTP response returned")
         }
+        response.result.data.toDomain()
     }
 
     override suspend fun verifyOtp(
@@ -54,8 +57,11 @@ class AuthRepositoryImpl @Inject constructor(
         code: String,
         type: OtpType
     ): Result<Unit> = execute {
+        val request = VerifyOtpRequestDto(email, code, type.name)
+        println(request)
+        Log.d("TAG", "verifyOtp: $request")
         val response = authApiService.verifyOtp(
-            VerifyOtpRequestDto(email, code, type.name)
+            request
         )
 
         response.result.error?.let { throw AuthApiException(it) }

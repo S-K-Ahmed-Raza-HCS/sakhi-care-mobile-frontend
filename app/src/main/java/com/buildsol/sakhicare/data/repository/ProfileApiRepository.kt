@@ -10,6 +10,7 @@ import com.buildsol.sakhicare.domain.model.UserProfile
 import com.buildsol.sakhicare.domain.repository.ProfileRepository
 import java.io.IOException
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 
 @Singleton

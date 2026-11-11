@@ -35,6 +35,12 @@ sealed interface AppDestination : NavKey {
     data object CycleLog : AppDestination
 
     @Serializable
-    data object Authentication : AppDestination
+    data class Authentication(
+        val name:String? = null,
+        val age:Int? = null,
+        val phoneNumber:String? = null,
+    ) : AppDestination
+    @Serializable
+    data object ForgotPassword : AppDestination
 }
 

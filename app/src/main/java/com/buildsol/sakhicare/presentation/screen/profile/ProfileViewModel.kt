@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.buildsol.sakhicare.domain.model.UserProfile
 import com.buildsol.sakhicare.domain.usecases.DeleteAccountUseCase
 import com.buildsol.sakhicare.domain.usecases.GetProfileUseCase
+import com.buildsol.sakhicare.domain.usecases.LogoutUseCase
 import com.buildsol.sakhicare.domain.usecases.UpdateProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.buildsol.sakhicare.domain.model.Result
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -119,12 +121,18 @@ class ProfileViewModel @Inject constructor(
 
             block().fold(
                 // Stay "busy" on success so nothing can be tapped while we navigate away
-                onSuccess = { _events.send(ProfileEvent.NavigateToFirstScreen) },
+                onSuccess = {
+                    launch {
+                        _events.send(ProfileEvent.NavigateToFirstScreen)
+                    }
+                },
                 onFailure = { exception ->
                     _uiState.update { it.copy(isAccountActionRunning = false) }
-                    _events.send(
-                        ProfileEvent.ShowMessage(exception.message ?: "Something went wrong")
-                    )
+                    launch {
+                        _events.send(
+                            ProfileEvent.ShowMessage(exception.message ?: "Something went wrong")
+                        )
+                    }
                 }
             )
         }

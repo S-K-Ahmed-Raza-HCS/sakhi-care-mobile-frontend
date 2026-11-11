@@ -27,7 +27,7 @@ val LightContainer = Color(0xFFFCEEF1)
 val LightContainerHigh = Color(0xFFF7E7EB)
 val LightContainerHighest = Color(0xFFF2E0E5)
 
-val TextPrimary = Color(0xFF2F2A2C)
+val TextPrimary = Color(0xFFFFFFFF)
 val TextSecondary = Color(0xFF61595C)
 val Outline = Color(0xFF8D7B80)              // borders that must be visible
 val OutlineVariant = Color(0xFFE8DADD)       // subtle dividers (your old Border)

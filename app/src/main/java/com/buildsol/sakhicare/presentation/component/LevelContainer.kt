@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -181,14 +182,17 @@ fun WaterLog(
     max: Int = 9,
     min: Int = 3
 ) {
+    val scheme = MaterialTheme.colorScheme
     LevelContainer(
         modifier = modifier,
         level = level,
         min = min,
         max = max,
         fill = fill,
-        fillColorLight = Color(0xFF64B5F6),
-        fillColorDark = Color(0xFF1976D2),
+        fillColorLight = scheme.primaryContainer,
+        fillColorDark = scheme.primary,
+        emptyColor = scheme.surfaceVariant,
+        outlineColor = scheme.outlineVariant,
         shapePath = ::glassPath
     )
 }
@@ -201,18 +205,20 @@ fun PadLog(
     max: Int = 5,
     min: Int = 0
 ) {
+    val scheme = MaterialTheme.colorScheme
     LevelContainer(
         modifier = modifier,
         level = level,
         min = min,
         max = max,
         fill = fill,
-        fillColorLight = Color(0xFFF48FB1),
-        fillColorDark = Color(0xFFD81B60),
+        fillColorLight = scheme.secondaryContainer,
+        fillColorDark = scheme.secondary,
         // less wave motion on a droplet — it reads oddly on a small shape
         waveHeightPx = 3f,
         shapePath = ::dropletPath,
-        emptyColor = Color(0xFFF48FB1).copy(0.3f)
+        emptyColor = scheme.surfaceVariant,
+        outlineColor = scheme.outlineVariant
     )
 }
 

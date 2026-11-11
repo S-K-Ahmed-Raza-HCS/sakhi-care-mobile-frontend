@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.buildsol.sakhicare.presentation.screen.auth.AuthViewModel
 import com.buildsol.sakhicare.presentation.screen.auth.ui.AuthRoot
+import com.buildsol.sakhicare.presentation.screen.auth.ui.ForgotPasswordRoot
 import com.buildsol.sakhicare.presentation.screen.cycleLog.CycleSetupRoute
 import com.buildsol.sakhicare.presentation.screen.dashboard.ui.DashboardRoute
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
@@ -31,8 +32,8 @@ fun SakhiCareNavigation(
             entry<AppDestination.Splash> {
                 SplashRoot(
                     viewModel = hiltViewModel<SplashViewModel>(),
-                    onAuthenticated = { backstack.add(AppDestination.Home) },
-                    onUnauthenticated = { backstack.add(AppDestination.Authentication) },
+                    onAuthenticated = { backstack.add(AppDestination.Authentication()) },
+                    onUnauthenticated = { backstack.add(AppDestination.Onboarding) },
                     onForceUpdate = {}
                 )
             }
@@ -42,21 +43,32 @@ fun SakhiCareNavigation(
                 OnboardingRootScreen(
                     modifier = modifier,
                     viewModel = hiltViewModel<OnboardingViewModel>(),
-                    onOnboardingCompleted = {backstack.add(AppDestination.Home)  }
+                    onOnboardingCompleted = {name,age,phoneNumber ->
+                        backstack.add(AppDestination.Authentication(
+                            name = name,
+                            age = age,
+                            phoneNumber = phoneNumber
+                        ))
+                    }
                 )
             }
 
 
 
 
-            entry< AppDestination.Authentication> {
+            entry< AppDestination.Authentication> {dest ->
                 AuthRoot(
                     modifier = modifier,
                     viewModel = hiltViewModel<AuthViewModel>(),
-                    onAuthenticated = {
-                        backstack.add(AppDestination.Onboarding)
-                    }
+                    onNavigateBack = { backstack.removeLastOrNull() },
+                    onNavigateToHome = { backstack.add(AppDestination.Home) },
+                    onNavigateToForgotPassword = {backstack.add(AppDestination.ForgotPassword)},
+                    onNavigateToTerms = {}
                 )
+            }
+
+            entry<AppDestination.PadLog> {
+
             }
 
             entry<AppDestination.Profile> {
@@ -71,8 +83,8 @@ fun SakhiCareNavigation(
                 DashboardRoute(
                     onNavigateToInsights = {},
                     onNavigateToLogPeriod = {backstack.add(AppDestination.CycleLog)},
-                    onNavigateToEditCycle = {},
-                    onNavigateToProfile = {backstack.add(AppDestination.Profile)}
+                    onNavigateToEditCycle = {backstack.add(AppDestination.CycleLog)},
+                    onNavigateToProfile = {backstack.add(AppDestination.Settings)}
                 )
             }
 
@@ -94,6 +106,14 @@ fun SakhiCareNavigation(
                     onNavigateToTerms = {  },
                 )
 
+            }
+
+            entry<AppDestination.ForgotPassword> {
+                ForgotPasswordRoot(
+                    viewModel = hiltViewModel(),
+                    onNavigateBack = { backstack.removeLastOrNull()
+                    backstack.add(AppDestination.Authentication())}
+                )
             }
         },
     )

@@ -27,7 +27,7 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.UsageOption
 @Composable
 fun OnboardingRootScreen(
     viewModel: OnboardingViewModel,
-    onOnboardingCompleted: () -> Unit,
+    onOnboardingCompleted: (String,Int,String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var route by remember {
@@ -125,8 +125,12 @@ fun OnboardingRootScreen(
                     }
                 }
 
-                OnboardingEvent.OnboardingCompleted -> {
-                    onOnboardingCompleted()
+                is OnboardingEvent.OnboardingCompleted -> {
+                    onOnboardingCompleted(
+                        event.name,
+                        event.age,
+                        event.phoneNumber
+                    )
                 }
 
             }

@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buildsol.sakhicare.core.presentation.dialog.AppDialog
 import com.buildsol.sakhicare.core.presentation.dialog.DialogUiState
@@ -40,10 +42,8 @@ import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardE
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardIntent
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.DashboardViewModel
 import com.buildsol.sakhicare.presentation.screen.dashboard.viewmodel.RecommendationViewModel
-import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.YearMonth
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun DashboardRoute(
@@ -59,8 +59,8 @@ fun DashboardRoute(
     val dash by dashboardViewModel.state.collectAsStateWithLifecycle()
     val statusState by statusViewModel.state.collectAsStateWithLifecycle()
 
-    var popup by remember { mutableStateOf(false) }
-    var showedOnce by remember { mutableStateOf(false) }
+    // Same fetch on first show and on return from Profile, so the header never shows a stale name/avatar.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { dashboardViewModel.refreshProfile() }
 
     // Without this, the lambdas captured on first composition can go stale
     val logCb by rememberUpdatedState(onNavigateToLogPeriod)
@@ -92,22 +92,20 @@ fun DashboardRoute(
         }
     }
 
-    LaunchedEffect(Unit){
-        if (!showedOnce) {
-            delay(1000.milliseconds)
-            popup = true
-            showedOnce = true
-        }
-    }
-    if (popup) {
+    // Gated on data, not on a flag we set ourselves: it disappears for good once she logs a period.
+    // Dismissing only hides it for this visit, so setup can't be lost.
+    var setupDismissed by rememberSaveable { mutableStateOf(false) }
+    if (dash.showSetupPrompt && !setupDismissed) {
         LogDialog(
-            avatar = "https://i.pravatar.cc/300?u=user123",
+            avatar = dash.header.avatarUrl,
+            name = dash.header.userName,
+            contentDescription = "Avatar of ${dash.header.userName}",
             onContinue = {
-                popup = false
+                setupDismissed = true
                 statusViewModel.navigateToLogPeriod()
             },
             circleSize = 88.dp,
-            onDismissRequest = { popup = false }
+            onDismissRequest = { setupDismissed = true }
         )
     }
 
@@ -137,7 +135,7 @@ fun DashboardRoute(
                 loggedDays = dash.loggedDays,
                 dayTypes = dash.dayTypes,
                 statusState = statusState,
-                onProfileClick = {},
+                onProfileClick = {dashboardViewModel.navigateToProfile()},
                 onStatusIntent = statusViewModel::onIntent,
                 showQuickQuestion = dash.showQuickQuestion,
                 onQuickAnswer = { isPeriodToday ->

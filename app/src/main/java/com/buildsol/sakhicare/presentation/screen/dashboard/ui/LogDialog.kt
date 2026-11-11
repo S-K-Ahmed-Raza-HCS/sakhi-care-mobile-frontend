@@ -62,13 +62,21 @@ import kotlin.math.roundToInt
 @Preview
 fun LogDialog(
     avatar: Any? = null,
+    name: String = "",
     contentDescription: String? = null,
     circleSize: Dp = 72.dp,
     onContinue: () -> Unit = {},
     onDismissRequest: () -> Unit = {},
 ) {
-    var avatarLoaded by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
+    val hasAvatar = when (avatar) {
+        null -> false
+        is String -> avatar.isNotBlank()
+        else -> true
+    }
+    // null = still loading, false = nothing to show (no url, or the load failed), true = image up.
+    // Without the "no url" case the flip animation below never settles, since Coil never calls back.
+    var imageShown by remember(avatar) { mutableStateOf(if (hasAvatar) null else false) }
 
     BasicAlertDialog(
         onDismissRequest = onDismissRequest,
@@ -76,19 +84,33 @@ fun LogDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         LogDialogContent(
-            isLoaded = avatarLoaded,
+            isLoaded = imageShown != null,
             circleSize = circleSize,
             modifier = Modifier.fillMaxWidth(),
             avatar = {
-                SakhiImage(
-                    model = avatar,
-                    contentDescription = contentDescription,
-                    modifier = Modifier.fillMaxSize(),
-                    placeholder = null,
-                    error = null,
-                    onSuccess = { avatarLoaded = true },
-                    onError = { avatarLoaded = false } // stop spinning even on failure
-                )
+                if (imageShown == true) {
+                    SakhiImage(
+                        model = avatar,
+                        contentDescription = contentDescription,
+                        modifier = Modifier.fillMaxSize(),
+                        placeholder = null,
+                        error = null,
+                        onSuccess = { imageShown = true },
+                        onError = { imageShown = false },
+                    )
+                } else {
+                    // Fallback for a user who has not set an avatar yet: the initial, like the header.
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = name.firstOrNull()?.uppercase() ?: "?",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = scheme.onPrimaryContainer,
+                        )
+                    }
+                }
             }
         ) {
             Text(
@@ -224,7 +246,7 @@ fun LogDialogContent(
                 .fillMaxWidth()
                 .padding(top = circleSize / 2) // border line now sits at the circle's center
                 .border(2.dp, scheme.primary, MaterialTheme.shapes.extraLarge),
-            color = Color.White,
+            color = scheme.surface,
             shape = MaterialTheme.shapes.extraLarge
         ) {
             Column(

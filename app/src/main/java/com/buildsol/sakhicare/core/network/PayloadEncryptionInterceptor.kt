@@ -2,13 +2,18 @@
 package com.buildsol.sakhicare.core.network
 
 import android.util.Base64
+import com.buildsol.sakhicare.BuildConfig
+import com.buildsol.sakhicare.data.local.datastore.SessionManager
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.json.JSONObject
+import kotlinx.coroutines.runBlocking
 import java.nio.charset.StandardCharsets
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -17,7 +22,8 @@ import javax.crypto.spec.SecretKeySpec
 
 class PayloadEncryptionInterceptor(
     private val authTokenProvider: () -> String?,
-    private val userIdProvider: () -> String?
+    private val userIdProvider: () -> String?,
+    private val sessionManager: SessionManager
 ) : Interceptor {
 
     private val publicPrefixes = listOf(
@@ -30,85 +36,161 @@ class PayloadEncryptionInterceptor(
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
         val path = originalRequest.url.encodedPath
+
+        val isPublicEndpoint = publicPrefixes.any {
+            path == it || path.startsWith("$it/")
+        }
+
+        val baseRequest = originalRequest.newBuilder()
+            .header("x-api-key", BuildConfig.CLIENT_ID)
+
+        // Do not attach an old session token to public/auth endpoints.
+        if (isPublicEndpoint) {
+            return chain.proceed(baseRequest.build())
+        }
+
+        val userId = userIdProvider().orEmpty()
         val token = authTokenProvider()
 
-        val isPublicEndpoint = publicPrefixes.any { prefix ->
-            path == prefix || path.startsWith("$prefix/")
+        // No session token: send without payload encryption.
+        if (token.isNullOrBlank()) {
+            return chain.proceed(baseRequest.build())
         }
 
-        // Public APIs and pre-login calls remain unchanged.
-        if (isPublicEndpoint || token.isNullOrBlank()) {
-            return chain.proceed(originalRequest)
-        }
-
-        val keyBytes = Hkdf.deriveKey(token)
-        val secretKey = SecretKeySpec(keyBytes, "AES")
-
-        // Backend binds the GCM AAD to "${METHOD}:${PATHNAME}:${USER_ID}".
-        val userId = userIdProvider().orEmpty()
-        val aad = "${originalRequest.method}:$path:$userId"
-
-        val requestBuilder = originalRequest.newBuilder()
-            .header("x-payload-encrypted", "true")
-
-        val body = originalRequest.body
-        val method = originalRequest.method
-
-        if (body != null && method in setOf("POST", "PUT", "PATCH")) {
+        // Capture the original body before encrypting it.
+        val originalBodyBytes = originalRequest.body?.let { body ->
             val buffer = Buffer()
             body.writeTo(buffer)
+            buffer.readByteArray()
+        }
 
-            val plaintext = buffer.readUtf8()
-            val encryptedEnvelope = encryptEnvelope(
-                plaintext = plaintext,
-                key = secretKey,
-                aad = aad
+        val firstRequest = buildAuthenticatedRequest(
+            originalRequest = originalRequest,
+            token = token,
+            userId = userId,
+            originalBodyBytes = originalBodyBytes
+        )
+
+
+        var response = chain.proceed(firstRequest)
+
+        if (response.code == 401) {
+            val refreshedToken = runBlocking {
+                sessionManager.refreshAccessToken(token)
+            }
+
+            if (!refreshedToken.isNullOrBlank()) {
+                response.close()
+
+                val retryRequest = buildAuthenticatedRequest(
+                    originalRequest = originalRequest,
+                    token = refreshedToken,
+                    userId = userId,
+                    originalBodyBytes = originalBodyBytes
+                )
+
+                response = chain.proceed(retryRequest)
+
+                return decryptResponse(
+                    response = response,
+                    token = refreshedToken,
+                    userId = userId,
+                    request = originalRequest
+                )
+            }
+        }
+
+        // Either the first request succeeded, or refresh failed.
+        // Keep the original response intact.
+        return decryptResponse(
+            response = response,
+            token = token,
+            userId = userId,
+            request = originalRequest
+        )
+
+    }
+
+    private fun buildAuthenticatedRequest(
+        originalRequest: Request,
+        token: String,
+        userId: String,
+        originalBodyBytes: ByteArray?
+    ): Request {
+        val path = originalRequest.url.encodedPath
+        val method = originalRequest.method
+        val aad = "$method:$path:$userId"
+
+        val builder = originalRequest.newBuilder()
+            .header("x-api-key", BuildConfig.CLIENT_ID)
+            .header("Authorization", "Bearer $token")
+            .header("x-payload-encrypted", "true")
+
+        if (
+            originalBodyBytes != null &&
+            method in setOf("POST", "PUT", "PATCH")
+        ) {
+            val key = SecretKeySpec(Hkdf.deriveKey(token), "AES")
+
+            val plaintext = String(
+                originalBodyBytes,
+                StandardCharsets.UTF_8
             )
 
-            val encryptedBody = encryptedEnvelope.toRequestBody(
+            val encryptedBody = encryptEnvelope(
+                plaintext = plaintext,
+                key = key,
+                aad = aad
+            ).toRequestBody(
                 "application/json; charset=utf-8".toMediaType()
             )
 
-            requestBuilder.method(method, encryptedBody)
+            builder.method(method, encryptedBody)
         }
 
-        val encryptedRequest = requestBuilder.build()
-        val response = chain.proceed(encryptedRequest)
+        return builder.build()
+    }
 
-        // Only decrypt responses explicitly marked by the server.
+    private fun decryptResponse(
+        response: Response,
+        token: String,
+        userId: String,
+        request: Request
+    ): Response {
         if (
-            response.isSuccessful &&
-            response.header("x-payload-encrypted") == "true"
+            !response.isSuccessful ||
+            response.header("x-payload-encrypted") != "true"
         ) {
-            val responseBody = response.body ?: return response
-            val rawBody = responseBody.string()
+            return response
+        }
 
-            if (rawBody.isBlank()) {
-                return response.newBuilder()
-                    .body(
-                        rawBody.toResponseBody(
-                            responseBody.contentType()
-                        )
-                    )
-                    .build()
-            }
+        val responseBody = response.body ?: return response
+        val rawBody = responseBody.string()
 
-            val decrypted = decryptEnvelope(
-                envelopeJson = rawBody,
-                key = secretKey,
-                aad = aad
-            )
-
+        if (rawBody.isBlank()) {
             return response.newBuilder()
                 .body(
-                    decrypted.toResponseBody(
-                        "application/json; charset=utf-8".toMediaType()
-                    )
+                    rawBody.toResponseBody(responseBody.contentType())
                 )
                 .build()
         }
 
-        return response
+        val aad = "${request.method}:${request.url.encodedPath}:$userId"
+        val key = SecretKeySpec(Hkdf.deriveKey(token), "AES")
+
+        val decrypted = decryptEnvelope(
+            envelopeJson = rawBody,
+            key = key,
+            aad = aad
+        )
+
+        return response.newBuilder()
+            .body(
+                decrypted.toResponseBody(
+                    "application/json; charset=utf-8".toMediaType()
+                )
+            )
+            .build()
     }
 
     private fun encryptEnvelope(
@@ -128,24 +210,17 @@ class PayloadEncryptionInterceptor(
         )
         cipher.updateAAD(aad.toByteArray(StandardCharsets.UTF_8))
 
-        // Java GCM output is ciphertext followed by the 16-byte tag.
         val combined = cipher.doFinal(
             plaintext.toByteArray(StandardCharsets.UTF_8)
         )
 
         val ciphertextLength = combined.size - 16
         val ciphertext = combined.copyOfRange(0, ciphertextLength)
-        val tag = combined.copyOfRange(
-            ciphertextLength,
-            combined.size
-        )
+        val tag = combined.copyOfRange(ciphertextLength, combined.size)
 
         return JSONObject().apply {
             put("iv", Base64.encodeToString(iv, Base64.NO_WRAP))
-            put(
-                "ciphertext",
-                Base64.encodeToString(ciphertext, Base64.NO_WRAP)
-            )
+            put("ciphertext", Base64.encodeToString(ciphertext, Base64.NO_WRAP))
             put("tag", Base64.encodeToString(tag, Base64.NO_WRAP))
             put("ts", System.currentTimeMillis())
             put("v", 1)
@@ -172,12 +247,8 @@ class PayloadEncryptionInterceptor(
             Base64.DEFAULT
         )
 
-        require(iv.size == 12) {
-            "Invalid AES-GCM IV length"
-        }
-        require(tag.size == 16) {
-            "Invalid AES-GCM authentication tag length"
-        }
+        require(iv.size == 12) { "Invalid AES-GCM IV length" }
+        require(tag.size == 16) { "Invalid AES-GCM authentication tag length" }
 
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(
@@ -187,8 +258,9 @@ class PayloadEncryptionInterceptor(
         )
         cipher.updateAAD(aad.toByteArray(StandardCharsets.UTF_8))
 
-        val plaintextBytes = cipher.doFinal(ciphertext + tag)
-
-        return String(plaintextBytes, StandardCharsets.UTF_8)
+        return String(
+            cipher.doFinal(ciphertext + tag),
+            StandardCharsets.UTF_8
+        )
     }
 }

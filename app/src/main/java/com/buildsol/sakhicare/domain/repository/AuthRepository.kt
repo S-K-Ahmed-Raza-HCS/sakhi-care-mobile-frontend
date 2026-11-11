@@ -3,6 +3,7 @@ package com.buildsol.sakhicare.domain.repository
 import android.content.Context
 import com.buildsol.sakhicare.domain.model.AuthResult
 import com.buildsol.sakhicare.domain.model.AuthTokens
+import com.buildsol.sakhicare.domain.model.OtpInfo
 import com.buildsol.sakhicare.domain.model.OtpType
 import com.buildsol.sakhicare.domain.model.Result
 
@@ -11,7 +12,7 @@ interface AuthRepository {
     suspend fun sendOtp(
         email: String,
         type: OtpType
-    ): Result<Unit>
+    ): Result<OtpInfo>
 
     suspend fun verifyOtp(
         email: String,

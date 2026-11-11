@@ -37,6 +37,7 @@ fun QuickQuestionCard(
     onAnswer: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -49,13 +50,13 @@ fun QuickQuestionCard(
         Box(
             modifier = Modifier
                 .align(Alignment.Start)
-                .border(1.dp, OnQuickCard.copy(alpha = 0.7f), CircleShape)
+                .border(1.dp, scheme.onPrimary.copy(alpha = 0.7f), CircleShape)
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
             Text(
                 text = "Quick Question",
                 style = MaterialTheme.typography.labelMedium,
-                color = OnQuickCard,
+                color = scheme.onPrimary,
             )
         }
 
@@ -81,7 +82,7 @@ fun QuickQuestionCard(
                 onClick = { onAnswer(true) },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
+                    containerColor = scheme.onPrimary,
                     contentColor = QuickCardPink,
                 ),
             ) { Text("Yes", fontWeight = FontWeight.SemiBold) }
@@ -89,8 +90,8 @@ fun QuickQuestionCard(
             OutlinedButton(
                 onClick = { onAnswer(false) },
                 modifier = Modifier.weight(1f),
-                border = BorderStroke(1.dp, OnQuickCard),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = OnQuickCard),
+                border = BorderStroke(1.dp, scheme.onPrimary),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.onPrimary),
             ) { Text("No", fontWeight = FontWeight.SemiBold) }
         }
     }

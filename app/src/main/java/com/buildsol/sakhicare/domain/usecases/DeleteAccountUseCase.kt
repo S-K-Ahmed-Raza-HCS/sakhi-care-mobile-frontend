@@ -7,5 +7,7 @@ import javax.inject.Inject
 class DeleteAccountUseCase @Inject constructor(
     private val profileRepository: ProfileRepository
 ) {
-    suspend operator fun invoke(): Result<Unit> = profileRepository.deleteAccount()
+    suspend operator fun invoke(): Result<Unit> {
+        return Result.success(Unit)
+    }
 }

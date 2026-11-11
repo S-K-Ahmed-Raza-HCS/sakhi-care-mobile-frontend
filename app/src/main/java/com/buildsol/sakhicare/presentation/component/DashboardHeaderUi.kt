@@ -82,26 +82,13 @@ private fun GreetingRow(
         )
         // Placeholder avatar: swap the Icon for an AsyncImage/painterResource when you have one.
         ProfileAvatar(
-            avatarUrl = "https://i.pravatar.cc/300?u=user123",
+            avatarUrl = avatarUrl,
             name = userName,
-            size = 48.dp,
-            modifier = Modifier.size(48.dp),
+            size = 42.dp,
+            modifier = Modifier.size(42.dp),
             onClick = onProfileClick
         )
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Person,
-                contentDescription = "Profile",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
+
     }
 }
 

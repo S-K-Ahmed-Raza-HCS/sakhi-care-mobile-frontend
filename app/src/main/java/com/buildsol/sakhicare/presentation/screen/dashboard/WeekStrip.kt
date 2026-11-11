@@ -133,18 +133,20 @@ private data class OvulationColors(
 )
 
 @Composable
-private fun ovulationColors(): OvulationColors =
-    if (isSystemInDarkTheme()) {
+private fun ovulationColors(): OvulationColors {
+    val scheme = MaterialTheme.colorScheme
+    return if (isSystemInDarkTheme()) {
         OvulationColors(
-            container = Color(0xFF1F4E6B),
-            content = Color(0xFFCDE8FF),
+            container = scheme.primaryContainer.copy(alpha = 0.4f),
+            content = scheme.onPrimaryContainer,
         )
     } else {
         OvulationColors(
-            container = Color(0xFFCDE8FF),
-            content = Color(0xFF0B3A57),
+            container = scheme.primaryContainer,
+            content = scheme.onPrimaryContainer,
         )
     }
+}
 
 @Composable
 fun DayCell(

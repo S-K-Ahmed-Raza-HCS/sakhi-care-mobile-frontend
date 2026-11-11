@@ -6,6 +6,9 @@ import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+
+
+
 class DataStoreHelper(
     private val dataStore: DataStore<Preferences>
 ) {
@@ -13,31 +16,42 @@ class DataStoreHelper(
         key: Preferences.Key<T>,
         value: T
     ) {
-        dataStore.edit { preferences ->
-            preferences[key] = value
-        }
+        dataStore.edit { it[key] = value }
     }
 
     fun <T> get(
         key: Preferences.Key<T>,
-        default :T
+        default: T
     ): Flow<T> {
-        return dataStore.data.map { preferences ->
-            preferences[key] ?: default
-        }
+        return dataStore.data.map { it[key] ?: default }
     }
 
-    suspend fun <T> remove(
-        key: Preferences.Key<T>
+    suspend fun <T> remove(key: Preferences.Key<T>) {
+        dataStore.edit { it.remove(key) }
+    }
+
+    suspend fun updateSession(
+        userId: String,
+        accessToken: String,
+        refreshToken: String,
+        sessionId: String
     ) {
         dataStore.edit { preferences ->
-            preferences.remove(key)
+            preferences[DataStoreKey.USER_ID] = userId
+            preferences[DataStoreKey.ACCESS_TOKEN] = accessToken
+            preferences[DataStoreKey.REFRESH_TOKEN] = refreshToken
+            preferences[DataStoreKey.SESSION_ID] = sessionId
+            preferences[DataStoreKey.AUTHENTICATED] = true
         }
     }
 
-    suspend fun clear() {
+    suspend fun clearSession() {
         dataStore.edit { preferences ->
-            preferences.clear()
+            preferences.remove(DataStoreKey.USER_ID)
+            preferences.remove(DataStoreKey.ACCESS_TOKEN)
+            preferences.remove(DataStoreKey.REFRESH_TOKEN)
+            preferences.remove(DataStoreKey.SESSION_ID)
+            preferences.remove(DataStoreKey.AUTHENTICATED)
         }
     }
 }

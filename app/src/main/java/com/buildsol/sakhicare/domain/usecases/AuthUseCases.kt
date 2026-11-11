@@ -2,7 +2,6 @@ package com.buildsol.sakhicare.domain.usecases
 
 import com.buildsol.sakhicare.domain.model.AuthError
 import com.buildsol.sakhicare.domain.model.AuthResult
-import com.buildsol.sakhicare.domain.model.AuthSession
 import com.buildsol.sakhicare.domain.model.OtpInfo
 import com.buildsol.sakhicare.domain.model.OtpType
 import com.buildsol.sakhicare.domain.model.Result
@@ -12,15 +11,6 @@ import javax.inject.Inject
 
 // GoogleSignInUseCase(context) stays as you already have it. It should end in authRepository.googleLogin(idToken).
 
-class LoginUseCase @Inject constructor(
-    private val authRepository: AuthRepository
-) {
-    suspend operator fun invoke(
-        email: String,
-        password: String,
-        rememberMe: Boolean
-    ): Result<AuthResult> = authRepository.login(email.trim(), password)
-}
 
 class SignupUseCase @Inject constructor(
     private val authRepository: AuthRepository
@@ -64,7 +54,7 @@ class RestoreAccountUseCase @Inject constructor(
     private val authRepository: AuthRepository
 ) {
     suspend operator fun invoke(email: String, password: String):Result<Unit>  = Result.failure(
-        AuthError("No impl"))
+        AuthError.INVALID_CREDENTIALS)
 
 }
 

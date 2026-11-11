@@ -3,9 +3,7 @@ package com.buildsol.sakhicare.presentation.screen.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buildsol.sakhicare.data.local.text.TextKey
-import com.buildsol.sakhicare.domain.model.UpdateProfileParams
 import com.buildsol.sakhicare.domain.usecases.GetResUseCase
-import com.buildsol.sakhicare.domain.usecases.UpdateProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,8 +18,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val getResUseCase: GetResUseCase,
-    private val updateProfileUseCase: UpdateProfileUseCase
+    private val getResUseCase: GetResUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
@@ -113,36 +110,23 @@ class OnboardingViewModel @Inject constructor(
         val nextStep = nextStep(_uiState.value.currentStep)
         if(state.currentStep == OnboardingStep.Details){
             viewModelScope.launch{
-                try{
-                    val response = updateProfileUseCase(
-                        UpdateProfileParams(
-                            name = state.name,
-                            age = state.age.toIntOrNull() ?: 0,
-                            phoneNumber = state.phoneNumber
-                        )
+                _events.emit(
+                    OnboardingEvent.OnboardingCompleted(
+                        name = state.name,
+                        age = state.age.toInt(),
+                        phoneNumber = state.phoneNumber
                     )
-                    response.fold(
-                        onSuccess = {
-                            launch {
-                                _events.emit(OnboardingEvent.OnboardingCompleted)
-                            }
-                        },
-                        onFailure = {
-                            launch {
-                                _events.emit(OnboardingEvent.OnboardingCompleted)
-                            }
-                        }
-                    )
-                }catch (e:Exception){
-                    e.printStackTrace()
-                    _events.emit(OnboardingEvent.OnboardingCompleted)
-                }
+                )
             }
         }
 
         if (nextStep == null) {
             viewModelScope.launch {
-                _events.emit(OnboardingEvent.OnboardingCompleted)
+                _events.emit(OnboardingEvent.OnboardingCompleted(
+                    name = state.name,
+                    age = state.age.toInt(),
+                    phoneNumber = state.phoneNumber
+                ))
             }
             return
         }

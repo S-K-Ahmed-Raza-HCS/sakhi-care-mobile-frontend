@@ -58,6 +58,7 @@ fun OnboardingCard(
     isSelected: Boolean = false,
     icon: @Composable () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -106,8 +107,8 @@ fun OnboardingCard(
                 icon = Icons.Default.Remove,
                 onClick = onDecrement,
                 enabled = canDecrement,
-                backgroundColor = Color(0xFFEDEDED),
-                iconTint = Color.DarkGray
+                backgroundColor = scheme.surfaceVariant,
+                iconTint = scheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.width(20.dp))
@@ -125,7 +126,7 @@ fun OnboardingCard(
                 onClick = onIncrement,
                 enabled = canIncrement,
                 backgroundColor = accentColor,
-                iconTint = Color.White
+                iconTint = scheme.onPrimary
             )
         }
 
@@ -144,7 +145,7 @@ fun OnboardingCard(
         Text(
             text = description,
             style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray,
+            color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
@@ -159,7 +160,7 @@ fun OnboardingCard(
             shape = RoundedCornerShape(24.dp),
             colors = ButtonDefaults.buttonColors(containerColor = accentColor)
         ) {
-            Text(text = "Next", color = Color.White)
+            Text(text = "Next", color = scheme.onPrimary)
         }
     }
 }
@@ -199,6 +200,7 @@ fun PageDots(
     activeColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -208,7 +210,7 @@ fun PageDots(
                 modifier = Modifier
                     .size(10.dp)
                     .background(
-                        color = if (index <= currentPage) activeColor else Color.LightGray,
+                        color = if (index <= currentPage) activeColor else scheme.outlineVariant,
                         shape = Shapes.extraSmall
                     )
             )

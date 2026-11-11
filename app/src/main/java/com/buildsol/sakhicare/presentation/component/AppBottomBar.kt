@@ -137,7 +137,7 @@ fun FabBottomBar(
                 .fillMaxWidth()
                 .height(65.dp)
                 .background(
-                    Color.White,
+                    MaterialTheme.colorScheme.surface,
                     NotchedBarShape(fabSize / 2 + gap)
                 ),
             verticalAlignment = Alignment.CenterVertically
@@ -155,7 +155,7 @@ fun FabBottomBar(
                     modifier = Modifier
                         .weight(1f)
                         .clickable(
-                            interactionSource = interactionSource,
+                            interactionSource = remember { MutableInteractionSource() },
                             indication = null
                         ) { onItemClick(index) },
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -186,9 +186,9 @@ fun FabBottomBar(
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.Add, contentDescription = "Log", tint = Color.White,modifier = Modifier.size(
+                Icon(Icons.Default.Add, contentDescription = "Log", tint = MaterialTheme.colorScheme.onPrimary,modifier = Modifier.size(
                     IconSize.small))
-                Text("Log", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                Text("Log", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }
@@ -201,7 +201,7 @@ fun FabBottomBarPreview() {
         var selected by rememberSaveable { mutableIntStateOf(0) }
 
         Scaffold(
-            modifier = Modifier.background(Color.Black),
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             bottomBar = {
 
             },
