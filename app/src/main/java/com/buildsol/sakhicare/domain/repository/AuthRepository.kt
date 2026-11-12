@@ -47,5 +47,10 @@ interface AuthRepository {
     suspend fun logout(
         allDevices: Boolean = false
     ): Result<Unit>
+
+    suspend fun restoreAccount(
+        email: String,
+        password: String
+    ): Result<AuthResult>
 }
 

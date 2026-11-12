@@ -1,17 +1,18 @@
 package com.buildsol.sakhicare.data.repository
 
 import android.content.Context
-import android.util.Log
 import com.buildsol.sakhicare.data.auth.GoogleSignInManager
 import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.mapper.toDomain
 import com.buildsol.sakhicare.data.remote.api.AuthApiService
 import com.buildsol.sakhicare.data.remote.dto.login.ApiErrorDto
+import com.buildsol.sakhicare.data.remote.dto.login.AuthActionResponseDto
 import com.buildsol.sakhicare.data.remote.dto.login.GoogleAuthRequestDto
 import com.buildsol.sakhicare.data.remote.dto.login.LoginRequestDto
 import com.buildsol.sakhicare.data.remote.dto.login.LogoutRequestDto
 import com.buildsol.sakhicare.data.remote.dto.login.PasswordResetRequestDto
 import com.buildsol.sakhicare.data.remote.dto.login.RefreshTokenRequestDto
+import com.buildsol.sakhicare.data.remote.dto.login.RestoreAccountRequestDto
 import com.buildsol.sakhicare.data.remote.dto.login.SendOtpRequestDto
 import com.buildsol.sakhicare.data.remote.dto.login.SignupRequestDto
 import com.buildsol.sakhicare.data.remote.dto.login.VerifyOtpRequestDto
@@ -23,8 +24,10 @@ import com.buildsol.sakhicare.domain.model.OtpType
 import com.buildsol.sakhicare.domain.model.Result
 import com.buildsol.sakhicare.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
+import java.net.SocketTimeoutException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -33,7 +36,8 @@ import kotlin.coroutines.cancellation.CancellationException
 class AuthRepositoryImpl @Inject constructor(
     private val authApiService: AuthApiService,
     private val sessionDataSource: SessionDataSource,
-    private val googleSignInManager: GoogleSignInManager
+    private val googleSignInManager: GoogleSignInManager,
+    private val json: Json
 ) : AuthRepository {
 
     override suspend fun sendOtp(
@@ -58,8 +62,6 @@ class AuthRepositoryImpl @Inject constructor(
         type: OtpType
     ): Result<Unit> = execute {
         val request = VerifyOtpRequestDto(email, code, type.name)
-        println(request)
-        Log.d("TAG", "verifyOtp: $request")
         val response = authApiService.verifyOtp(
             request
         )
@@ -150,16 +152,18 @@ class AuthRepositoryImpl @Inject constructor(
         )
 
         response.result.error?.let { apiError ->
-            if (apiError.code == "TOKEN_EXPIRED" ||
-                apiError.code == "TOKEN_REVOKED"
-            ) {
+            if (apiError.code in setOf(
+                "TOKEN_EXPIRED", "SESSION_INACTIVE", "TOKEN_REVOKED",
+                "TOKEN_REUSE_DETECTED", "TOKEN_INVALID", "TOKEN_MALFORMED",
+                "USER_INACTIVE"
+            )) {
                 sessionDataSource.clearSession()
             }
 
             throw AuthApiException(apiError)
         }
 
-        val tokens = response.result.data?.toDomain()
+        val tokens = response.result.data?.toDomain(refreshToken)
             ?: throw IllegalStateException("No refreshed tokens returned")
 
         val userId = sessionDataSource.getUserId().first()
@@ -209,6 +213,23 @@ class AuthRepositoryImpl @Inject constructor(
         sessionDataSource.clearSession()
     }
 
+    override suspend fun restoreAccount(
+        email: String,
+        password: String
+    ): Result<AuthResult> = execute {
+        val response = authApiService.restoreAccount(
+            RestoreAccountRequestDto(email, password, restoreConfirmation = true)
+        )
+
+        response.result.error?.let { throw AuthApiException(it) }
+
+        val authResult = response.result.data?.toDomain()
+            ?: throw IllegalStateException("No restore-account data returned")
+
+        saveSession(authResult)
+        authResult
+    }
+
     private suspend fun saveSession(auth: AuthResult) {
         sessionDataSource.saveSession(
             userId = auth.user.id,
@@ -225,17 +246,37 @@ class AuthRepositoryImpl @Inject constructor(
             Result.success(block())
         } catch (e: CancellationException) {
             throw e
+        } catch (e: SocketTimeoutException) {
+            Result.failure(AuthError.TIMEOUT)
         } catch (e: IOException) {
             Result.failure(AuthError.NO_INTERNET)
         } catch (e: AuthApiException) {
             Result.failure(e.toAuthError())
         } catch (e: HttpException) {
-            when (e.code()) {
-                401 -> Result.failure(AuthError.UNAUTHORIZED)
-                else -> Result.failure(AuthError.UNKNOWN)
+            val apiError = extractApiError(e)
+            if (apiError != null) {
+                Result.failure(AuthApiException(apiError).toAuthError())
+            } else {
+                when (e.code()) {
+                    401, 403 -> Result.failure(AuthError.UNAUTHORIZED)
+                    409 -> Result.failure(AuthError.ACCOUNT_ALREADY_EXISTS)
+                    429 -> Result.failure(AuthError.RATE_LIMIT_EXCEEDED)
+                    408, 504 -> Result.failure(AuthError.TIMEOUT)
+                    else -> Result.failure(AuthError.UNKNOWN)
+                }
             }
         } catch (e: Exception) {
             Result.failure(AuthError.UNKNOWN)
+        }
+    }
+
+    private fun extractApiError(e: HttpException): ApiErrorDto? {
+        return try {
+            val body = e.response()?.errorBody()?.string()?.trim()
+            if (body.isNullOrBlank()) return null
+            json.decodeFromString<AuthActionResponseDto>(body).result.error
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -245,11 +286,29 @@ class AuthRepositoryImpl @Inject constructor(
             "OTP_INVALID" -> AuthError.INVALID_OTP
             "OTP_EXPIRED" -> AuthError.OTP_EXPIRED
             "OTP_MAX_ATTEMPTS" -> AuthError.OTP_MAX_ATTEMPTS
+            "OTP_LOCKED" -> AuthError.OTP_MAX_ATTEMPTS
             "RATE_LIMIT_EXCEEDED" -> AuthError.RATE_LIMIT_EXCEEDED
+            "TOO_MANY_REQUESTS" -> AuthError.RATE_LIMIT_EXCEEDED
             "CONFLICT" -> AuthError.ACCOUNT_ALREADY_EXISTS
             "ACCOUNT_PENDING_DELETION" -> AuthError.ACCOUNT_PENDING_DELETION
+            "VALIDATION_FAILED" -> AuthError.VALIDATION_FAILED
+            "NOT_FOUND" -> AuthError.ACCOUNT_NOT_FOUND
+            "UNAUTHORIZED" -> {
+                if (apiError.message.contains("password", ignoreCase = true) ||
+                    apiError.message.contains("credential", ignoreCase = true)) {
+                    AuthError.INVALID_CREDENTIALS
+                } else {
+                    AuthError.UNAUTHORIZED
+                }
+            }
+            "FORBIDDEN" -> AuthError.UNAUTHORIZED
+            "USER_INACTIVE" -> AuthError.UNAUTHORIZED
             "TOKEN_EXPIRED" -> AuthError.TOKEN_EXPIRED
+            "SESSION_INACTIVE" -> AuthError.TOKEN_EXPIRED
             "TOKEN_REVOKED" -> AuthError.TOKEN_REVOKED
+            "TOKEN_REUSE_DETECTED" -> AuthError.TOKEN_REVOKED
+            "TOKEN_INVALID" -> AuthError.TOKEN_REVOKED
+            "TOKEN_MALFORMED" -> AuthError.TOKEN_REVOKED
             else -> AuthError.UNKNOWN
         }
     }

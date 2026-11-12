@@ -9,6 +9,7 @@ enum class AuthError(
     // Validation
     INVALID_EMAIL("Invalid email address"),
     INVALID_PASSWORD("Invalid password"),
+    VALIDATION_FAILED("Please check the entered details"),
 
     // Authentication
     INVALID_CREDENTIALS("Invalid email or password"),
@@ -32,6 +33,7 @@ enum class AuthError(
     TOKEN_REVOKED("Your session is no longer valid"),
 
     // Network / General
+    TIMEOUT("Request timed out. Please try again."),
     NO_INTERNET("No internet connection"),
     UNKNOWN("Something went wrong")
 }

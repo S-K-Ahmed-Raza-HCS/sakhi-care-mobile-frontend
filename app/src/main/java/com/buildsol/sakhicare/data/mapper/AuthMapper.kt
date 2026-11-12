@@ -21,10 +21,10 @@ fun AuthDataDto.toDomain(): AuthResult {
 
 
 
-fun RefreshTokenDataDto.toDomain(): AuthTokens =
+fun RefreshTokenDataDto.toDomain(fallbackRefreshToken: String = ""): AuthTokens =
     AuthTokens(
         accessToken = accessToken,
-        refreshToken = refreshToken,
+        refreshToken = refreshToken ?: fallbackRefreshToken,
         expiresIn = expiresIn,
         tokenType = tokenType,
         sessionId = sessionId
@@ -32,5 +32,5 @@ fun RefreshTokenDataDto.toDomain(): AuthTokens =
 
 fun AuthActionDataDto.toDomain() = OtpInfo(
     expiresInSeconds = expiresInSeconds ?: -1,
-    cooldownSeconds = cooldownSeconds ?: -1
+    cooldownSeconds = cooldownSeconds ?: resendCooldownSeconds ?: -1
 )

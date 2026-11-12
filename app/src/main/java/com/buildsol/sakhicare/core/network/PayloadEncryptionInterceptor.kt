@@ -29,7 +29,13 @@ class PayloadEncryptionInterceptor(
     private val publicPrefixes = listOf(
         "/api/v1/texts",
         "/api/v1/config",
-        "/api/v1/auth",
+        "/api/v1/auth/otp",
+        "/api/v1/auth/signup",
+        "/api/v1/auth/login",
+        "/api/v1/auth/google",
+        "/api/v1/auth/refresh-token",
+        "/api/v1/auth/password-reset",
+        "/api/v1/auth/restore-account",
         "/api/v1/health"
     )
 

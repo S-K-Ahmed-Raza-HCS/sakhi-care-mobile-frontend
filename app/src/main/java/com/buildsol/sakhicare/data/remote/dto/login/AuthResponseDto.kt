@@ -25,6 +25,6 @@ data class AuthDataDto(
 
 @Serializable
 data class ApiErrorDto(
-    val code: String,
-    val message: String
+    val code: String = "",
+    val message: String = ""
 )

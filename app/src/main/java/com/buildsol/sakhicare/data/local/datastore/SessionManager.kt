@@ -50,10 +50,11 @@ class SessionManager @Inject constructor(
             )
 
             response.result.error?.let { error ->
-                if (
-                    error.code == "TOKEN_EXPIRED" ||
-                    error.code == "TOKEN_REVOKED"
-                ) {
+                if (error.code in setOf(
+                    "TOKEN_EXPIRED", "SESSION_INACTIVE", "TOKEN_REVOKED",
+                    "TOKEN_REUSE_DETECTED", "TOKEN_INVALID", "TOKEN_MALFORMED",
+                    "USER_INACTIVE"
+                )) {
                     sessionDataSource.clearSession()
                 }
                 return@withLock null
@@ -72,7 +73,7 @@ class SessionManager @Inject constructor(
             sessionDataSource.saveSession(
                 userId = userId,
                 accessToken = tokens.accessToken,
-                refreshToken = tokens.refreshToken,
+                refreshToken = tokens.refreshToken ?: refreshToken,
                 sessionId = tokens.sessionId
             )
 

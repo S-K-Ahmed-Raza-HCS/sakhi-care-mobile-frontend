@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 data class UserDto(
     val id: String,
     val email: String,
-    val name: String?,
+    val name: String? = null,
     val role: String,
-    val avatarUrl: String?
+    val avatarUrl: String? = null
 )

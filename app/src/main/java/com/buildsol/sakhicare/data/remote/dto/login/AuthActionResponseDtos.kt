@@ -18,5 +18,6 @@ data class AuthActionDataDto(
     val message: String? = null,
     val verified: Boolean? = null,
     val expiresInSeconds: Int? = null,
-    val cooldownSeconds: Int? = null
+    val cooldownSeconds: Int? = null,
+    val resendCooldownSeconds: Int? = null
 )

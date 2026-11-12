@@ -42,6 +42,7 @@ fun SakhiHtmlText(
 ) {
     val resolver = LocalFontFamilyResolver.current
     val density = LocalDensity.current
+    val linkColor = MaterialTheme.colorScheme.primary
     val typeface = remember(style.fontFamily, style.fontWeight, style.fontStyle) {
         resolver.resolve(
             fontFamily = style.fontFamily ?: FontFamily.Default,
@@ -70,6 +71,7 @@ fun SakhiHtmlText(
             textView.text = HtmlCompat.fromHtml(cleanHtml, HtmlCompat.FROM_HTML_MODE_LEGACY)
             textView.typeface = typeface          // font
             textView.setTextColor(color.toArgb())
+            textView.setLinkTextColor(linkColor.toArgb())
             textView.maxLines = maxLines
             textView.ellipsize =
                 if (overflow == TextOverflow.Ellipsis) TextUtils.TruncateAt.END else null

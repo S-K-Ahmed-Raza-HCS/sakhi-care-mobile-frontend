@@ -53,9 +53,8 @@ class ResetPasswordUseCase @Inject constructor(
 class RestoreAccountUseCase @Inject constructor(
     private val authRepository: AuthRepository
 ) {
-    suspend operator fun invoke(email: String, password: String):Result<Unit>  = Result.failure(
-        AuthError.INVALID_CREDENTIALS)
-
+    suspend operator fun invoke(email: String, password: String): Result<AuthResult> =
+        authRepository.restoreAccount(email.trim(), password)
 }
 
 class LogoutUseCase @Inject constructor(

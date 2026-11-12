@@ -1,5 +1,6 @@
 package com.buildsol.sakhicare.data.remote.dto.login
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -11,7 +12,7 @@ data class SendOtpRequestDto(
 @Serializable
 data class VerifyOtpRequestDto(
     val email: String,
-    val code: String,
+    @SerialName("otp") val code: String,
     val type: String
 )
 
@@ -23,7 +24,7 @@ data class RefreshTokenRequestDto(
 @Serializable
 data class PasswordResetRequestDto(
     val email: String,
-    val otpCode: String,
+    @SerialName("otp") val otpCode: String,
     val newPassword: String
 )
 
@@ -35,5 +36,6 @@ data class LogoutRequestDto(
 @Serializable
 data class RestoreAccountRequestDto(
     val email: String,
-    val password: String
+    val password: String,
+    val restoreConfirmation: Boolean
 )

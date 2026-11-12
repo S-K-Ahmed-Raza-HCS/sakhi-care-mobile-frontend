@@ -1,5 +1,6 @@
 package com.buildsol.sakhicare.data.remote.dto.login
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -9,5 +10,5 @@ data class SignupRequestDto(
     val name: String,
     val phoneNumber: String? = null,
     val age: Int? = null,
-    val otpCode: String
+    @SerialName("otp") val otpCode: String
 )

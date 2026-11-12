@@ -80,29 +80,11 @@ object NetworkModule {
         return OkHttpClient.Builder()
             // Encrypt/decrypt payloads around the downstream interceptors.
             .addInterceptor(payloadEncryptionInterceptor)
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            // Attach authentication and the existing API client ID.
-            .addInterceptor { chain ->
-                val request = chain.request()
-                    .newBuilder()
-
-                    .header("x-api-key", BuildConfig.CLIENT_ID)
-
-                sessionDataSource.getAccessToken()
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { token ->
-                        println("Bearer $token")
-                        request.header(
-                            "Authorization",
-                            "Bearer $token"
-                        )
-                    }
-
-                chain.proceed(request.build())
-            }
-
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .connectionPool(ConnectionPool(5, 20, TimeUnit.SECONDS))
             // This logger sees encrypted request bodies.
             .addInterceptor(loggingInterceptor)
             .build()
@@ -131,11 +113,11 @@ object NetworkModule {
 
                 chain.proceed(request.build())
             }
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
-            .connectionPool(ConnectionPool(5,20, TimeUnit.SECONDS))
+            .connectionPool(ConnectionPool(5, 20, TimeUnit.SECONDS))
             .build()
 
         return Retrofit.Builder()

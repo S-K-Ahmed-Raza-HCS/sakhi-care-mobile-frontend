@@ -16,7 +16,7 @@ data class RefreshTokenResultDto(
 @Serializable
 data class RefreshTokenDataDto(
     val accessToken: String,
-    val refreshToken: String,
+    val refreshToken: String? = null,
     val expiresIn: Long,
     val tokenType: String,
     val sessionId: String
