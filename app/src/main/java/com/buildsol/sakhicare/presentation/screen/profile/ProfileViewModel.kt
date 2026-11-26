@@ -19,13 +19,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.buildsol.sakhicare.domain.model.Result
+import java.util.Locale
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val getProfileUseCase: GetProfileUseCase,
     private val updateProfileUseCase: UpdateProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val deleteAccountUseCase: DeleteAccountUseCase
+    private val deleteAccountUseCase: DeleteAccountUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -44,14 +45,20 @@ class ProfileViewModel @Inject constructor(
     fun onAction(action: ProfileAction) {
         when (action) {
             ProfileAction.BackClicked -> sendEvent(ProfileEvent.NavigateBack)
-            is ProfileAction.NameChanged -> _uiState.update { it.copy(name = action.value) }
+            is ProfileAction.NameChanged -> _uiState.update { it.copy(name = action.value.capitalize(
+                Locale.ROOT)) }
             is ProfileAction.AgeChanged -> _uiState.update {
                 it.copy(age = action.value.filter(Char::isDigit).take(3))
             }
             ProfileAction.SaveClicked -> saveProfile()
             ProfileAction.RetryClicked -> getProfile()
-            ProfileAction.LogoutClicked -> runAccountAction { logoutUseCase() }
-            ProfileAction.DeleteAccountClicked -> runAccountAction { deleteAccountUseCase() }
+            ProfileAction.LogoutClicked -> runAccountAction {
+                logoutUseCase()
+
+            }
+            ProfileAction.DeleteAccountClicked -> runAccountAction {
+                deleteAccountUseCase()
+            }
         }
     }
 
@@ -123,7 +130,7 @@ class ProfileViewModel @Inject constructor(
                 // Stay "busy" on success so nothing can be tapped while we navigate away
                 onSuccess = {
                     launch {
-                        _events.send(ProfileEvent.NavigateToFirstScreen)
+                        _events.send(ProfileEvent.NavigateToSignIn)
                     }
                 },
                 onFailure = { exception ->

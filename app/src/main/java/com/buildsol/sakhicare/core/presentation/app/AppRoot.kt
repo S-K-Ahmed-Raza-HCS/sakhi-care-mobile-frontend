@@ -50,7 +50,7 @@ fun AppRoot() {
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Navigation back stack
-    val backStack = rememberNavBackStack(AppDestination.WaterLog)
+    val backStack = rememberNavBackStack(AppDestination.Splash)
 
     // Collect snackbar events from ViewModel and display them
     LaunchedEffect(snackbarManager) {

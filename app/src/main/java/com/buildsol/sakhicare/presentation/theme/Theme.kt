@@ -272,7 +272,7 @@ fun SakhiCareTheme(
     ) {
 
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
+            colorScheme =  LightColors,
             typography = Typography,
             shapes = Shapes,
             content = content

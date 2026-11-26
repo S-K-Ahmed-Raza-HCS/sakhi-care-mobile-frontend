@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -25,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -36,9 +36,9 @@ import java.util.Locale
 
 @Immutable
 data class DashboardHeaderUi(
-    val userName: String,
-    val quoteLine: String,
-    val quoteReply: String,
+    val userName: String = "Sakhi",
+    val quoteLine: String = "Hey Sakhi! How are you feeling today?",
+    val quoteReply: String = "I'm here with you. Let's take today one step at a time.",
     val streakLogged: Int,
     val streakGoal: Int,
     val avatarUrl: String? = null
@@ -74,7 +74,7 @@ private fun GreetingRow(
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = "Hi $userName. $greeting!",
+            text = "Hi ${userName.split(" ").first()}. $greeting!",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
@@ -105,7 +105,7 @@ private fun QuoteCard(line: String, reply: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(Color(0xFFFBF1EE))
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -127,12 +127,12 @@ private fun QuoteCard(line: String, reply: String) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = "\u201C$line\u201D",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = "\u201C$reply\u201D",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 fontStyle = FontStyle.Italic,
                 color = MaterialTheme.colorScheme.onSurface,
             )

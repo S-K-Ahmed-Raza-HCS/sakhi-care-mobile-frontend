@@ -9,6 +9,8 @@ sealed interface AppDestination : NavKey {
 
     @Serializable
     data object Splash : AppDestination
+    @Serializable
+    data class OpenLink(val link: String?) : AppDestination
 
     @Serializable
     data object Onboarding : AppDestination
@@ -26,13 +28,14 @@ sealed interface AppDestination : NavKey {
     @Serializable
     data object PrivacyPolicy : AppDestination
 
-    @Serializable
-    data object PadLog : AppDestination
-    @Serializable
-    data object WaterLog : AppDestination
+
 
     @Serializable
     data object CycleLog : AppDestination
+
+    @Serializable
+    data object TermsAndConditions : AppDestination
+
 
     @Serializable
     data class Authentication(
@@ -42,5 +45,8 @@ sealed interface AppDestination : NavKey {
     ) : AppDestination
     @Serializable
     data object ForgotPassword : AppDestination
+
+    @Serializable
+    data object FertileWindowDetail : AppDestination
 }
 

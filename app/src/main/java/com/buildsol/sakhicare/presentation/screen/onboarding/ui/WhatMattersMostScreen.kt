@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +32,10 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiToggleOptionCard
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.StaggeredEntrance
+import com.buildsol.sakhicare.presentation.theme.OnboardingIconTrackPeriod
+import com.buildsol.sakhicare.presentation.theme.OnboardingIconMood
+import com.buildsol.sakhicare.presentation.theme.OnboardingIconLogHealth
+import com.buildsol.sakhicare.presentation.theme.OnboardingIconDoctorVisit
 
 @Composable
 fun WhatMattersMostScreen(
@@ -84,7 +87,7 @@ private fun WhatMattersMostContent(
                 SakhiToggleOptionCard(
                     icon = painterResource(R.drawable.ic_drop_filled),
                     title = t[TextKey.Onboarding.SAKHI_FEATURE_TRACKING_PERIOD_FEAT].orEmpty(),
-                    iconTint = Color(0xFF3B82F6),
+                    iconTint = OnboardingIconTrackPeriod,
                     selected = OnboardingGoal.TrackPeriod in selected,
                     onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.TrackPeriod)) },
                 )
@@ -93,7 +96,7 @@ private fun WhatMattersMostContent(
                 SakhiToggleOptionCard(
                     icon = painterResource(R.drawable.ic_mood),
                     title = "Understand my mood",
-                    iconTint = Color(0xFFF97316),
+                    iconTint = OnboardingIconMood,
                     selected = OnboardingGoal.UnderstandMood in selected,
                     onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.UnderstandMood)) },
                 )
@@ -105,7 +108,7 @@ private fun WhatMattersMostContent(
                 SakhiToggleOptionCard(
                     icon = painterResource(R.drawable.ic_chart),
                     title = t[TextKey.Onboarding.SAKHI_FEATURE_LOG_HEALTH_FEAT].orEmpty(),
-                    iconTint = Color(0xFF22C55E),
+                    iconTint = OnboardingIconLogHealth,
                     selected = OnboardingGoal.LogHealthMetrics in selected,
                     onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.LogHealthMetrics)) },
                 )
@@ -114,7 +117,7 @@ private fun WhatMattersMostContent(
                 SakhiToggleOptionCard(
                     icon = painterResource(R.drawable.ic_stethoscope),
                     title = t[TextKey.Onboarding.SAKHI_FEATURE_DOCTOR_VISIT_FEAT].orEmpty(),
-                    iconTint = Color(0xFF3B82F6),
+                    iconTint = OnboardingIconDoctorVisit,
                     selected = OnboardingGoal.PrepareForDoctorVisit in selected,
                     onClick = { onAction(OnboardingAction.OnGoalToggled(OnboardingGoal.PrepareForDoctorVisit)) },
                 )

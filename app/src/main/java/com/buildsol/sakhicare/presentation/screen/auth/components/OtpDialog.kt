@@ -57,7 +57,7 @@ fun OtpDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        onDismissRequest = { if (!state.isVerifying) onDismiss() },
+        onDismissRequest = {},
         properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text("Verify your email") },
         text = {

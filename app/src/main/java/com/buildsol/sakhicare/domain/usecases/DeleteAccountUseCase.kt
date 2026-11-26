@@ -8,6 +8,9 @@ class DeleteAccountUseCase @Inject constructor(
     private val profileRepository: ProfileRepository
 ) {
     suspend operator fun invoke(): Result<Unit> {
-        return Result.success(Unit)
+        return profileRepository.deleteAccount().fold(
+            onSuccess = { Result.success(Unit) },
+            onFailure = { exception -> Result.failure(exception) }
+        )
     }
 }

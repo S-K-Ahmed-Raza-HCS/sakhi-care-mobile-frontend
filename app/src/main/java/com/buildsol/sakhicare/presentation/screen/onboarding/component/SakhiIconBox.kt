@@ -12,13 +12,15 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.buildsol.sakhicare.presentation.component.SakhiIcon
 import com.buildsol.sakhicare.presentation.theme.IconSize
+import com.buildsol.sakhicare.presentation.theme.SakhiIconBoxDefaultContainer
+import com.buildsol.sakhicare.presentation.theme.SakhiIconBoxDefaultTint
 
 @Composable
 fun SakhiIconBox(
     icon: Painter,
     modifier: Modifier = Modifier,
-    tint: Color = Color(0xFF7E9382),
-    containerColor: Color = Color(0xFFE7EDE3),
+    tint: Color = SakhiIconBoxDefaultTint,
+    containerColor: Color = SakhiIconBoxDefaultContainer,
 ) {
     Box(
         modifier = modifier

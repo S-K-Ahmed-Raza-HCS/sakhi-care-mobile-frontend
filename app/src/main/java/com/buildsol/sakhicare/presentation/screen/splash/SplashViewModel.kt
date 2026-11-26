@@ -108,9 +108,16 @@ class SplashViewModel @Inject constructor(
                 .isAuthenticated()
                 .first()
 
+            println("isAuthenticated: $isAuthenticated")
+
+            val isOnboardingCompleted = sessionDataSource
+                .isOnboardingCompleted()
+                .first()
+
             _state.update {
                 it.copy(
-                    isAuthenticated = isAuthenticated
+                    isAuthenticated = isAuthenticated,
+                    isOnboardingCompleted = isOnboardingCompleted
                 )
             }
 

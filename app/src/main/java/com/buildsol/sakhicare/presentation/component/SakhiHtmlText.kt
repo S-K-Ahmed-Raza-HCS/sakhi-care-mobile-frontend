@@ -1,12 +1,17 @@
 package com.buildsol.sakhicare.presentation.component
 
+
 import android.graphics.Typeface
 import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
+import android.text.style.URLSpan
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.widget.TextView
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,7 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.text.HtmlCompat
 import androidx.core.widget.TextViewCompat
-import kotlin.jvm.java
 import kotlin.math.roundToInt
 
 @Composable
@@ -35,14 +39,16 @@ fun SakhiHtmlText(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
     color: Color = MaterialTheme.colorScheme.onBackground,
-    enableLinks:Boolean = true,
+    enableLinks: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     textAlign: TextAlign? = null,
     overflow: TextOverflow = TextOverflow.Clip,
+    onLinkClick: ((String) -> Unit)? = null,
 ) {
     val resolver = LocalFontFamilyResolver.current
     val density = LocalDensity.current
     val linkColor = MaterialTheme.colorScheme.primary
+
     val typeface = remember(style.fontFamily, style.fontWeight, style.fontStyle) {
         resolver.resolve(
             fontFamily = style.fontFamily ?: FontFamily.Default,
@@ -52,24 +58,31 @@ fun SakhiHtmlText(
         )
     }.value as Typeface
 
+    // Parsed once per html / handler change, not on every recomposition.
+    val spanned = remember(html, onLinkClick) {
+        val cleanHtml = html
+            .replace(Regex("<p>\\s*"), "")
+            .replace(Regex("\\s*</p>"), "\n")
+            .trim()
+        val parsed = HtmlCompat.fromHtml(cleanHtml, HtmlCompat.FROM_HTML_MODE_LEGACY)
+        if (onLinkClick != null) parsed.withLinkHandler(onLinkClick) else parsed
+    }
+
+    // Links are tappable only when we have a handler, so nothing can leak to the system browser.
+    val linksActive = enableLinks && onLinkClick != null
+
     AndroidView(
         modifier = modifier,
-        factory = { context ->
-            TextView(context).apply {
-                if (enableLinks) { movementMethod = PassThroughLinkMovementMethod }
-                isClickable = false // after movementMethod
-                isFocusable = false
-                isLongClickable = false
-            }
-        },
+        factory = { context -> TextView(context) },
         update = { textView ->
-            val cleanHtml = html
-                .replace(Regex("<p>\\s*"), "")
-                .replace(Regex("\\s*</p>"), "\n")
-                .trim()
+            textView.movementMethod = if (linksActive) PassThroughLinkMovementMethod else null
+            // Must come after movementMethod, because setMovementMethod changes these flags.
+            textView.isClickable = false
+            textView.isFocusable = false
+            textView.isLongClickable = false
 
-            textView.text = HtmlCompat.fromHtml(cleanHtml, HtmlCompat.FROM_HTML_MODE_LEGACY)
-            textView.typeface = typeface          // font
+            textView.text = spanned
+            textView.typeface = typeface
             textView.setTextColor(color.toArgb())
             textView.setLinkTextColor(linkColor.toArgb())
             textView.maxLines = maxLines
@@ -81,7 +94,7 @@ fun SakhiHtmlText(
                 else -> Gravity.START
             }
             if (style.fontSize.isSp) textView.textSize = style.fontSize.value
-            if (style.letterSpacing.isSp) {
+            if (style.letterSpacing.isSp && style.fontSize.isSp) {
                 textView.letterSpacing = style.letterSpacing.value / style.fontSize.value
             }
             if (style.lineHeight.isSp) {
@@ -92,11 +105,30 @@ fun SakhiHtmlText(
     )
 }
 
+private fun Spanned.withLinkHandler(handler: (String) -> Unit): CharSequence {
+    val out = SpannableStringBuilder(this)
+    out.getSpans(0, out.length, URLSpan::class.java).forEach { span ->
+        val url = span.url ?: return@forEach
+        val start = out.getSpanStart(span)
+        val end = out.getSpanEnd(span)
+        val flags = out.getSpanFlags(span)
+        out.removeSpan(span)
+        out.setSpan(
+            object : ClickableSpan() {
+                override fun onClick(widget: View) = handler(url)
+            },
+            start, end, flags
+        )
+    }
+    return out
+}
+
 
 @Composable
 fun SakhiHtmlHeading(
     html: String,
     modifier: Modifier = Modifier,
+    onLinkClick: ((String) -> Unit)? = null,
 ) {
     SakhiHtmlText(
         html = html,
@@ -104,6 +136,7 @@ fun SakhiHtmlHeading(
         style = MaterialTheme.typography.headlineMedium.copy(
             fontWeight = FontWeight(600)
         ),
+        onLinkClick = onLinkClick
     )
 }
 

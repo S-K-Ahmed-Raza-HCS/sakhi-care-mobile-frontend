@@ -14,6 +14,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
@@ -65,6 +67,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.buildsol.sakhicare.presentation.component.BackButton
 import com.buildsol.sakhicare.presentation.screen.auth.AuthAction
 import com.buildsol.sakhicare.presentation.screen.auth.AuthEvent
 import com.buildsol.sakhicare.presentation.screen.auth.AuthMode
@@ -134,23 +137,20 @@ fun AuthScreen(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
+        val pad = paddingValues
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconButton(
-                onClick = { onAction(AuthAction.BackClicked) },
+            BackButton(
+                onBack = { onAction(AuthAction.BackClicked) },
                 modifier = Modifier.align(Alignment.Start)
-            ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
-            }
-
-            Spacer(Modifier.height(16.dp))
+            )
+            Spacer(Modifier.height(46.dp))
 
             StaggeredEntrance(visible = started, delayMillis = 0) {
                 AuthHeader(mode = uiState.mode)
@@ -285,7 +285,7 @@ private fun AuthHeader(mode: AuthMode) {
                 } else {
                     "Create an account or log in to explore about our app"
                 },
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Normal),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
@@ -306,7 +306,7 @@ private fun AuthTabSwitcher(
             .fillMaxWidth()
             .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(Color(0xFFFBF1EE))
             .padding(4.dp)
     ) {
         val tabWidth = maxWidth / tabs.size
@@ -326,7 +326,7 @@ private fun AuthTabSwitcher(
                 .width(tabWidth)
                 .fillMaxHeight()
                 .shadow(2.dp, RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.background, RoundedCornerShape(10.dp))
         )
 
         Row(modifier = Modifier.fillMaxSize()) {

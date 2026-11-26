@@ -76,6 +76,7 @@ fun DashboardRoute(
             when (effect) {
                 CycleStatusEffect.NavigateToLogPeriod -> logCb()
                 CycleStatusEffect.NavigateToEditCycle -> editCb()
+                CycleStatusEffect.NavigateToFertileWindowDetail -> {}
             }
         }
     }
@@ -124,7 +125,7 @@ fun DashboardRoute(
     ) { paddingValues ->
         BottomBarWrapper(
             selectedTab = selectedTab,
-            onTabSelected = { selectedTab = it },
+            onTabSelected = {  },
             onFabClick = { logCb() },
             modifier = Modifier.padding(paddingValues)
         ){
@@ -225,7 +226,7 @@ fun DashboardScreen(
             item(key = "quick") { AnimateOnVisible(key = "quick") {
                 QuickQuestionCard(
                     onAnswer = onQuickAnswer,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 26.dp),
                 )
             }
             }

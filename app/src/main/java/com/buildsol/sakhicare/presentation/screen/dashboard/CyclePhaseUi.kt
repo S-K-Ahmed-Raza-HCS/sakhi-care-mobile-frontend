@@ -34,9 +34,11 @@ sealed interface CycleStatusIntent {
     data object LogClicked : CycleStatusIntent
     data object EditClicked : CycleStatusIntent
     data object FertileWindowClicked : CycleStatusIntent
+    data object FertileWindowDetailClicked : CycleStatusIntent
 }
 
 sealed interface CycleStatusEffect {
     data object NavigateToLogPeriod : CycleStatusEffect
     data object NavigateToEditCycle : CycleStatusEffect
+    data object NavigateToFertileWindowDetail : CycleStatusEffect
 }

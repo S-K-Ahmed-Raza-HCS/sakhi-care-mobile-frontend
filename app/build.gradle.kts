@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.material3)
     implementation(libs.navigation3.runtime)
+    implementation(libs.ui.graphics)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -169,5 +170,7 @@ dependencies {
 
     //Kizitonwose Calendar
     implementation(libs.compose)
+
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
 }

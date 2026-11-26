@@ -1,6 +1,5 @@
 package com.buildsol.sakhicare.domain.usecases
 
-import com.buildsol.sakhicare.domain.model.AuthError
 import com.buildsol.sakhicare.domain.model.AuthResult
 import com.buildsol.sakhicare.domain.model.OtpInfo
 import com.buildsol.sakhicare.domain.model.OtpType

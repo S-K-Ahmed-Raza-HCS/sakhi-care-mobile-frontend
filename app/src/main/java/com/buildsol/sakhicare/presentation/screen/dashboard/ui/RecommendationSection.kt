@@ -62,32 +62,6 @@ import com.buildsol.sakhicare.presentation.screen.dashboard.RecommendationState
 import com.buildsol.sakhicare.presentation.theme.IconSize
 import com.buildsol.sakhicare.presentation.theme.IconSizes
 
-private val BorderPink = Color(0xFFE06A8E)
-private val InsightAmber = Color(0xFFE09B00)
-private val MythBlue = Color(0xFF1E88E5)
-private val NoBg = Color(0xFFFFD0D0)
-private val NoFg = Color(0xFFE53935)
-private val YesBg = Color(0xFFCDEFD3)
-private val YesFg = Color(0xFF2E9E4F)
-
-// Theme-aware semantic colors (used as fallbacks when theme colors are preferred)
-@Composable
-private fun InsightAmberColor() = MaterialTheme.colorScheme.tertiaryContainer
-@Composable
-private fun InsightAmberContent() = MaterialTheme.colorScheme.onTertiaryContainer
-@Composable
-private fun MythBlueColor() = MaterialTheme.colorScheme.secondaryContainer
-@Composable
-private fun MythBlueContent() = MaterialTheme.colorScheme.onSecondaryContainer
-@Composable
-private fun NoBgColor() = MaterialTheme.colorScheme.errorContainer
-@Composable
-private fun NoFgColor() = MaterialTheme.colorScheme.onErrorContainer
-@Composable
-private fun YesBgColor() = MaterialTheme.colorScheme.secondaryContainer
-@Composable
-private fun YesFgColor() = MaterialTheme.colorScheme.onSecondaryContainer
-
 private val CardHeight = 150.dp
 private val CardShape = RoundedCornerShape(16.dp)
 
@@ -171,9 +145,9 @@ private fun InsightCard(card: CardUi.Insight, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     CardContainer(modifier) {
         CardHeader(
-            icon = { Icon(Icons.Outlined.Lightbulb, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(Icons.Outlined.Lightbulb, null, tint = Color(0xFFF2994A), modifier = Modifier.size(20.dp)) },
             title = "Insights",
-            color = scheme.onTertiaryContainer
+            color = Color(0xFFF2994A)
         )
         Spacer(Modifier.height(10.dp))
         Text(card.body, style = MaterialTheme.typography.bodyMedium)
@@ -189,9 +163,9 @@ private fun MythCard(
     val scheme = MaterialTheme.colorScheme
     CardContainer(modifier) {
         CardHeader(
-            icon = { Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, tint = Color(0xFF0084FF), modifier = Modifier.size(20.dp)) },
             title = "Myth buster",
-            color = scheme.onSecondaryContainer
+            color = Color(0xFF0084FF)
         )
         Spacer(Modifier.height(8.dp))
         Text(card.question, style = MaterialTheme.typography.bodyMedium)
@@ -243,7 +217,7 @@ private fun AnswerPanel(correctAnswer: Boolean, explanation: String) {
         Text(
             text = explanation,
             style = MaterialTheme.typography.bodySmall,
-            color = if (correctAnswer) scheme.onSecondaryContainer else scheme.onErrorContainer
+            color = if (correctAnswer) Color(0xFF2F9E5B) else Color(0xFFE8604A)
         )
     }
 }
@@ -259,14 +233,14 @@ private fun VerdictIcon(
         modifier = Modifier
             .size(30.dp)
             .clip(CircleShape)
-            .background(if (correct) scheme.secondaryContainer else scheme.errorContainer)
+            .background((if (!correct) Color(0xFFFFB3A7) else Color(0xFF7BF1A8)).copy(alpha = 0.2f))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = if (correct) Icons.Default.Check else Icons.Default.Close,
             contentDescription = description,
-            tint = if (correct) scheme.onSecondaryContainer else scheme.onErrorContainer,
+            tint = if (!correct) Color(0xFFFFB3A7) else Color(0xFF7BF1A8),
             modifier = Modifier.size(IconSize.small)
         )
     }

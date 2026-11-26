@@ -12,7 +12,5 @@ sealed interface OnboardingRoute {
 
     data object OrgCode : OnboardingRoute
 
-    data object Details : OnboardingRoute
-
     data object WhatMatterMost : OnboardingRoute
 }

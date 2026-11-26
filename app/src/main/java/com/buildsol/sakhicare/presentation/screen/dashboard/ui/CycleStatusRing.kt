@@ -1,7 +1,5 @@
 package com.buildsol.sakhicare.presentation.screen.dashboard.ui
 
-import android.content.res.Configuration
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -11,6 +9,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocalFlorist
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -41,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -51,7 +50,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -86,15 +84,17 @@ fun CycleStatusCard(
     val phase = (state as? CycleStatusState.Content)?.phase
 
     // Whole-card tint: subtle, composited over the surface so text contrast stays intact.
-    val tint by animateColorAsState(
-        targetValue = when (phase) {
-            CyclePhaseUi.Period, CyclePhaseUi.Overdue -> scheme.primary.copy(alpha = 0.12f)
-            CyclePhaseUi.Fertile -> scheme.tertiary.copy(alpha = 0.16f)
-            else -> scheme.primary.copy(alpha = 0.1f)
-        }.compositeOver(scheme.surface),
-        animationSpec = tween(600),
-        label = "cardTint",
-    )
+//    val tint by animateColorAsState(
+//        targetValue = when (phase) {
+//            CyclePhaseUi.Period, CyclePhaseUi.Overdue -> scheme.primary.copy(alpha = 0.12f)
+//            CyclePhaseUi.Fertile -> scheme.tertiary.copy(alpha = 0.16f)
+//            else -> scheme.primary.copy(alpha = 0.1f)
+//        }.compositeOver(scheme.surface),
+//        animationSpec = tween(600),
+//        label = "cardTint",
+//    )
+
+    val tint = Color(0xFFFBF1EE)
 
     Surface(
         modifier = modifier
@@ -123,7 +123,7 @@ fun CycleStatusCard(
                 Surface(
                     onClick = { onIntent(CycleStatusIntent.EditClicked) },
                     shape = CircleShape,
-                    color = scheme.surface,
+                    color = Color.White,
                     shadowElevation = 2.dp,
                     modifier = Modifier.size(36.dp),
                 ) {
@@ -154,7 +154,17 @@ private fun CycleRing(
     val cycleLength = content?.cycleLength ?: 1
     val targetDay = content?.let { minOf(it.cycleDay, it.cycleLength) } ?: 0
 
+//    val tint by animateColorAsState(
+//        targetValue = when (phase) {
+//            CyclePhaseUi.Period, CyclePhaseUi.Overdue -> scheme.primary.copy(alpha = 0.12f)
+//            CyclePhaseUi.Fertile -> scheme.tertiary.copy(alpha = 0.16f)
+//            else -> scheme.primary.copy(alpha = 0.1f)
+//        }.compositeOver(scheme.surface),
+//        animationSpec = tween(600),
+//        label = "cardTint",
+//    )
 
+    val tint = Color(0xFFFBF1EE)
     val shownDay = remember { Animatable(0f) }
     LaunchedEffect(targetDay) {
         shownDay.animateTo(targetDay.toFloat(), tween(1100, easing = FastOutSlowInEasing))
@@ -162,17 +172,9 @@ private fun CycleRing(
     val shownDayState = shownDay.asState()
     val pulse = rememberPulse(enabled = content?.phase == CyclePhaseUi.Overdue)
 
-    val dashColor by animateColorAsState(
-        targetValue = when (content?.phase) {
-            CyclePhaseUi.Period, CyclePhaseUi.Overdue -> scheme.primary
-            CyclePhaseUi.Fertile -> scheme.tertiary
-            else -> scheme.outline
-        },
-        animationSpec = tween(600),
-        label = "dashColor",
-    )
+    val dashColor = Color(0xFFE8604A)
 
-    val trackColor = scheme.surfaceVariant
+    val trackColor = Color(0xFFD9D9D9)
     val primary = scheme.primary
     val tertiary = scheme.tertiary
     val description = content?.let {
@@ -192,17 +194,33 @@ private fun CycleRing(
             val stroke = Stroke(width = strokePx)
 
             // Days are measured in "cycle-day units": day d occupies [d - 1, d].
-            fun arc(fromDay: Float, toDay: Float, color: Color, alpha: Float = 1f,cap: StrokeCap = StrokeCap.Butt) {
+            fun arc(
+                fromDay: Float,
+                toDay: Float,
+                color: Color,
+                alpha: Float = 1f,
+                cap: StrokeCap = StrokeCap.Butt,
+            ) {
                 if (toDay <= fromDay) return
+
+                // Round caps stick out by strokePx/2 past each end, so pull each end in by that much.
+                val radius = arcSize.width / 2f
+                val capDeg = if (cap == StrokeCap.Round) {
+                    Math.toDegrees((strokePx / 2f / radius).toDouble()).toFloat()
+                } else 0f
+
+                val sweep = 360f * (toDay - fromDay) / cycleLength - 2f * capDeg
+
                 drawArc(
                     color = color,
-                    startAngle = -90f + 360f * fromDay / cycleLength,
-                    sweepAngle = 360f * (toDay - fromDay) / cycleLength,
+                    startAngle = -90f + 360f * fromDay / cycleLength + capDeg,
+                    // tiny positive sweep so a very short arc still renders as a round dot
+                    sweepAngle = sweep.coerceAtLeast(0.01f),
                     useCenter = false,
                     topLeft = topLeft,
                     size = arcSize,
                     alpha = alpha,
-                    style = Stroke(strokePx,cap = cap),
+                    style = Stroke(strokePx, cap = cap),
                 )
             }
 
@@ -223,11 +241,11 @@ private fun CycleRing(
                 val periodEnd = content.periodDays.toFloat()
 
                 // 2. Faint markers showing where each phase sits in the cycle
-                content.fertileDays?.let { arc((it.first - 1).toFloat(), it.last.toFloat(), tertiary, 0.28f) }
-                arc(0f, periodEnd, primary, 0.28f)
+                content.fertileDays?.let { arc((it.first - 1).toFloat(), it.last.toFloat(), tertiary, 0.28f,StrokeCap.Round  )}
+                arc(0f, periodEnd, primary, 0.28f,cap = StrokeCap.Round)
 
                 // 3. Elapsed days: soft primary tint, solid inside the period / fertile window
-                arc(0f, elapsed, primary, 0.38f * a)
+                arc(0f, elapsed, primary, 0.38f * a,StrokeCap.Round)
                 arc(0f, minOf(elapsed, periodEnd), primary, a,cap = StrokeCap.Round)
                 content.fertileDays?.let {
                     arc((it.first - 1).toFloat(), minOf(elapsed, it.last.toFloat()), tertiary, a,cap = StrokeCap.Round)
@@ -235,15 +253,25 @@ private fun CycleRing(
             }
 
             // 4. Dashed inner circle, colour follows the current phase
-            val dashRadius = size.minDimension / 2f - strokePx - 10.dp.toPx()
+            val dashRadius = size.minDimension / 2f - strokePx - 5.dp.toPx()
             drawCircle(
                 color = dashColor,
                 radius = dashRadius,
                 style = Stroke(
-                    width = 2.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
+                    cap = StrokeCap.Round,
+                    width = 4.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 8.dp.toPx())),
                 ),
             )
+            drawCircle(
+                color = tint,
+                radius = dashRadius + 2.dp.toPx(),
+                style = Stroke(
+                    cap = StrokeCap.Round,
+                    width = 3.dp.toPx(),
+                ),
+            )
+
         }
 
         RingCenter(
@@ -308,7 +336,7 @@ private fun RingCenter(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Outlined.WaterDrop,
+                        imageVector = Icons.Filled.WaterDrop,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp),
@@ -330,14 +358,17 @@ private fun DayCounter(shownDay: State<Float>, cycleLength: Int) {
     Row(modifier = Modifier.height(IntrinsicSize.Min),verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = "$day/",
-            style = MaterialTheme.typography.displayLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.SemiBold,
         )
         Box(modifier = Modifier.fillMaxHeight(),){
             Text(
                 modifier = Modifier.align(Alignment.Center),
                 text = cycleLength.toString(),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontWeight = FontWeight.Normal
+                ),
+                fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.End
             )
         }
@@ -372,7 +403,8 @@ private fun StatusBoxes(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Left box: informational only, never clickable.
@@ -391,19 +423,20 @@ private fun StatusBoxes(
             is FertileUi.On -> InfoBox(
                 modifier = Modifier.weight(1f),
                 accent = scheme.tertiary,
-                container = scheme.tertiary.copy(alpha = 0.08f),
+                container = Color.Transparent,
                 icon = Icons.Outlined.LocalFlorist,
                 title = fertile.rangeLabel,
                 subtitle = fertileSubtitle,
-                onClick = null,
+                onClick = { onIntent(CycleStatusIntent.FertileWindowDetailClicked) },
             )
 
             FertileUi.Off -> InfoBox(
                 modifier = Modifier.weight(1f),
                 accent = scheme.tertiary,
-                container = scheme.tertiary.copy(alpha = 0.22f),
+                container = scheme.tertiary,
                 icon = Icons.Outlined.NotificationsOff,
                 title = stringResource(R.string.cycle_status_turn_on),
+                iconBackground = Color.White,
                 subtitle = fertileSubtitle,
                 onClick = { onIntent(CycleStatusIntent.FertileWindowClicked) },
             )
@@ -430,6 +463,7 @@ private fun InfoBox(
     subtitle: String,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    iconBackground:Color = Color.Transparent
 ) {
     val shape = RoundedCornerShape(14.dp)
     val border = BorderStroke(1.dp, accent.copy(alpha = 0.7f))
@@ -439,22 +473,29 @@ private fun InfoBox(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(20.dp),
-            )
+            Box(modifier = Modifier.size(24.dp)
+                .background(iconBackground, shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ){
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
             Column {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.Normal
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -555,38 +596,3 @@ private fun FertilePreview() = PreviewCard(
     content(CyclePhaseUi.Fertile, cycleDay = 12, nextPeriod = NextPeriodUi.InDays(17), fertileOn = true),
 )
 
-@Preview(name = "Late luteal, day 25", showBackground = true)
-@Composable
-private fun LateInCyclePreview() = PreviewCard(
-    content(CyclePhaseUi.Regular, cycleDay = 25, nextPeriod = NextPeriodUi.InDays(4), fertileOn = true),
-)
-
-@Preview(name = "Due today", showBackground = true)
-@Composable
-private fun DueTodayPreview() = PreviewCard(
-    content(CyclePhaseUi.Overdue, cycleDay = 29, nextPeriod = NextPeriodUi.DueToday, fertileOn = true),
-)
-
-@Preview(name = "Period late by 2 days", showBackground = true)
-@Composable
-private fun OverduePreview() = PreviewCard(
-    content(CyclePhaseUi.Overdue, cycleDay = 31, nextPeriod = NextPeriodUi.Late(2), fertileOn = true),
-)
-
-@Preview(name = "Long cycle (35 days), day 20", showBackground = true)
-@Composable
-private fun LongCyclePreview() = PreviewCard(
-    content(CyclePhaseUi.Regular, cycleDay = 20, nextPeriod = NextPeriodUi.InDays(16), fertileOn = false, cycleLength = 35),
-)
-
-@Preview(name = "Fertile, dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
-@Composable
-private fun FertileDarkPreview() = PreviewCard(
-    content(CyclePhaseUi.Fertile, cycleDay = 12, nextPeriod = NextPeriodUi.InDays(17), fertileOn = true),
-)
-
-@Preview(name = "Period, dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
-@Composable
-private fun PeriodDarkPreview() = PreviewCard(
-    content(CyclePhaseUi.Period, cycleDay = 3, nextPeriod = NextPeriodUi.InDays(26), fertileOn = false),
-)

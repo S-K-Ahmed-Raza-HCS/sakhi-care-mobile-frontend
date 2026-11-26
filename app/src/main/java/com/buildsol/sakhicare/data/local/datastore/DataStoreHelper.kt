@@ -54,4 +54,8 @@ class DataStoreHelper(
             preferences.remove(DataStoreKey.AUTHENTICATED)
         }
     }
+
+    suspend fun putBoolean(key: Preferences.Key<Boolean>, value: Boolean) {
+        dataStore.edit { it[key] = value }
+    }
 }

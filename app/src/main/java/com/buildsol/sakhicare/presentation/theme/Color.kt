@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 /* ---------- Brand ---------- */
 val BlossomPink = Color(0xFFD6547A)          // primary, unchanged
-val PlumInk = Color(0xFF4A1426)              // onPrimary
+val PlumInk = Color(0xFFFFFFFF)              // onPrimary
 val PinkContainer = Color(0xFFFFDCE4)
 val OnPinkContainer = Color(0xFF5A1A30)
 
@@ -13,13 +13,32 @@ val LilacInk = Color(0xFF2E1A47)
 val LilacContainer = Color(0xFFEDE3F7)
 val OnLilacContainer = Color(0xFF2E1A47)
 
-val Peach = Color(0xFFF4A582)                // tertiary
+val Peach = Color(0xFFFFB74D)                // tertiary
 val PeachInk = Color(0xFF4A1F10)
 val PeachContainer = Color(0xFFFFE3D4)
 val OnPeachContainer = Color(0xFF4A1F10)
 
+/* ---------- Extended Semantic Colors ---------- */
+/* Splash Screen Gradient - derived from primaryContainer variants */
+val SplashGradientStart = Color(0xFFF9DCE4)
+val SplashGradientMid1 = Color(0xFFF3C9D4)
+val SplashGradientMid2 = Color(0xFFEDB4C2)
+val SplashGradientMid3 = Color(0xFFE79DAE)
+val SplashGradientEnd = Color(0xFFE0879C)
+
+/* Onboarding Feature Icons - distinct semantic colors for onboarding feature cards */
+val OnboardingIconTrackPeriod = Color(0xFF3B82F6)   // Blue - tracking period
+val OnboardingIconMood = Color(0xFFF97316)          // Orange - mood
+val OnboardingIconLogHealth = Color(0xFF22C55E)     // Green - log health
+val OnboardingIconDoctorVisit = Color(0xFF3B82F6)   // Blue - doctor visit
+val OnboardingIconRecord = Color(0xFF6B7F70)        // Teal - record feature
+
+/* SakhiIconBox defaults */
+val SakhiIconBoxDefaultTint = Color(0xFF7E9382)
+val SakhiIconBoxDefaultContainer = Color(0xFFE7EDE3)
+
 /* ---------- Light neutrals ---------- */
-val LightBackground = Color(0xFFFFF8F9)
+val LightBackground = Color(0xFFFFFDFB)
 val LightSurfaceVariant = Color(0xFFF7ECEF)
 val LightContainerLowest = Color(0xFFFFFFFF)
 val LightContainerLow = Color(0xFFFFF1F4)
@@ -64,3 +83,22 @@ val ErrorDark = Color(0xFFFFB4AB)
 val OnErrorDark = Color(0xFF690005)
 val ErrorContainerDark = Color(0xFF93000A)
 val OnErrorContainerDark = Color(0xFFFFDAD6)
+
+/* ---------- Extended Dark Semantic Colors ---------- */
+/* Splash Screen Gradient - darker variants */
+val DarkSplashGradientStart = Color(0xFF6B2A40)
+val DarkSplashGradientMid1 = Color(0xFF5A2236)
+val DarkSplashGradientMid2 = Color(0xFF4D1D2E)
+val DarkSplashGradientMid3 = Color(0xFF401826)
+val DarkSplashGradientEnd = Color(0xFF36141E)
+
+/* Onboarding Feature Icons - dark variants (same hues, adjusted for dark) */
+val DarkOnboardingIconTrackPeriod = Color(0xFF60A5FA)
+val DarkOnboardingIconMood = Color(0xFFFB923C)
+val DarkOnboardingIconLogHealth = Color(0xFF4ADE80)
+val DarkOnboardingIconDoctorVisit = Color(0xFF60A5FA)
+val DarkOnboardingIconRecord = Color(0xFF8FB8A8)
+
+/* SakhiIconBox defaults - dark variants */
+val DarkSakhiIconBoxDefaultTint = Color(0xFFB0C4B8)
+val DarkSakhiIconBoxDefaultContainer = Color(0xFF3A3F3B)

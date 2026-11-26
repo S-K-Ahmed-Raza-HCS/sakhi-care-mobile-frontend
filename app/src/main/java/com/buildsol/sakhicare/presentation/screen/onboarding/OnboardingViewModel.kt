@@ -2,6 +2,8 @@ package com.buildsol.sakhicare.presentation.screen.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.buildsol.sakhicare.data.local.datastore.DataStoreKey
+import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.local.text.TextKey
 import com.buildsol.sakhicare.domain.usecases.GetResUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -18,7 +21,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val getResUseCase: GetResUseCase
+    private val getResUseCase: GetResUseCase,
+    private val sessionDataSource: SessionDataSource
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
@@ -106,28 +110,14 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun onContinue() {
-        val state = _uiState.value
         val nextStep = nextStep(_uiState.value.currentStep)
-        if(state.currentStep == OnboardingStep.Details){
-            viewModelScope.launch{
-                _events.emit(
-                    OnboardingEvent.OnboardingCompleted(
-                        name = state.name,
-                        age = state.age.toInt(),
-                        phoneNumber = state.phoneNumber
-                    )
-                )
-            }
-        }
+
+        // If we're at the final step (HowWouldYouUseSakhi) and user selected "Myself",
+        // we emit OnboardingCompleted directly from onUsageOptionSelected
+        // So here we just handle the regular flow
 
         if (nextStep == null) {
-            viewModelScope.launch {
-                _events.emit(OnboardingEvent.OnboardingCompleted(
-                    name = state.name,
-                    age = state.age.toInt(),
-                    phoneNumber = state.phoneNumber
-                ))
-            }
+           completeOnboarding()
             return
         }
 
@@ -140,21 +130,39 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun onUsageOptionSelected(option: UsageOption) {
-        _uiState.update { it.copy(selectedUsageOption = option) }
-
-        val nextStep = when (option) {
-            UsageOption.Myself -> OnboardingStep.Details
-            UsageOption.FamilyMember -> OnboardingStep.FamilyMemberSelection
-            UsageOption.OrgCode -> OnboardingStep.OrgCode
+        _uiState.update {
+            it.copy(selectedUsageOption = option)
         }
 
-        val event = when (option) {
-            UsageOption.Myself -> OnboardingEvent.NavigateNext
-            UsageOption.FamilyMember -> OnboardingEvent.NavigateToLoggingForSelection
-            UsageOption.OrgCode -> OnboardingEvent.NavigateToOrgCodeEntry
-        }
+        when (option) {
+            UsageOption.Myself -> {
+                completeOnboarding()
+            }
 
-        navigateTo(nextStep, event)
+            UsageOption.FamilyMember -> {
+                navigateTo(
+                    OnboardingStep.FamilyMemberSelection,
+                    OnboardingEvent.NavigateToLoggingForSelection
+                )
+            }
+
+            UsageOption.OrgCode -> {
+                navigateTo(
+                    OnboardingStep.OrgCode,
+                    OnboardingEvent.NavigateToOrgCodeEntry
+                )
+            }
+        }
+    }
+
+    private fun completeOnboarding() {
+        viewModelScope.launch {
+            sessionDataSource.setOnboardingCompleted(true)
+
+            _events.emit(
+                OnboardingEvent.OnboardingCompleted
+            )
+        }
     }
 
     private fun navigateTo(step: OnboardingStep, event: OnboardingEvent = OnboardingEvent.NavigateNext) {
@@ -169,9 +177,8 @@ class OnboardingViewModel @Inject constructor(
             OnboardingStep.WhatSakhiDoes -> OnboardingStep.PrivacyFirst
             OnboardingStep.PrivacyFirst -> OnboardingStep.WhatMattersMost
             OnboardingStep.HowWouldYouUseSakhi -> handleUsageContinue()
-            OnboardingStep.FamilyMemberSelection -> OnboardingStep.Details
-            OnboardingStep.OrgCode -> OnboardingStep.Details
-            OnboardingStep.Details -> null
+            OnboardingStep.FamilyMemberSelection -> null
+            OnboardingStep.OrgCode -> null
             OnboardingStep.WhatMattersMost -> OnboardingStep.HowWouldYouUseSakhi
         }
     }
@@ -183,18 +190,13 @@ class OnboardingViewModel @Inject constructor(
             OnboardingStep.WhatMattersMost -> OnboardingStep.PrivacyFirst
             OnboardingStep.FamilyMemberSelection -> OnboardingStep.HowWouldYouUseSakhi
             OnboardingStep.OrgCode -> OnboardingStep.HowWouldYouUseSakhi
-            OnboardingStep.Details -> when (_uiState.value.selectedUsageOption) {
-                UsageOption.FamilyMember -> OnboardingStep.FamilyMemberSelection
-                UsageOption.OrgCode -> OnboardingStep.OrgCode
-                UsageOption.Myself, null -> OnboardingStep.HowWouldYouUseSakhi
-            }
             OnboardingStep.HowWouldYouUseSakhi -> OnboardingStep.WhatMattersMost
         }
     }
 
     private fun handleUsageContinue(): OnboardingStep? {
         return when (_uiState.value.selectedUsageOption) {
-            UsageOption.Myself -> OnboardingStep.Details
+            UsageOption.Myself -> null  // Handled in onUsageOptionSelected
             UsageOption.FamilyMember -> OnboardingStep.FamilyMemberSelection
             UsageOption.OrgCode -> OnboardingStep.OrgCode
             null -> null
@@ -247,11 +249,6 @@ class OnboardingViewModel @Inject constructor(
             OnboardingStep.OrgCode -> listOf(
                 TextKey.Onboarding.ORG_CODE_TITLE,
                 TextKey.Onboarding.ORG_CODE_SUBTITLE
-            )
-
-            OnboardingStep.Details -> listOf(
-                TextKey.Onboarding.DETAILS_TITLE,
-                TextKey.Onboarding.DETAILS_SUBTITLE
             )
 
             OnboardingStep.WhatMattersMost -> listOf(

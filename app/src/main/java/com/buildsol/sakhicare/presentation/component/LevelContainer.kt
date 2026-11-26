@@ -37,16 +37,24 @@ fun LevelContainer(
     min: Int = 0,
     max: Int = 10,
     fill: Boolean = true,
-    emptyColor: Color = Color.White,
-    fillColorLight: Color = Color(0xFF64B5F6),
-    fillColorDark: Color = Color(0xFF1976D2),
-    outlineColor: Color = Color.Black,
+    emptyColor: Color = Color.Unspecified,
+    fillColorLight: Color = Color.Unspecified,
+    fillColorDark: Color = Color.Unspecified,
+    outlineColor: Color = Color.Unspecified,
     strokeWidthPx: Float = 6f,
     waveEnabled: Boolean = true,
     waveHeightPx: Float = 6f,
     background: Color = Color.Transparent,
     shapePath: (width: Float, height: Float) -> Path
 ) {
+    val scheme = MaterialTheme.colorScheme
+
+    // Resolve default colors from theme when unspecified
+    val resolvedEmptyColor = if (emptyColor == Color.Unspecified) scheme.surfaceVariant else emptyColor
+    val resolvedFillColorLight = if (fillColorLight == Color.Unspecified) scheme.primaryContainer else fillColorLight
+    val resolvedFillColorDark = if (fillColorDark == Color.Unspecified) scheme.primary else fillColorDark
+    val resolvedOutlineColor = if (outlineColor == Color.Unspecified) scheme.outlineVariant else outlineColor
+
     val fillFraction by remember(level, min, max) {
         derivedStateOf {
             val clamped = level.coerceIn(min, max)
@@ -84,7 +92,7 @@ fun LevelContainer(
         clipPath(outline) {
             val surfaceY = height * (1f - animatedFill)
 
-            drawRect(color = emptyColor,size = size)
+            drawRect(color = resolvedEmptyColor, size = size)
 
             if (fill) {
                 val wave = Path().apply {
@@ -108,7 +116,7 @@ fun LevelContainer(
                 drawPath(
                     path = wave,
                     brush = Brush.verticalGradient(
-                        colors = listOf(fillColorLight, fillColorDark),
+                        colors = listOf(resolvedFillColorLight, resolvedFillColorDark),
                         startY = surfaceY,
                         endY = height
                     )
@@ -117,7 +125,7 @@ fun LevelContainer(
                 drawPath(
                     path = wave,
                     brush = Brush.verticalGradient(
-                        colors = listOf(fillColorLight.copy(alpha = 0.55f), Color.Transparent),
+                        colors = listOf(resolvedFillColorLight.copy(alpha = 0.55f), Color.Transparent),
                         startY = surfaceY,
                         endY = surfaceY + waveHeightPx * 4
                     )
@@ -127,7 +135,7 @@ fun LevelContainer(
 
         drawPath(
             path = outline,
-            color = outlineColor,
+            color = resolvedOutlineColor,
             style = Stroke(width = strokeWidthPx, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
     }
@@ -225,19 +233,23 @@ fun PadLog(
 @Preview(showBackground = true)
 @Composable
 private fun WaterLogPreview() {
-    WaterLog(
-        modifier = Modifier.background(Color.Blue).fillMaxSize(),
-        level = 6
-    )
+    MaterialTheme {
+        WaterLog(
+            modifier = Modifier.background(MaterialTheme.colorScheme.primary).fillMaxSize(),
+            level = 6
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun PadLogPreview() {
-    PadLog(
-        modifier = Modifier.background(Color.Blue).fillMaxSize(),
-        level = 6,
-        min = 1,
-        max = 10
-    )
+    MaterialTheme {
+        PadLog(
+            modifier = Modifier.background(MaterialTheme.colorScheme.primary).fillMaxSize(),
+            level = 6,
+            min = 1,
+            max = 10
+        )
+    }
 }

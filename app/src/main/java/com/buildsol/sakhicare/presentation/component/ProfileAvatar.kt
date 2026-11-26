@@ -48,7 +48,7 @@ fun ProfileAvatar(
             )
         } else {
             Text(
-                text = name.firstOrNull()?.uppercase() ?: "?",
+                text = name.firstOrNull()?.uppercase() ?: "S",
                 style = if (size >= 80.dp) {
                     MaterialTheme.typography.displayMedium
                 } else {

@@ -23,11 +23,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -48,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.buildsol.sakhicare.presentation.component.BackButton
 import com.buildsol.sakhicare.presentation.screen.auth.components.AnimatedErrorText
 import com.buildsol.sakhicare.presentation.screen.auth.components.AuthPasswordField
 import com.buildsol.sakhicare.presentation.screen.auth.components.AuthPrimaryButton
@@ -93,9 +92,11 @@ fun ForgotPasswordScreen(
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = { onAction(ForgotPasswordAction.BackClicked) }) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
-                    }
+                    BackButton(
+                        modifier = Modifier.size(34.dp)
+                            .padding(start = 10.dp),
+                        onBack = { onAction(ForgotPasswordAction.BackClicked) }
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )

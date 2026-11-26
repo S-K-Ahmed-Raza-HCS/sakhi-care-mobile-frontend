@@ -55,6 +55,9 @@ class CycleStatusViewModel @Inject constructor(
 
             CycleStatusIntent.FertileWindowClicked ->
                 viewModelScope.launch { setFertileWindowEnabled(true) }
+
+            CycleStatusIntent.FertileWindowDetailClicked ->
+                viewModelScope.launch { _effects.send(CycleStatusEffect.NavigateToFertileWindowDetail) }
         }
     }
 

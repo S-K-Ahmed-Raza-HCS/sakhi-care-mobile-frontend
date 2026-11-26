@@ -15,17 +15,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -35,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.buildsol.sakhicare.presentation.component.BackButton
 import com.buildsol.sakhicare.presentation.component.ProfileAvatar
 
 @Composable
@@ -95,9 +94,11 @@ private fun SettingsScreenContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onAction(SettingsAction.BackClicked) }) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
-                    }
+                    BackButton(
+                        modifier = Modifier.size(34.dp)
+                            .padding(start = 10.dp),
+                        onBack = { onAction(SettingsAction.BackClicked) }
+                    )
                 }
             )
         }
@@ -124,11 +125,11 @@ private fun SettingsScreenContent(
                 title = "Edit profile",
                 onClick = { onAction(SettingsAction.EditProfileClicked) }
             )
-            SettingsRow(
-                icon = Icons.Outlined.PersonAdd,
-                title = "Add account",
-                onClick = { onAction(SettingsAction.AddAccountClicked) }
-            )
+//            SettingsRow(
+//                icon = Icons.Outlined.PersonAdd,
+//                title = "Add account",
+//                onClick = { onAction(SettingsAction.AddAccountClicked) }
+//            )
 
             SectionLabel("Others")
             SettingsRow(
@@ -160,7 +161,7 @@ private fun ProfileHeaderCard(
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = Color(0xFFFBF1EE),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -189,7 +190,7 @@ private fun ProfileHeaderCard(
                 )
                 Text(
                     text = email,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -218,7 +219,7 @@ private fun SettingsRow(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = Color(0xFFFBF1EE),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

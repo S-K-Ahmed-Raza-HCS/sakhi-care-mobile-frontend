@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -137,13 +138,13 @@ private fun ovulationColors(): OvulationColors {
     val scheme = MaterialTheme.colorScheme
     return if (isSystemInDarkTheme()) {
         OvulationColors(
-            container = scheme.primaryContainer.copy(alpha = 0.4f),
-            content = scheme.onPrimaryContainer,
+            container = scheme.tertiary,
+            content = scheme.onTertiaryContainer,
         )
     } else {
         OvulationColors(
-            container = scheme.primaryContainer,
-            content = scheme.onPrimaryContainer,
+            container = scheme.tertiary,
+            content = scheme.onTertiaryContainer,
         )
     }
 }
@@ -161,13 +162,13 @@ fun DayCell(
 ) {
     val scheme = MaterialTheme.colorScheme
     val ovulation = ovulationColors()
-    val cellShape = MaterialTheme.shapes.medium
+    val cellShape = RoundedCornerShape(8.dp)
 
     val container by animateColorAsState(
         targetValue = when (type) {
             CycleDayType.Period -> scheme.primary
-            CycleDayType.PredictedPeriod -> scheme.primary.copy(alpha = 0.16f)
-            CycleDayType.OvulationWindow -> ovulation.container
+            CycleDayType.PredictedPeriod -> Color(0xFFFFD6E0)
+            CycleDayType.OvulationWindow -> if(LocalDate.now().isAfter(day)) Color(0xFFFFE082) else ovulation.container
             CycleDayType.Spotting,
             CycleDayType.None -> Color.Transparent
         },
@@ -244,7 +245,7 @@ fun DayCell(
         Text(
             text = day.dayOfWeek.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale),
             style = MaterialTheme.typography.labelMedium,
-            color = scheme.onSurfaceVariant,
+            color = content,
             maxLines = 1,
             softWrap = false,
         )

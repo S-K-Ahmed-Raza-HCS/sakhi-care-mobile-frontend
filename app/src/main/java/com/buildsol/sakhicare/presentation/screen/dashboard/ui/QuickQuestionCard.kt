@@ -25,12 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.buildsol.sakhicare.presentation.theme.BlossomPink
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
-
-
-private val QuickCardPink = BlossomPink
-private val OnQuickCard = Color.White
 
 @Composable
 fun QuickQuestionCard(
@@ -42,7 +37,7 @@ fun QuickQuestionCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(QuickCardPink)
+            .background(Color(0xFFFFD6E0))
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -50,13 +45,13 @@ fun QuickQuestionCard(
         Box(
             modifier = Modifier
                 .align(Alignment.Start)
-                .border(1.dp, scheme.onPrimary.copy(alpha = 0.7f), CircleShape)
+                .border(1.dp, scheme.primary.copy(alpha = 0.7f), CircleShape)
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
             Text(
                 text = "Quick Question",
                 style = MaterialTheme.typography.labelMedium,
-                color = scheme.onPrimary,
+                color = Color.Black,
             )
         }
 
@@ -64,14 +59,16 @@ fun QuickQuestionCard(
             text = "Is your period happening today?",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Medium,
-            color = OnQuickCard,
-            textAlign = TextAlign.Center,
+            color = Color.Black,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth()
         )
         Text(
             text = "Your answer keeps your predictions accurate.",
             style = MaterialTheme.typography.bodySmall,
-            color = OnQuickCard.copy(alpha = 0.9f),
-            textAlign = TextAlign.Center,
+            color = Color.Black,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth(),
         )
 
         Row(
@@ -82,16 +79,16 @@ fun QuickQuestionCard(
                 onClick = { onAnswer(true) },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = scheme.onPrimary,
-                    contentColor = QuickCardPink,
+                    containerColor = scheme.primary,
+                    contentColor = scheme.onPrimary,
                 ),
             ) { Text("Yes", fontWeight = FontWeight.SemiBold) }
 
             OutlinedButton(
                 onClick = { onAnswer(false) },
                 modifier = Modifier.weight(1f),
-                border = BorderStroke(1.dp, scheme.onPrimary),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.onPrimary),
+                border = BorderStroke(1.dp, scheme.primary),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary),
             ) { Text("No", fontWeight = FontWeight.SemiBold) }
         }
     }

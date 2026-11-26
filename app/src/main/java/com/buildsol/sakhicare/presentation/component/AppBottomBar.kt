@@ -25,14 +25,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +66,9 @@ import com.buildsol.sakhicare.presentation.theme.IconSize
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
 import kotlin.math.atan2
 import kotlin.math.sqrt
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.mutableStateOf
+import kotlin.OptIn
 
 
 class NotchedBarShape(
@@ -104,11 +112,17 @@ class NotchedBarShape(
     }
 }
 
-data class NavItem(val label: String, val icon: ImageVector)
+data class NavItem(val label: String, val selectedIcon: ImageVector, val icon: ImageVector, val tooltip: String? = null)
+
+// top level, avoids allocating a new caret on every recomposition
+private val TabTooltipCaret = TooltipCaret(
+    side = TooltipSide.Bottom,
+    align = TooltipCaretAlign.Center,
+)
 
 @Composable
 fun FabBottomBar(
-    items: List<NavItem>,          // exactly 4
+    items: List<NavItem>,
     selectedIndex: Int,
     onItemClick: (Int) -> Unit,
     onFabClick: () -> Unit,
@@ -125,6 +139,7 @@ fun FabBottomBar(
         animationSpec = spring(),
         label = "toggle_press",
     )
+    var tooltipIndex by remember { mutableStateOf<Int?>(null) }
 
 
 
@@ -146,26 +161,41 @@ fun FabBottomBar(
             fun RowScope.Item(index: Int) {
                 val item = items[index]
                 val color by animateColorAsState(
-                    targetValue = if(index == selectedIndex) active else inactive,
+                    targetValue = if (index == selectedIndex) active else inactive,
                     label = "color",
                     animationSpec = tween(easing = FastOutSlowInEasing)
                 )
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { onItemClick(index) },
-                    horizontalAlignment = Alignment.CenterHorizontally
+                TooltipAnchor(
+                    modifier = Modifier.weight(1f),
+                    tooltip = if (tooltipIndex == index) item.tooltip?.let { TooltipUi(message = it) } else null,
+                    onDismiss = { tooltipIndex = null },
+                    caret = if(tooltipIndex == 3) TabTooltipCaret.copy(side = TooltipSide.Bottom , align = TooltipCaretAlign.End) else TabTooltipCaret,
+                    autoDismissMillis = 2000,
                 ) {
-                    Icon(item.icon, contentDescription = item.label, tint = color)
-                    Text(item.label, fontSize = 11.sp, color = color)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                if (item.tooltip != null) {
+                                    tooltipIndex = index          // show tooltip, don't navigate
+                                } else {
+                                    tooltipIndex = null
+                                    onItemClick(index)            // real destination
+                                }
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(if(index == selectedIndex) item.selectedIcon else item.icon, contentDescription = item.label, tint = color)
+                        Text(item.label, fontSize = 11.sp, color = color)
+                    }
                 }
             }
             Item(0); Item(1)
-            Spacer(Modifier.weight(1f))   // space under the FAB
+            Spacer(Modifier.weight(1f))
             Item(2); Item(3)
         }
 
@@ -218,12 +248,7 @@ fun FabBottomBarPreview() {
 
             Box(modifier = Modifier.fillMaxSize(),contentAlignment = Alignment.BottomCenter){
                 FabBottomBar(
-                    items = listOf(
-                        NavItem("Home", Icons.Default.Home),
-                        NavItem("My cycle", Icons.Default.WaterDrop),
-                        NavItem("My patterns", Icons.Default.BarChart),
-                        NavItem("Get help", Icons.Default.FavoriteBorder)
-                    ),
+                    items = bottomNavItems,
                     selectedIndex = selected,
                     onItemClick = { selected = it },
                     onFabClick = { /* open log screen */ }
@@ -243,6 +268,7 @@ fun BottomBarWrapper(
     onFabClick: () -> Unit,
     content : @Composable () -> Unit
 ){
+
     Surface(modifier = modifier
         .fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -252,12 +278,7 @@ fun BottomBarWrapper(
         }
         Box(modifier = Modifier.fillMaxSize(),contentAlignment = Alignment.BottomCenter){
             FabBottomBar(
-                items = listOf(
-                    NavItem("Home", Icons.Default.Home),
-                    NavItem("My cycle", Icons.Default.WaterDrop),
-                    NavItem("My patterns", Icons.Default.BarChart),
-                    NavItem("Get help", Icons.Default.FavoriteBorder)
-                ),
+                items = bottomNavItems,
                 selectedIndex = selectedTab,
                 onItemClick = onTabSelected,
                 onFabClick = onFabClick
@@ -266,6 +287,13 @@ fun BottomBarWrapper(
     }
 
 }
+
+private val bottomNavItems = listOf(
+    NavItem("Home", Icons.Default.Home,Icons.Outlined.Home),
+    NavItem("My cycle", Icons.Default.WaterDrop,Icons.Outlined.WaterDrop, "Coming soon"),
+    NavItem("My patterns", Icons.Default.BarChart, Icons.Outlined.BarChart,"Coming soon"),
+    NavItem("Get help", Icons.Filled.Favorite, Icons.Default.FavoriteBorder, "Coming soon"),
+)
 
 @Composable
 fun BottomBarSpacer(modifier: Modifier = Modifier){

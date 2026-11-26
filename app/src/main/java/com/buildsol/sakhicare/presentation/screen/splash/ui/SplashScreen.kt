@@ -52,6 +52,7 @@ fun SplashRoot(
     viewModel: SplashViewModel,
     onAuthenticated: () -> Unit,
     onUnauthenticated: () -> Unit,
+    onOnboarding : () -> Unit,
     onForceUpdate: () -> Unit
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
@@ -64,8 +65,10 @@ fun SplashRoot(
 
         SplashStartupState.Continue -> {
 
-            LaunchedEffect(uiState.isAuthenticated) {
-                if (uiState.isAuthenticated) {
+            LaunchedEffect(uiState.isAuthenticated, uiState.isOnboardingCompleted) {
+                if (!uiState.isOnboardingCompleted) {
+                    onOnboarding()
+                } else if (uiState.isAuthenticated) {
                     onAuthenticated()
                 } else {
                     onUnauthenticated()
@@ -106,6 +109,7 @@ fun SplashRoot(
 
 @Composable
 fun SplashScreen () {
+    val scheme = MaterialTheme.colorScheme
 
     val colors = listOf(
         Color(0xFFF9DCE4),
@@ -196,7 +200,7 @@ fun SplashScreen () {
                     Text(
                         text = "Sakhi Care",
                         style = MaterialTheme.typography.displayLarge,
-                        color = Color(0xFF6B3B45)
+                        color = scheme.onPrimaryContainer
                     )
                 }
 
@@ -211,7 +215,7 @@ fun SplashScreen () {
                         text = "A friend who cares for you — every bloom, every day.",
                         textAlign = TextAlign.Center,
                         fontSize = 15.sp,
-                        color = Color(0xFF7A5560),
+                        color = scheme.onPrimaryContainer.copy(alpha = 0.8f),
                         lineHeight = 20.sp
                     )
                 }

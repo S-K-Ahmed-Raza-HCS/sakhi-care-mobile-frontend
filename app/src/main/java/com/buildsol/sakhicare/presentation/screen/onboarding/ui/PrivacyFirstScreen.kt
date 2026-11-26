@@ -31,6 +31,7 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.component.Staggered
 @Composable
 fun PrivacyFirstScreen(
     viewModel: OnboardingViewModel,
+    onLinkClick: (String) -> Unit ,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -39,6 +40,7 @@ fun PrivacyFirstScreen(
         uiState = uiState,
         onAction = viewModel::onAction,
         modifier = modifier,
+        onLinkClick = onLinkClick
     )
 }
 
@@ -46,6 +48,7 @@ fun PrivacyFirstScreen(
 private fun PrivacyFirstContent(
     uiState: OnboardingUiState,
     onAction: (OnboardingAction) -> Unit,
+    onLinkClick: (String) -> Unit ,
     modifier: Modifier = Modifier,
 ) {
     val t = uiState.texts
@@ -70,7 +73,7 @@ private fun PrivacyFirstContent(
         }
         Spacer(Modifier.height(16.dp))
         StaggeredEntrance(key = entranceKey, delayIndex = 1) {
-            SakhiHtmlHeading(html = t[TextKey.Onboarding.PRIVACY].orEmpty())
+            SakhiHtmlHeading(html = t[TextKey.Onboarding.PRIVACY].orEmpty(),onLinkClick = onLinkClick)
         }
         Spacer(Modifier.height(4.dp))
         StaggeredEntrance(key = entranceKey, delayIndex = 2) {
@@ -86,6 +89,7 @@ private fun PrivacyFirstContent(
                 checked = consents.agreedToTerms,
                 onCheckedChange = { onAction(OnboardingAction.OnTermsConsentToggled(it)) },
                 html = t[TextKey.Consent.TERMS_AND_PRIVACY_CONSENT].orEmpty(),
+                onLinkClick = onLinkClick
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -94,6 +98,7 @@ private fun PrivacyFirstContent(
                 checked = consents.agreedToDataProcessing,
                 onCheckedChange = { onAction(OnboardingAction.OnDataProcessingConsentToggled(it)) },
                 html = t[TextKey.Consent.HEALTH_DATA_PROCESSING].orEmpty(),
+                onLinkClick = onLinkClick
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -102,6 +107,7 @@ private fun PrivacyFirstContent(
                 checked = consents.agreedToTelemedicineSharing,
                 onCheckedChange = { onAction(OnboardingAction.OnTelemedicineConsentToggled(it)) },
                 html = t[TextKey.Consent.TELEMEDICINE_HISTORY_SHARING].orEmpty(),
+                onLinkClick = onLinkClick
             )
         }
 

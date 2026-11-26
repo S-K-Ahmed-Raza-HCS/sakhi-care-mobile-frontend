@@ -14,6 +14,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.json.JSONObject
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -36,7 +37,9 @@ class PayloadEncryptionInterceptor(
         "/api/v1/auth/refresh-token",
         "/api/v1/auth/password-reset",
         "/api/v1/auth/restore-account",
-        "/api/v1/health"
+        "/api/v1/health",
+        "/api/v1/companion-notes"
+
     )
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -97,7 +100,7 @@ class PayloadEncryptionInterceptor(
 
                 response = chain.proceed(retryRequest)
 
-                return decryptResponse(
+                return decryptResponseSafely(
                     response = response,
                     token = refreshedToken,
                     userId = userId,
@@ -108,7 +111,7 @@ class PayloadEncryptionInterceptor(
 
         // Either the first request succeeded, or refresh failed.
         // Keep the original response intact.
-        return decryptResponse(
+        return decryptResponseSafely(
             response = response,
             token = token,
             userId = userId,
@@ -268,5 +271,28 @@ class PayloadEncryptionInterceptor(
             cipher.doFinal(ciphertext + tag),
             StandardCharsets.UTF_8
         )
+    }
+
+    private fun decryptResponseSafely(
+        response: Response,
+        token: String,
+        userId: String,
+        request: Request
+    ): Response {
+        return try {
+            decryptResponse(
+                response = response,
+                token = token,
+                userId = userId,
+                request = request
+            )
+        } catch (e: Exception) {
+            response.close()
+
+            throw IOException(
+                "Response decryption failed: ${request.url.encodedPath}",
+                e
+            )
+        }
     }
 }

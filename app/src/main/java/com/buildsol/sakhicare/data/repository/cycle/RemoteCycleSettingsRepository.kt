@@ -1,5 +1,7 @@
 package com.buildsol.sakhicare.data.repository.cycle
 
+import com.buildsol.sakhicare.core.network.RequestCoordinator
+import com.buildsol.sakhicare.data.local.cache.InMemoryRuntimeCache
 import com.buildsol.sakhicare.data.mapper.toDomain
 import com.buildsol.sakhicare.data.remote.api.CycleSettingsApiService
 import com.buildsol.sakhicare.data.remote.dto.ApiErrorDto
@@ -7,45 +9,57 @@ import com.buildsol.sakhicare.data.remote.dto.cyclesettings.CycleSettingsPatchRe
 import com.buildsol.sakhicare.domain.model.CycleSettings
 import com.buildsol.sakhicare.domain.repository.CycleSettingsRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.update
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Server-backed cycle settings. The first [observeSettings] collector loads from the backend (which
- * answers with the clinical 28/5 defaults for a first-time user); later collectors replay the cache.
- * Writes go to the server first and only then update the cache.
- */
 @Singleton
 class RemoteCycleSettingsRepository @Inject constructor(
     private val api: CycleSettingsApiService,
 ) : CycleSettingsRepository {
-    private val cache = MutableStateFlow<CycleSettings?>(null)
+
+    private companion object {
+        const val TAG = "CycleSettingsCache"
+        const val CACHE_TTL_MILLIS = 30 * 60 * 1_000L
+    }
+
+    private val cache = InMemoryRuntimeCache<CycleSettings>(TAG)
 
     override fun observeSettings(): Flow<CycleSettings> = flow {
-        if (cache.value == null) {
+        cache.getOrLoad(ttlMillis = CACHE_TTL_MILLIS) {
             val response = api.getSettings()
             response.result.error?.let { error(it.asMessage("load cycle settings")) }
-            val loaded = response.result.data?.toDomain() ?: error("No cycle settings returned by the server")
-            cache.update { loaded }
+            response.result.data?.toDomain()
+                ?: error("No cycle settings returned by the server")
         }
-        emitAll(cache.mapNotNull { it })
+        emitAll(cache.state.mapNotNull { it.value })
     }
 
-    override suspend fun update(settings: CycleSettings) {
-        val response = api.updateSettings(
-            CycleSettingsPatchRequest(
-                averageCycleLengthDays = settings.averageCycleLengthDays,
-                averagePeriodLengthDays = settings.averagePeriodLengthDays,
+    override suspend fun update(settings: CycleSettings) =
+        RequestCoordinator.withCycleSettingsLock {
+            val response = api.updateSettings(
+                CycleSettingsPatchRequest(
+                    averageCycleLengthDays = settings.averageCycleLengthDays,
+                    averagePeriodLengthDays = settings.averagePeriodLengthDays,
+                )
             )
-        )
-        response.result.error?.let { error(it.asMessage("update cycle settings")) }
-        cache.update { response.result.data?.toDomain() ?: settings }
-    }
+            response.result.error?.let { error(it.asMessage("update cycle settings")) }
 
-    private fun ApiErrorDto.asMessage(action: String) = "Failed to $action: ${message ?: code ?: "unknown error"}"
+            // Prefer the server's canonical response; fall back to the submitted value only if
+            // the endpoint intentionally omits the updated representation.
+            val saved = response.result.data?.toDomain() ?: settings
+            cache.set(saved)
+            Timber.tag(TAG).d("SETTINGS_MUTATION_APPLIED_TO_CACHE")
+        }
+
+    suspend fun clearCache() = cache.clear()
+
+    suspend fun invalidateCache() = cache.invalidate()
+
+
+    private fun ApiErrorDto.asMessage(action: String) =
+        "Failed to $action: ${message ?: code ?: "unknown error"}"
 }

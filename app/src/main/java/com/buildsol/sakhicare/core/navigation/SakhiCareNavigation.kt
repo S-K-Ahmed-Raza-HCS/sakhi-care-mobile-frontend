@@ -3,15 +3,19 @@ package com.buildsol.sakhicare.core.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.buildsol.sakhicare.presentation.component.HtmlWebView
 import com.buildsol.sakhicare.presentation.screen.auth.AuthViewModel
 import com.buildsol.sakhicare.presentation.screen.auth.ui.AuthRoot
 import com.buildsol.sakhicare.presentation.screen.auth.ui.ForgotPasswordRoot
 import com.buildsol.sakhicare.presentation.screen.cycleLog.CycleSetupRoute
 import com.buildsol.sakhicare.presentation.screen.dashboard.ui.DashboardRoute
+import com.buildsol.sakhicare.presentation.screen.dashboard.ui.FertileWindowDetailScreen
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingRootScreen
 import com.buildsol.sakhicare.presentation.screen.profile.ProfileScreen
@@ -28,13 +32,18 @@ fun SakhiCareNavigation(
 ) {
     NavDisplay(
         backStack = backstack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
         entryProvider = entryProvider {
             entry<AppDestination.Splash> {
                 SplashRoot(
                     viewModel = hiltViewModel<SplashViewModel>(),
-                    onAuthenticated = { backstack.add(AppDestination.Authentication()) },
-                    onUnauthenticated = { backstack.add(AppDestination.Onboarding) },
-                    onForceUpdate = {}
+                    onAuthenticated = { backstack.add(AppDestination.Home) },
+                    onUnauthenticated = { backstack.add(AppDestination.Authentication()) },
+                    onForceUpdate = {},
+                    onOnboarding = { backstack.add(AppDestination.Onboarding) }
                 )
             }
 
@@ -43,13 +52,13 @@ fun SakhiCareNavigation(
                 OnboardingRootScreen(
                     modifier = modifier,
                     viewModel = hiltViewModel<OnboardingViewModel>(),
-                    onOnboardingCompleted = {name,age,phoneNumber ->
-                        backstack.add(AppDestination.Authentication(
-                            name = name,
-                            age = age,
-                            phoneNumber = phoneNumber
-                        ))
-                    }
+                    onOnboardingCompleted = {
+                        backstack.removeAll {
+                            it is AppDestination.Onboarding
+                        }
+                        backstack.add(AppDestination.Authentication())
+                    },
+                    onLinkClick = { backstack.add(AppDestination.OpenLink(it)) }
                 )
             }
 
@@ -60,22 +69,25 @@ fun SakhiCareNavigation(
                 AuthRoot(
                     modifier = modifier,
                     viewModel = hiltViewModel<AuthViewModel>(),
-                    onNavigateBack = { backstack.removeLastOrNull() },
+                    onNavigateBack = { backstack.removeAll{
+                        it is AppDestination.Authentication
+                    } },
                     onNavigateToHome = { backstack.add(AppDestination.Home) },
                     onNavigateToForgotPassword = {backstack.add(AppDestination.ForgotPassword)},
-                    onNavigateToTerms = {}
+                    onNavigateToTerms = {backstack.add(AppDestination.TermsAndConditions)}
                 )
             }
 
-            entry<AppDestination.PadLog> {
 
-            }
 
             entry<AppDestination.Profile> {
                 ProfileScreen(
                     viewModel = hiltViewModel<ProfileViewModel>(),
                     onNavigateBack = {backstack.removeLastOrNull()},
-                    onNavigateToFirstScreen = {}
+                    onNavigateToFirstScreen = {
+                        backstack.clear()
+                        backstack.add(AppDestination.Authentication())
+                    }
                 )
             }
 
@@ -90,8 +102,15 @@ fun SakhiCareNavigation(
 
             entry<AppDestination.CycleLog> {
                 CycleSetupRoute(
-                    onNavigateHome = { backstack.add(AppDestination.Home) },
-                    onNavigateBack = { backstack.add(AppDestination.Home) }
+                    viewModel = hiltViewModel(),
+                    onNavigateHome = {
+                        backstack.removeLastOrNull()
+                        backstack.add(AppDestination.Home)
+                    },
+                    onNavigateBack = {
+                        backstack.removeLastOrNull()
+                        backstack.add(AppDestination.Home)
+                    }
                 )
             }
 
@@ -102,8 +121,8 @@ fun SakhiCareNavigation(
                     onNavigateToEditProfile = {backstack.add(AppDestination.Profile)},
                     onNavigateToAddAccount = {},
                     onNavigateToHelpSupport = {},
-                    onNavigateToPrivacy = {},
-                    onNavigateToTerms = {  },
+                    onNavigateToPrivacy = {backstack.add(AppDestination.PrivacyPolicy)},
+                    onNavigateToTerms = { backstack.add(AppDestination.TermsAndConditions) },
                 )
 
             }
@@ -113,6 +132,33 @@ fun SakhiCareNavigation(
                     viewModel = hiltViewModel(),
                     onNavigateBack = { backstack.removeLastOrNull()
                     backstack.add(AppDestination.Authentication())}
+                )
+            }
+
+            entry<AppDestination.FertileWindowDetail> {
+                FertileWindowDetailScreen(
+                    onClose = { backstack.removeLastOrNull() }
+                )
+            }
+
+            entry<AppDestination.TermsAndConditions> {
+                HtmlWebView(
+                    modifier = modifier,
+                    content = "https://apis.sakhicare.healcancersupport.com/terms"
+                )
+            }
+
+            entry<AppDestination.PrivacyPolicy> {
+                HtmlWebView(
+                    modifier = modifier,
+                    content = "https://apis.sakhicare.healcancersupport.com/privacy"
+                )
+            }
+
+            entry<AppDestination.OpenLink> {dest ->
+                HtmlWebView(
+                    modifier = modifier,
+                    content = dest.link ?: ""
                 )
             }
         },

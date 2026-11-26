@@ -22,5 +22,6 @@ sealed interface SplashStartupState {
 data class SplashUiState(
     val loading: Boolean = true,
     val isAuthenticated: Boolean = false,
+    val isOnboardingCompleted: Boolean = false,
     val startupState: SplashStartupState = SplashStartupState.Loading
 )

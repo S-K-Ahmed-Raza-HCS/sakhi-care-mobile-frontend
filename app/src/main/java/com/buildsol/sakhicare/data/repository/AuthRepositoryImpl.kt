@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.data.repository
 
 import android.content.Context
+import com.buildsol.sakhicare.core.network.RequestCoordinator
 import com.buildsol.sakhicare.data.auth.GoogleSignInManager
 import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.mapper.toDomain
@@ -43,33 +44,37 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun sendOtp(
         email: String,
         type: OtpType
-    ): Result<OtpInfo> = execute {
-        val response = authApiService.sendOtp(
-            SendOtpRequestDto(email, type.name)
-        )
+    ): Result<OtpInfo> = RequestCoordinator.withAuthLock {
+        execute {
+            val response = authApiService.sendOtp(
+                SendOtpRequestDto(email, type.name)
+            )
 
-        response.result.error?.let { throw AuthApiException(it) }
+            response.result.error?.let { throw AuthApiException(it) }
 
-        if (response.result.data == null) {
-            throw IllegalStateException("No OTP response returned")
+            if (response.result.data == null) {
+                throw IllegalStateException("No OTP response returned")
+            }
+            response.result.data.toDomain()
         }
-        response.result.data.toDomain()
     }
 
     override suspend fun verifyOtp(
         email: String,
         code: String,
         type: OtpType
-    ): Result<Unit> = execute {
-        val request = VerifyOtpRequestDto(email, code, type.name)
-        val response = authApiService.verifyOtp(
-            request
-        )
+    ): Result<Unit> = RequestCoordinator.withAuthLock {
+        execute {
+            val request = VerifyOtpRequestDto(email, code, type.name)
+            val response = authApiService.verifyOtp(
+                request
+            )
 
-        response.result.error?.let { throw AuthApiException(it) }
+            response.result.error?.let { throw AuthApiException(it) }
 
-        if (response.result.data?.verified != true) {
-            throw IllegalStateException("OTP verification failed")
+            if (response.result.data?.verified != true) {
+                throw IllegalStateException("OTP verification failed")
+            }
         }
     }
 
@@ -80,42 +85,46 @@ class AuthRepositoryImpl @Inject constructor(
         name: String,
         phoneNumber: String?,
         age: Int?
-    ): Result<AuthResult> = execute {
-        val response = authApiService.signup(
-            SignupRequestDto(
-                email = email,
-                password = password,
-                name = name,
-                phoneNumber = phoneNumber,
-                age = age,
-                otpCode = otpCode
+    ): Result<AuthResult> = RequestCoordinator.withAuthLock {
+        execute {
+            val response = authApiService.signup(
+                SignupRequestDto(
+                    email = email,
+                    password = password,
+                    name = name,
+                    phoneNumber = phoneNumber,
+                    age = age,
+                    otpCode = otpCode
+                )
             )
-        )
 
-        response.result.error?.let { throw AuthApiException(it) }
+            response.result.error?.let { throw AuthApiException(it) }
 
-        val authResult = response.result.data?.toDomain()
-            ?: throw IllegalStateException("No signup data returned")
+            val authResult = response.result.data?.toDomain()
+                ?: throw IllegalStateException("No signup data returned")
 
-        saveSession(authResult)
-        authResult
+            saveSession(authResult)
+            authResult
+        }
     }
 
     override suspend fun login(
         email: String,
         password: String
-    ): Result<AuthResult> = execute {
-        val response = authApiService.login(
-            LoginRequestDto(email, password)
-        )
+    ): Result<AuthResult> = RequestCoordinator.withAuthLock {
+        execute {
+            val response = authApiService.login(
+                LoginRequestDto(email, password)
+            )
 
-        response.result.error?.let { throw AuthApiException(it) }
+            response.result.error?.let { throw AuthApiException(it) }
 
-        val authResult = response.result.data?.toDomain()
-            ?: throw IllegalStateException("No login data returned")
+            val authResult = response.result.data?.toDomain()
+                ?: throw IllegalStateException("No login data returned")
 
-        saveSession(authResult)
-        authResult
+            saveSession(authResult)
+            authResult
+        }
     }
 
     override suspend fun googleLogin(
@@ -216,18 +225,20 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun restoreAccount(
         email: String,
         password: String
-    ): Result<AuthResult> = execute {
-        val response = authApiService.restoreAccount(
-            RestoreAccountRequestDto(email, password, restoreConfirmation = true)
-        )
+    ): Result<AuthResult> = RequestCoordinator.withAuthLock {
+        execute {
+            val response = authApiService.restoreAccount(
+                RestoreAccountRequestDto(email, password, restoreConfirmation = true)
+            )
 
-        response.result.error?.let { throw AuthApiException(it) }
+            response.result.error?.let { throw AuthApiException(it) }
 
-        val authResult = response.result.data?.toDomain()
-            ?: throw IllegalStateException("No restore-account data returned")
+            val authResult = response.result.data?.toDomain()
+                ?: throw IllegalStateException("No restore-account data returned")
 
-        saveSession(authResult)
-        authResult
+            saveSession(authResult)
+            authResult
+        }
     }
 
     private suspend fun saveSession(auth: AuthResult) {

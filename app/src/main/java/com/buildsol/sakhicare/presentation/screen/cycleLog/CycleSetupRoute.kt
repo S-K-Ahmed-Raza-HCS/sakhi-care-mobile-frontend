@@ -23,15 +23,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.LocalFlorist
 import androidx.compose.material.icons.outlined.Spa
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -136,7 +135,27 @@ private fun FormContent(state: CycleSetupState, onIntent: (CycleSetupIntent) -> 
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Switch(checked = state.isPregnant, onCheckedChange = null)
+                Switch(
+                    checked = state.isPregnant,
+                    onCheckedChange = null,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color(0xFFFFFFFF),
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        checkedBorderColor = MaterialTheme.colorScheme.primary,
+
+                        uncheckedThumbColor = Color(0xFFFFD5DF),
+                        uncheckedTrackColor = Color(0xFFFFF1F0),
+                        uncheckedBorderColor = Color(0xFFE37795),
+
+                        disabledCheckedThumbColor = Color(0xFFFFFFFF),
+                        disabledCheckedTrackColor = Color(0xFFE84D78),
+                        disabledCheckedBorderColor = Color(0xFFE84D78),
+
+                        disabledUncheckedThumbColor = Color(0xFFFFD5DF),
+                        disabledUncheckedTrackColor = Color(0xFFFFF1F0),
+                        disabledUncheckedBorderColor = Color(0xFFE84D78)
+                    )
+                )
                 Spacer(Modifier.width(12.dp))
                 Text("Are you pregnant?", style = MaterialTheme.typography.bodySmall)
             }
@@ -309,7 +328,7 @@ private fun FormCard(title: String, content: @Composable () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))
+            .background(Color(0xFFFBF1EE))
             .padding(16.dp)
     ) {
         Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
@@ -329,16 +348,16 @@ private fun StepperRow(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             valueText,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
             modifier = Modifier
                 .weight(1f)
                 .clip(MaterialTheme.shapes.small)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(Color.White)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         )
         Spacer(Modifier.width(8.dp))
-        StepperButton(Icons.Default.Remove, "Decrease", canDecrement, onDecrement)
-        StepperButton(Icons.Default.Add, "Increase", canIncrement, onIncrement)
+//        StepperButton(Icons.Default.Remove, "Decrease", canDecrement, onDecrement)
+//        StepperButton(Icons.Default.Add, "Increase", canIncrement, onIncrement)
     }
 }
 

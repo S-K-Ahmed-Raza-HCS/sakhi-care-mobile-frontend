@@ -86,9 +86,16 @@ class SessionDataSource @Inject constructor(
     fun isAuthenticated(): Flow<Boolean> =
         dataStoreHelper.get(DataStoreKey.AUTHENTICATED, false)
 
+    fun isOnboardingCompleted(): Flow<Boolean> =
+        dataStoreHelper.get(DataStoreKey.ONBOARDING_COMPLETED, false)
+
     suspend fun clearSession() {
         dataStoreHelper.clearSession()
         cachedAccessToken = null
         cachedUserId = null
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        dataStoreHelper.putBoolean(DataStoreKey.ONBOARDING_COMPLETED, completed)
     }
 }

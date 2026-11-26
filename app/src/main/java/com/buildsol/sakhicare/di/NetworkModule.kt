@@ -8,6 +8,7 @@ import com.buildsol.sakhicare.data.auth.GoogleSignInManager
 import com.buildsol.sakhicare.data.local.datastore.SessionDataSource
 import com.buildsol.sakhicare.data.local.datastore.SessionManager
 import com.buildsol.sakhicare.data.remote.api.AuthApiService
+import com.buildsol.sakhicare.data.remote.api.CompanionNoteApi
 import com.buildsol.sakhicare.data.remote.api.ConfigApi
 import com.buildsol.sakhicare.data.remote.api.CycleSettingsApiService
 import com.buildsol.sakhicare.data.remote.api.PeriodLogApiService
@@ -203,6 +204,13 @@ object NetworkModule {
         retrofit: Retrofit
     ): RecommendationApi =
         retrofit.create(RecommendationApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCompanionApiService(
+        retrofit: Retrofit
+    ): CompanionNoteApi =
+        retrofit.create(CompanionNoteApi::class.java)
 
 
 }

@@ -228,7 +228,7 @@ private fun FluidLogCardPreview() {
             description = "Log hydration and discharge patterns in seconds.",
             count = level,
             countUnit = "cups",
-            accentColor = Color(0xFF2196F3),
+            accentColor = MaterialTheme.colorScheme.primary,
             onIncrement = {level++},
             onDecrement = {level--},
             onNext = {},
@@ -240,7 +240,7 @@ private fun FluidLogCardPreview() {
                     level = level,
                     min = 0,
                     max = 10,
-                    emptyColor = Color(0xFF2196F3).copy(alpha = 0.1f),
+                    emptyColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
                     shapePath = ::dropletPath
                 )
             }

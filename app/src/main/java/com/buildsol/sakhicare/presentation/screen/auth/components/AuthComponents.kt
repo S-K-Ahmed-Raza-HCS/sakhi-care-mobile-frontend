@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +43,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -84,7 +88,7 @@ fun AuthTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: (@Composable () -> Unit)? = null
 ) {
-    val borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+    val borderColor = Color(0xFFEDF1F3)
 
     Column(
         modifier = modifier,
@@ -92,8 +96,9 @@ fun AuthTextField(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold
+            style = MaterialTheme.typography.bodySmall
+                .copy(fontWeight = FontWeight.Medium),
+            fontWeight = FontWeight.Medium
         )
         OutlinedTextField(
             value = value,
@@ -148,7 +153,9 @@ fun AuthPasswordField(
         visualTransformation = if (isVisible) {
             VisualTransformation.None
         } else {
-            PasswordVisualTransformation()
+            PasswordVisualTransformation(
+                mask = '*'
+            )
         },
         trailingIcon = {
             IconButton(onClick = onToggleVisibility) {
@@ -159,7 +166,8 @@ fun AuthPasswordField(
                         } else {
                             Icons.Outlined.Visibility
                         },
-                        contentDescription = if (visible) "Hide password" else "Show password"
+                        contentDescription = if (visible) "Hide password" else "Show password",
+                        tint = Color(0xFFACB5BB)
                     )
                 }
             }
@@ -210,22 +218,39 @@ fun GoogleButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    val shape = RoundedCornerShape(12.dp)
+
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(12.dp),
+        shape = shape,
         modifier = modifier
+            .shadow(
+                elevation = 2.dp,
+                shape = shape,
+                clip = false
+            )
             .fillMaxWidth()
-            .height(52.dp)
+            .height(56.dp),
+        border = BorderStroke(0.5.dp, Color(0xFFEAEAEA)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.White
+        ),
+        elevation = null
     ) {
         Image(
             painter = painterResource(R.drawable.ic_google),
             contentDescription = null,
             modifier = Modifier.size(20.dp)
         )
+
         Spacer(Modifier.width(12.dp))
+
         Crossfade(targetState = text, label = "googleButtonText") { label ->
-            Text(text = label, fontWeight = FontWeight.Medium)
+            Text(
+                text = label,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }

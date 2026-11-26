@@ -19,4 +19,21 @@
         <item quantity="one">%d Day</item>
         <item quantity="other">%d Days</item>
     </plurals>
+
+    <!-- Fertile Window Detail Screen -->
+    <string name="close">Close</string>
+    <string name="fertile_window_detail_title">Fertile Window Details</string>
+    <string name="fertile_window_detail_main_title">Your Fertile Window</string>
+    <string name="fertile_window_detail_main_subtitle">This is the best time to conceive</string>
+    <string name="fertile_window_ovulation_title">Ovulation Day</string>
+    <string name="fertile_window_ovulation_desc">Ovulation typically occurs in the middle of your fertile window. This is when an egg is released and available for fertilization.</string>
+    <string name="fertile_window_conception_title">Conception Probability</string>
+    <string name="fertile_window_conception_desc">Chances of conception are highest during the fertile window, peaking at ovulation.</string>
+    <string name="fertile_window_high">High</string>
+    <string name="fertile_window_medium">Medium</string>
+    <string name="fertile_window_low">Low</string>
+    <string name="fertile_window_tips_title">Tips for Conception</string>
+    <string name="fertile_window_tip_1">Have regular intercourse during your fertile window</string>
+    <string name="fertile_window_tip_2">Track your basal body temperature</string>
+    <string name="fertile_window_tip_3">Maintain a healthy lifestyle and diet</string>
 </resources>

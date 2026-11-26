@@ -33,11 +33,9 @@ class ResourceRepositoryImpl @Inject constructor(
             textMap.update(
                 response.result.data
             )
-            Log.e("DEBUG","textMap $response.toString()")
             Result.success(Unit)
 
         } catch (e: Exception) {
-            Log.e("DEBUG","textMap $e.toString()")
             Result.failure(
                 TextError.UNKNOWN
             )

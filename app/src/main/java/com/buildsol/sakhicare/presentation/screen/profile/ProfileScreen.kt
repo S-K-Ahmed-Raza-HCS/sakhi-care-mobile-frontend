@@ -1,8 +1,10 @@
 package com.buildsol.sakhicare.presentation.screen.profile
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,12 +47,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.buildsol.sakhicare.presentation.component.BackButton
 import com.buildsol.sakhicare.presentation.component.ProfileAvatar
 import kotlinx.coroutines.launch
 
@@ -67,7 +74,7 @@ fun ProfileScreen(
         viewModel.events.collect { event ->
             when (event) {
                 ProfileEvent.NavigateBack -> onNavigateBack()
-                ProfileEvent.NavigateToFirstScreen -> onNavigateToFirstScreen()
+                ProfileEvent.NavigateToSignIn -> onNavigateToFirstScreen()
                 // launch so a visible snackbar doesn't block the next event
                 is ProfileEvent.ShowMessage -> this@LaunchedEffect.launch {
                     snackbarHostState.showSnackbar(event.message)
@@ -101,9 +108,11 @@ private fun ProfileScreenContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onAction(ProfileAction.BackClicked) }) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
-                    }
+                   BackButton(
+                       modifier = Modifier.size(34.dp)
+                           .padding(start = 10.dp),
+                       onBack = { onAction(ProfileAction.BackClicked) }
+                   )
                 },
                 actions = {
                     ProfileOverflowMenu(
@@ -149,9 +158,10 @@ private fun ProfileScreenContent(
             contentAlignment = Alignment.Center
         ) {
             when {
+                uiState.isLoading ||
                 uiState.profile != null -> ProfileForm(uiState = uiState, onAction = onAction)
 
-                uiState.isLoading -> CircularProgressIndicator()
+//                uiState.isLoading -> CircularProgressIndicator()
 
                 uiState.error != null -> {
                     Column(
@@ -213,7 +223,8 @@ private fun ProfileForm(
             ProfileTextField(
                 value = profile.email,
                 onValueChange = {},
-                enabled = false
+                enabled = false,
+                trailingIcon = com.buildsol.sakhicare.R.drawable.sealcheck
             )
         }
 
@@ -267,6 +278,7 @@ private fun ProfileTextField(
     enabled: Boolean,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
+    @DrawableRes trailingIcon: Int? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
@@ -275,22 +287,39 @@ private fun ProfileTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(48.dp),
         enabled = enabled,
         isError = isError,
         singleLine = true,
         shape = RoundedCornerShape(8.dp),
-        textStyle = MaterialTheme.typography.bodyMedium,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(
+            fontSize = 14.sp
+        ),
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
+//        contentPadding = PaddingValues(
+//            horizontal = 12.dp,
+//            vertical = 4.dp
+//        ),
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedBorderColor = borderColor,
             disabledBorderColor = borderColor,
             disabledTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-        )
+        ),
+        trailingIcon = {
+            trailingIcon?.let {
+                Icon(
+                    painter = painterResource(it),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = Color(0xFF2F9E5B)
+                )
+            }
+        }
     )
 }
-
 @Composable
 private fun ProfileOverflowMenu(
     enabled: Boolean,

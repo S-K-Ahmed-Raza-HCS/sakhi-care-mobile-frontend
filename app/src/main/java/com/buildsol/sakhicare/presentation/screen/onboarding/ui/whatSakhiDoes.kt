@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +37,7 @@ import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiFunc
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiIconBox
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.SakhiOnboardingTopBar
 import com.buildsol.sakhicare.presentation.screen.onboarding.component.StaggeredEntrance
+import com.buildsol.sakhicare.presentation.theme.OnboardingIconRecord
 
 private data class SakhiFeature(
     @param:DrawableRes val icon: Int,
@@ -140,7 +140,7 @@ private fun WhatSakhiDoesContent(
                     title = f.title,
                     subtitle = f.subtitle,
                     iconTint = if (f.useAccent) MaterialTheme.colorScheme.primary
-                    else Color(0xFF6B7F70),
+                    else OnboardingIconRecord,
                 )
             }
         }
