@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.data.repository
 
 import com.buildsol.sakhicare.data.local.cache.InMemoryRuntimeCache
+import com.buildsol.sakhicare.data.local.cache.CacheManager
 import com.buildsol.sakhicare.data.mapper.toDomain
 import com.buildsol.sakhicare.data.mapper.toDto
 import com.buildsol.sakhicare.data.remote.api.ProfileApiService
@@ -20,6 +21,7 @@ import timber.log.Timber
 @Singleton
 class ProfileApiRepository @Inject constructor(
     private val profileApi: ProfileApiService,
+    private val cacheManager: CacheManager,
 ) : ProfileRepository {
 
     private companion object {
@@ -85,17 +87,25 @@ class ProfileApiRepository @Inject constructor(
 
     suspend fun clearProfileCache() = cache.clear()
 
-    override suspend fun deleteAccount():Result<AccountDeletion> {
-         try {
+    override suspend fun deleteAccount(): Result<AccountDeletion> {
+        return try {
             val response = profileApi.deleteAccount()
             response.result.error?.let {
                 return Result.failure(TextError.UNKNOWN)
             }
             val deleted = response.result.data?.toDomain()
                 ?: return Result.failure(TextError.INVALID_RESPONSE)
-             return Result.success(deleted)
-        }catch (e:Exception){
-            return Result.failure(TextError.UNKNOWN)
+
+            // Clear all caches and session data after successful account deletion
+            cacheManager.clearAllCaches()
+
+            Result.success(deleted)
+        } catch (e: IOException) {
+            Timber.tag(TAG).w(e, "DELETE_ACCOUNT_NETWORK_ERROR")
+            Result.failure(TextError.NETWORK_ERROR)
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "DELETE_ACCOUNT_FAILED")
+            Result.failure(TextError.UNKNOWN)
         }
     }
 }

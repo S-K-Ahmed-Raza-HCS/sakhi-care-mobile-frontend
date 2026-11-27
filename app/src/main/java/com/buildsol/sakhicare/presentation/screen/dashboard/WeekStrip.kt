@@ -168,7 +168,7 @@ fun DayCell(
         targetValue = when (type) {
             CycleDayType.Period -> scheme.primary
             CycleDayType.PredictedPeriod -> Color(0xFFFFD6E0)
-            CycleDayType.OvulationWindow -> if(LocalDate.now().isAfter(day)) Color(0xFFFFE082) else ovulation.container
+            CycleDayType.OvulationWindow -> if(LocalDate.now().isBefore(day)) Color(0xFFFFE082) else ovulation.container
             CycleDayType.Spotting,
             CycleDayType.None -> Color.Transparent
         },

@@ -6,6 +6,7 @@ import com.buildsol.sakhicare.domain.model.OtpType
 import com.buildsol.sakhicare.domain.model.Result
 import com.buildsol.sakhicare.domain.model.SignupParams
 import com.buildsol.sakhicare.domain.repository.AuthRepository
+import com.buildsol.sakhicare.domain.repository.ProfileRepository
 import javax.inject.Inject
 
 // GoogleSignInUseCase(context) stays as you already have it. It should end in authRepository.googleLogin(idToken).
@@ -57,7 +58,9 @@ class RestoreAccountUseCase @Inject constructor(
 }
 
 class LogoutUseCase @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val profileRepository: ProfileRepository
+
 ) {
     suspend operator fun invoke(allDevices: Boolean = false): Result<Unit> =
         authRepository.logout(allDevices)

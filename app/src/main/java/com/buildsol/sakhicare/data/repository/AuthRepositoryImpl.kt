@@ -38,7 +38,8 @@ class AuthRepositoryImpl @Inject constructor(
     private val authApiService: AuthApiService,
     private val sessionDataSource: SessionDataSource,
     private val googleSignInManager: GoogleSignInManager,
-    private val json: Json
+    private val json: Json,
+    private val cacheManager: com.buildsol.sakhicare.data.local.cache.CacheManager
 ) : AuthRepository {
 
     override suspend fun sendOtp(
@@ -206,20 +207,40 @@ class AuthRepositoryImpl @Inject constructor(
         sessionDataSource.clearSession()
     }
 
-    override suspend fun logout(
-        allDevices: Boolean
-    ): Result<Unit> = execute {
-        val response = authApiService.logout(
-            LogoutRequestDto(allDevices)
-        )
+    override suspend fun logout(allDevices: Boolean): Result<Unit> {
+        return try {
+            val response = authApiService.logout(LogoutRequestDto(allDevices))
 
-        response.result.error?.let { throw AuthApiException(it) }
+            response.result.error?.let { throw AuthApiException(it) }
 
-        if (response.result.data == null) {
-            throw IllegalStateException("No logout response returned")
+            if (response.result.data == null) {
+                throw IllegalStateException("No logout response returned")
+            }
+
+            // Clear all caches and session data
+            cacheManager.clearAllCaches()
+
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SocketTimeoutException) {
+            Result.failure(AuthError.TIMEOUT)
+        } catch (e: IOException) {
+            Result.failure(AuthError.NO_INTERNET)
+        } catch (e: AuthApiException) {
+            Result.failure(e.toAuthError())
+        } catch (e: HttpException) {
+            Result.failure(
+                when (e.code()) {
+                    401, 403 -> AuthError.UNAUTHORIZED
+                    429 -> AuthError.RATE_LIMIT_EXCEEDED
+                    408, 504 -> AuthError.TIMEOUT
+                    else -> AuthError.UNKNOWN
+                }
+            )
+        } catch (e: Exception) {
+            Result.failure(AuthError.UNKNOWN)
         }
-
-        sessionDataSource.clearSession()
     }
 
     override suspend fun restoreAccount(

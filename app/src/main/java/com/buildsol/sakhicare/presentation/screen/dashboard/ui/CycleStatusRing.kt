@@ -1,5 +1,6 @@
 package com.buildsol.sakhicare.presentation.screen.dashboard.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -51,7 +52,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -129,7 +132,7 @@ fun CycleStatusCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Outlined.Edit,
+                            painter = painterResource(R.drawable.ic_pen),
                             contentDescription = stringResource(R.string.cycle_status_edit),
                             modifier = Modifier.size(18.dp),
                         )
@@ -339,7 +342,11 @@ private fun RingCenter(
                         imageVector = Icons.Filled.WaterDrop,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier
+                            .size(16.dp)
+                            .graphicsLayer {
+                                rotationY = -180f
+                            },
                     )
                     Text(
                         text = stringResource(R.string.cycle_status_cycle_day),
@@ -403,7 +410,8 @@ private fun StatusBoxes(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -412,7 +420,7 @@ private fun StatusBoxes(
             modifier = Modifier.weight(1f),
             accent = if (content != null) scheme.primary else scheme.outline,
             container = Color.Transparent,
-            icon = Icons.Outlined.WaterDrop,
+            icon = R.drawable.outlined_drop,
             title = leftTitle,
             subtitle = leftSubtitle,
             onClick = null,
@@ -424,7 +432,7 @@ private fun StatusBoxes(
                 modifier = Modifier.weight(1f),
                 accent = scheme.tertiary,
                 container = Color.Transparent,
-                icon = Icons.Outlined.LocalFlorist,
+                icon = R.drawable.fertile_flower,
                 title = fertile.rangeLabel,
                 subtitle = fertileSubtitle,
                 onClick = { onIntent(CycleStatusIntent.FertileWindowDetailClicked) },
@@ -433,19 +441,20 @@ private fun StatusBoxes(
             FertileUi.Off -> InfoBox(
                 modifier = Modifier.weight(1f),
                 accent = scheme.tertiary,
-                container = scheme.tertiary,
-                icon = Icons.Outlined.NotificationsOff,
+                container = Color(0xFFFFE082),
+                icon = R.drawable.fertile_flower,
                 title = stringResource(R.string.cycle_status_turn_on),
                 iconBackground = Color.White,
                 subtitle = fertileSubtitle,
                 onClick = { onIntent(CycleStatusIntent.FertileWindowClicked) },
+                bell = Icons.Outlined.NotificationsOff
             )
 
             null -> InfoBox(
                 modifier = Modifier.weight(1f),
                 accent = scheme.outline,
                 container = Color.Transparent,
-                icon = Icons.Outlined.LocalFlorist,
+                icon = R.drawable.fertile_flower,
                 title = stringResource(R.string.cycle_status_unavailable),
                 subtitle = fertileSubtitle,
                 onClick = null,
@@ -458,12 +467,13 @@ private fun StatusBoxes(
 private fun InfoBox(
     accent: Color,
     container: Color,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: String,
     subtitle: String,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    iconBackground:Color = Color.Transparent
+    iconBackground:Color = Color.Transparent,
+    bell : ImageVector? = null
 ) {
     val shape = RoundedCornerShape(14.dp)
     val border = BorderStroke(1.dp, accent.copy(alpha = 0.7f))
@@ -473,26 +483,41 @@ private fun InfoBox(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(modifier = Modifier.size(24.dp)
+            Box(modifier = Modifier
+                .size(24.dp)
                 .background(iconBackground, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ){
                 Icon(
-                    imageVector = icon,
+                    painter = painterResource(icon),
                     contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(15.dp),
                 )
             }
             Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.Normal
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ){
+                    if (bell != null) {
+                        Icon(
+                            imageVector = bell,
+                            contentDescription = null,
+                            tint = Color.Black,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontWeight = FontWeight.Normal
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,

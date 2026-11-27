@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -83,11 +84,12 @@ fun CycleTrendsCard(
     onIntent: (CycleTrendsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tint = Color(0xFFFBF1EE)
     Card(
         modifier = modifier.fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
+            .border(1.dp, tint, MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = tint),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -137,11 +139,11 @@ private fun CardHeader(state: CycleTrendsState, onIntent: (CycleTrendsIntent) ->
             }
         }
         if (isContent) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "View detailed insights",
-                tint = MaterialTheme.colorScheme.primary,
-            )
+//            Icon(
+//                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+//                contentDescription = "View detailed insights",
+//                tint = MaterialTheme.colorScheme.primary,
+//            )
         }
     }
 }

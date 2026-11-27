@@ -25,9 +25,9 @@ fun HtmlWebView(
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
     // Steps back through in-app page history before leaving the screen.
-    BackHandler(enabled = canGoBack) {
-        webViewRef?.goBack()
-    }
+//    BackHandler(enabled = canGoBack) {
+//        webViewRef?.goBack()
+//    }
 
     AndroidView(
         modifier = modifier,

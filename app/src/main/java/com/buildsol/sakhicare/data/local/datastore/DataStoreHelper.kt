@@ -58,4 +58,17 @@ class DataStoreHelper(
     suspend fun putBoolean(key: Preferences.Key<Boolean>, value: Boolean) {
         dataStore.edit { it[key] = value }
     }
+
+    /**
+     * Clears user-specific DataStore flags that should be reset on logout or account deletion.
+     * Note: Session tokens (USER_ID, ACCESS_TOKEN, REFRESH_TOKEN, SESSION_ID, AUTHENTICATED)
+     * are cleared separately by clearSession() in SessionDataSource.
+     */
+    suspend fun clearUserData() {
+        dataStore.edit { preferences ->
+            preferences.remove(DataStoreKey.ONBOARDING_COMPLETED)
+            preferences.remove(DataStoreKey.NOTIFICATIONS_ENABLED)
+            preferences.remove(DataStoreKey.FERTILE_WINDOW_ENABLED)
+        }
+    }
 }
