@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -85,15 +88,23 @@ fun ForgotPasswordScreen(
     onAction: (ForgotPasswordAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var title by remember { mutableStateOf("Forgot Password?") }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {},
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     BackButton(
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier
+                            .size(34.dp)
                             .padding(start = 10.dp),
                         onBack = { onAction(ForgotPasswordAction.BackClicked) }
                     )
@@ -122,8 +133,14 @@ fun ForgotPasswordScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 when (step) {
-                    ForgotStep.EMAIL -> EmailStep(uiState, onAction)
-                    ForgotStep.NEW_PASSWORD -> PasswordStep(uiState, onAction)
+                    ForgotStep.EMAIL -> {
+                        title = "Forgot Password?"
+                        EmailStep(uiState, onAction)
+                    }
+                    ForgotStep.NEW_PASSWORD -> {
+                        title = "Set a new password"
+                        PasswordStep(uiState, onAction)
+                    }
                     ForgotStep.SUCCESS -> SuccessStep(onAction)
                 }
             }
@@ -145,11 +162,11 @@ fun ForgotPasswordScreen(
 @Composable
 private fun StepHeader(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
+//        Text(
+//            text = title,
+//            style = MaterialTheme.typography.headlineMedium,
+//            fontWeight = FontWeight.Bold
+//        )
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodyMedium,

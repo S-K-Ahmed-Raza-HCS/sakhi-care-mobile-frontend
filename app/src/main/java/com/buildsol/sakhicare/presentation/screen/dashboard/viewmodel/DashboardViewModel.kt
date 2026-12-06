@@ -151,7 +151,7 @@ class DashboardViewModel @Inject constructor(
                 val type = state.value.dayTypes[today]
                 if (intent.isPeriodToday) {
                     handle(logDay.logPeriod(today))
-                } else if(type == CycleDayType.Period || type == CycleDayType.PredictedPeriod){
+                } else{
 
                     logDay.logNotPeriod(today)
                 }

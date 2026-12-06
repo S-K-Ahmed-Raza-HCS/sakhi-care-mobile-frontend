@@ -48,25 +48,32 @@ class ObserveCalendarMarksUseCase @Inject constructor(
         val marks = HashMap<LocalDate, CalendarMark>()
         val logged = logs.associateBy { millisToLocalDate(it.startDateMillis) }
 
-        // 1. Logged facts always win. NOT_PERIOD gets no mark, and (below) blocks predictions.
-        for (log in logs) {
-            when (log.type) {
-                DayType.PERIOD -> marks[millisToLocalDate(log.startDateMillis)] = CalendarMark.PERIOD
-                DayType.SPOTTING -> marks[millisToLocalDate(log.startDateMillis)] = CalendarMark.SPOTTING
+        // Days logged as PERIOD or SPOTTING. NOT_PERIOD is deliberately excluded: it suppresses
+        // period predictions (it caps a period run) but must still show the fertile window, because
+        // "no period today" and "fertile" are not mutually exclusive.
+        val periodLogged = logged.filterValues { it.type != DayType.NOT_PERIOD }.keys
+
+        // 1. Logged facts always win. NOT_PERIOD gets no mark, and (below) blocks period predictions.
+        for ((startDateMillis, type) in logs) {
+            when (type) {
+                DayType.PERIOD -> marks[millisToLocalDate(startDateMillis)] = CalendarMark.PERIOD
+                DayType.SPOTTING -> marks[millisToLocalDate(startDateMillis)] = CalendarMark.SPOTTING
                 DayType.NOT_PERIOD -> Unit
             }
         }
 
-        // 2. Predictions never touch a day the user has logged in any way.
-        fun predict(date: LocalDate, mark: CalendarMark) {
-            if (date !in logged) marks.putIfAbsent(date, mark)
+        // 2. Predictions never touch a day the user has logged. "blocked" is the set of days to
+        // suppress: period predictions block any logged day, but the fertile window only blocks
+        // days logged as an actual period/spotting (so NOT_PERIOD days keep their fertile mark).
+        fun predict(date: LocalDate, mark: CalendarMark, blocked: Set<LocalDate> = logged.keys) {
+            if (date !in blocked) marks.putIfAbsent(date, mark)
         }
 
-        fun predictRange(startMillis: Long, endMillis: Long, mark: CalendarMark) {
+        fun predictRange(startMillis: Long, endMillis: Long, mark: CalendarMark, blocked: Set<LocalDate> = logged.keys) {
             val start = millisToLocalDate(startMillis)
             val end = millisToLocalDate(endMillis)
             for (i in 0..ChronoUnit.DAYS.between(start, end)) {
-                predict(start.plusDays(i), mark)
+                predict(start.plusDays(i), mark, blocked)
             }
         }
 
@@ -88,13 +95,13 @@ class ObserveCalendarMarksUseCase @Inject constructor(
         }
 
         if (fertileOn) {
-            cycle.fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE) }
+            cycle.fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE, periodLogged) }
             if (projectNext) {
                 CurrentCycle(
                     startDateMillis = nextStartMillis,
                     cycleLengthDays = cycle.cycleLengthDays,
                     periodLengthDays = cycle.periodLengthDays,
-                ).fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE) }
+                ).fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE, periodLogged) }
             }
         }
 

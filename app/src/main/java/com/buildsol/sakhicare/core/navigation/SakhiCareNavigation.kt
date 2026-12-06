@@ -11,8 +11,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.buildsol.sakhicare.presentation.component.HtmlWebView
 import com.buildsol.sakhicare.presentation.screen.auth.AuthViewModel
+import com.buildsol.sakhicare.presentation.screen.auth.forgot.ForgotPasswordRoot
 import com.buildsol.sakhicare.presentation.screen.auth.ui.AuthRoot
-import com.buildsol.sakhicare.presentation.screen.auth.ui.ForgotPasswordRoot
 import com.buildsol.sakhicare.presentation.screen.cycleLog.CycleSetupRoute
 import com.buildsol.sakhicare.presentation.screen.dashboard.ui.DashboardRoute
 import com.buildsol.sakhicare.presentation.screen.dashboard.ui.FertileWindowDetailScreen

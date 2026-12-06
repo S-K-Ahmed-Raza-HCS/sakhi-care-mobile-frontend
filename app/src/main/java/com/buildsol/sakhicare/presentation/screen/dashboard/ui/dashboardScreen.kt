@@ -123,38 +123,63 @@ fun DashboardRoute(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
     ) { paddingValues ->
-        BottomBarWrapper(
-            selectedTab = selectedTab,
-            onTabSelected = {  },
-            onFabClick = { logCb() },
-            modifier = Modifier.padding(paddingValues)
-        ){
-            DashboardScreen(
-                modifier = Modifier,
-                header = dash.header,
-                today = dash.today,
-                loggedDays = dash.loggedDays,
-                dayTypes = dash.dayTypes,
-                statusState = statusState,
-                onProfileClick = {dashboardViewModel.navigateToProfile()},
-                onStatusIntent = statusViewModel::onIntent,
-                showQuickQuestion = dash.showQuickQuestion,
-                onQuickAnswer = { isPeriodToday ->
-                    dashboardViewModel.onIntent(DashboardIntent.QuickAnswer(isPeriodToday))
-                },
-                trends = {
-                    CycleTrendsRoute(
-                        onNavigateToInsights = onNavigateToInsights,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        viewModel = trendsViewModel,
-                    )
-                },
-                recommendations = {
-                    RecommendationSection(viewModel = recommendationViewModel)
-                },
-            )
 
-        }
+        DashboardScreen(
+            modifier = Modifier.padding(paddingValues),
+            header = dash.header,
+            today = dash.today,
+            loggedDays = dash.loggedDays,
+            dayTypes = dash.dayTypes,
+            statusState = statusState,
+            onProfileClick = {dashboardViewModel.navigateToProfile()},
+            onStatusIntent = statusViewModel::onIntent,
+            showQuickQuestion = dash.showQuickQuestion,
+            onQuickAnswer = { isPeriodToday ->
+                dashboardViewModel.onIntent(DashboardIntent.QuickAnswer(isPeriodToday))
+            },
+            trends = {
+                CycleTrendsRoute(
+                    onNavigateToInsights = onNavigateToInsights,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    viewModel = trendsViewModel,
+                )
+            },
+            recommendations = {
+                RecommendationSection(viewModel = recommendationViewModel)
+            },
+        )
+//        BottomBarWrapper(
+//            selectedTab = selectedTab,
+//            onTabSelected = {  },
+//            onFabClick = { logCb() },
+//            modifier = Modifier.padding(paddingValues)
+//        ){
+//            DashboardScreen(
+//                modifier = Modifier,
+//                header = dash.header,
+//                today = dash.today,
+//                loggedDays = dash.loggedDays,
+//                dayTypes = dash.dayTypes,
+//                statusState = statusState,
+//                onProfileClick = {dashboardViewModel.navigateToProfile()},
+//                onStatusIntent = statusViewModel::onIntent,
+//                showQuickQuestion = dash.showQuickQuestion,
+//                onQuickAnswer = { isPeriodToday ->
+//                    dashboardViewModel.onIntent(DashboardIntent.QuickAnswer(isPeriodToday))
+//                },
+//                trends = {
+//                    CycleTrendsRoute(
+//                        onNavigateToInsights = onNavigateToInsights,
+//                        modifier = Modifier.padding(horizontal = 16.dp),
+//                        viewModel = trendsViewModel,
+//                    )
+//                },
+//                recommendations = {
+//                    RecommendationSection(viewModel = recommendationViewModel)
+//                },
+//            )
+//
+//        }
     }
 }
 
@@ -241,7 +266,7 @@ fun DashboardScreen(
         }
         item(key = "recs") { AnimateOnVisible(key = "recs") { recommendations() } }
         item(key = "trends") { AnimateOnVisible(key = "trends") { trends() } }
-        item(key = "spacer") { BottomBarSpacer() }
+//        item(key = "spacer") { BottomBarSpacer() }
     }
 
 
