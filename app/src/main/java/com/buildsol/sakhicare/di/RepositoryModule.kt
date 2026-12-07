@@ -3,6 +3,7 @@ package com.buildsol.sakhicare.di
 import com.buildsol.sakhicare.data.repository.AppConfigRepositoryImpl
 import com.buildsol.sakhicare.data.repository.AuthRepositoryImpl
 import com.buildsol.sakhicare.data.repository.CompanionNoteRepositoryImpl
+import com.buildsol.sakhicare.data.repository.HelpSupportRepositoryImpl
 import com.buildsol.sakhicare.data.repository.ProfileApiRepository
 import com.buildsol.sakhicare.data.repository.RecommendationRepositoryImpl
 import com.buildsol.sakhicare.data.repository.ResourceRepositoryImpl
@@ -15,6 +16,7 @@ import com.buildsol.sakhicare.domain.repository.CompanionNoteRepository
 import com.buildsol.sakhicare.domain.repository.CycleRepository
 import com.buildsol.sakhicare.domain.repository.CycleSettingsRepository
 import com.buildsol.sakhicare.domain.repository.DayLogRepository
+import com.buildsol.sakhicare.domain.repository.HelpSupportRepository
 import com.buildsol.sakhicare.domain.repository.ProfileRepository
 import com.buildsol.sakhicare.domain.repository.RecommendationRepository
 import com.buildsol.sakhicare.domain.repository.ResourceRepository
@@ -79,4 +81,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCompanionNoteRepository(impl: CompanionNoteRepositoryImpl): CompanionNoteRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHelpSupportRepository(impl: HelpSupportRepositoryImpl): HelpSupportRepository
 }

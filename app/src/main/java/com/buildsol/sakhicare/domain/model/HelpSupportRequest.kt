@@ -1,6 +1,7 @@
 package com.buildsol.sakhicare.domain.model
 
 data class HelpSupportRequest(
-    val category: HelpSupportCategory,
-    val message: String
+    val subject: String,
+    val message: String,
+    val category: String? = null
 )

@@ -48,5 +48,7 @@ sealed interface AppDestination : NavKey {
 
     @Serializable
     data object FertileWindowDetail : AppDestination
+    @Serializable
+    data object HelpSupportKey : AppDestination
 }
 

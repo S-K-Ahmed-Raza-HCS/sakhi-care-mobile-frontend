@@ -11,6 +11,7 @@ import com.buildsol.sakhicare.data.remote.api.AuthApiService
 import com.buildsol.sakhicare.data.remote.api.CompanionNoteApi
 import com.buildsol.sakhicare.data.remote.api.ConfigApi
 import com.buildsol.sakhicare.data.remote.api.CycleSettingsApiService
+import com.buildsol.sakhicare.data.remote.api.HelpSupportApiService
 import com.buildsol.sakhicare.data.remote.api.PeriodLogApiService
 import com.buildsol.sakhicare.data.remote.api.ProfileApiService
 import com.buildsol.sakhicare.data.remote.api.RecommendationApi
@@ -211,6 +212,13 @@ object NetworkModule {
         retrofit: Retrofit
     ): CompanionNoteApi =
         retrofit.create(CompanionNoteApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideHelpSupportApiService(
+        retrofit: Retrofit
+    ): HelpSupportApiService =
+        retrofit.create(HelpSupportApiService::class.java)
 
 
 }

@@ -16,6 +16,7 @@ import com.buildsol.sakhicare.presentation.screen.auth.ui.AuthRoot
 import com.buildsol.sakhicare.presentation.screen.cycleLog.CycleSetupRoute
 import com.buildsol.sakhicare.presentation.screen.dashboard.ui.DashboardRoute
 import com.buildsol.sakhicare.presentation.screen.dashboard.ui.FertileWindowDetailScreen
+import com.buildsol.sakhicare.presentation.screen.helpAndSuggestion.ui.HelpSupportRoute
 import com.buildsol.sakhicare.presentation.screen.onboarding.OnboardingViewModel
 import com.buildsol.sakhicare.presentation.screen.onboarding.ui.OnboardingRootScreen
 import com.buildsol.sakhicare.presentation.screen.profile.ProfileScreen
@@ -120,7 +121,7 @@ fun SakhiCareNavigation(
                     onNavigateBack = { backstack.removeLastOrNull() },
                     onNavigateToEditProfile = {backstack.add(AppDestination.Profile)},
                     onNavigateToAddAccount = {},
-                    onNavigateToHelpSupport = {},
+                    onNavigateToHelpSupport = {backstack.add(AppDestination.HelpSupportKey)},
                     onNavigateToPrivacy = {backstack.add(AppDestination.PrivacyPolicy)},
                     onNavigateToTerms = { backstack.add(AppDestination.TermsAndConditions) },
                 )
@@ -159,6 +160,15 @@ fun SakhiCareNavigation(
                 HtmlWebView(
                     modifier = modifier,
                     content = dest.link ?: ""
+                )
+            }
+
+            entry<AppDestination.HelpSupportKey> {
+                HelpSupportRoute(
+                    modifier = Modifier,
+                    onBackClick = {
+                        backstack.removeLastOrNull()
+                    }
                 )
             }
         },

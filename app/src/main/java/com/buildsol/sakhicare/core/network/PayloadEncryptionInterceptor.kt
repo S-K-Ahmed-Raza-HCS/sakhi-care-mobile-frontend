@@ -38,8 +38,9 @@ class PayloadEncryptionInterceptor(
         "/api/v1/auth/password-reset",
         "/api/v1/auth/restore-account",
         "/api/v1/health",
-        "/api/v1/companion-notes"
-
+        "/api/v1/companion-notes",
+        "/api/v1/help",
+        "/api/v1/suggestion"
     )
 
     override fun intercept(chain: Interceptor.Chain): Response {

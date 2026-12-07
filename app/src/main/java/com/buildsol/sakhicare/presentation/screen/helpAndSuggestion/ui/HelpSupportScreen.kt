@@ -12,22 +12,77 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buildsol.sakhicare.domain.model.HelpSupportCategory
+import com.buildsol.sakhicare.presentation.component.BackButton
 import com.buildsol.sakhicare.presentation.screen.helpAndSuggestion.HelpSupportUiState
+import com.buildsol.sakhicare.presentation.screen.helpAndSuggestion.HelpSupportViewModel
+import com.buildsol.sakhicare.presentation.screen.settings.SettingsAction
 import com.buildsol.sakhicare.presentation.theme.SakhiCareTheme
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HelpSupportRoute(
+    modifier: Modifier,
+    onBackClick: () -> Unit,
+    viewModel: HelpSupportViewModel = hiltViewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+
+    Scaffold(modifier = modifier.fillMaxSize(),
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = "Help & Suggestions",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                navigationIcon = {
+                    BackButton(
+                        modifier = Modifier.size(34.dp)
+                            .padding(start = 10.dp),
+                        onBack = { onBackClick() }
+                    )
+                }
+            )
+        }
+    ) {paddingValues ->
+        HelpSupportScreen(
+            modifier = modifier.padding(paddingValues),
+            state = state,
+            onBackClick = onBackClick,
+            onCategorySelected = viewModel::onCategorySelected,
+            onMessageChanged = viewModel::onMessageChanged,
+            onSubmit = viewModel::submit,
+            onSubmissionHandled = viewModel::resetSubmission
+        )
+    }
+
+}
 
 @Composable
 fun HelpSupportScreen(
+    modifier: Modifier,
     state: HelpSupportUiState,
     onBackClick: () -> Unit,
     onCategorySelected: (HelpSupportCategory) -> Unit,
@@ -42,24 +97,21 @@ fun HelpSupportScreen(
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Color(0xFFFFFEFD))
             .imePadding()
-            .padding(horizontal = 18.dp)
+            .padding(horizontal = 28.dp)
     ) {
 
         Spacer(Modifier.height(12.dp))
 
-        HelpSupportHeader(
-            onBackClick = onBackClick
-        )
 
         Spacer(Modifier.height(13.dp))
 
         Text(
             text = "Share a suggestion, report an issue, or ask for help.",
-            fontSize = 10.sp,
+            fontSize = 13.sp,
             color = Color(0xFF8290A5)
         )
 
@@ -93,12 +145,10 @@ fun HelpSupportScreen(
             enabled = state.canSubmit,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
-            shape = RoundedCornerShape(9.dp),
+                .height(52.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
-                disabledContainerColor =
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
             )
         ) {
             if (state.isLoading) {
@@ -139,7 +189,8 @@ private fun HelpSupportScreenPreview() {
             onCategorySelected = {},
             onMessageChanged = {},
             onSubmit = {},
-            onSubmissionHandled = {}
+            onSubmissionHandled = {},
+            modifier = Modifier
         )
     }
 }

@@ -1,18 +1,23 @@
-package com.buildsol.sakhicare.presentation.screen.helpAndSuggestion.ui
+package com.buildsol.sakhicare.presentation.screen.helpAndSuggestion
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buildsol.sakhicare.domain.model.HelpSupportCategory
 import com.buildsol.sakhicare.domain.model.HelpSupportRequest
+import com.buildsol.sakhicare.domain.model.SuggestionRequest
 import com.buildsol.sakhicare.domain.usecases.SubmitHelpSupportUseCase
-import com.buildsol.sakhicare.presentation.screen.helpAndSuggestion.HelpSupportUiState
+import com.buildsol.sakhicare.domain.usecases.SubmitSuggestionUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class HelpSupportViewModel(
-    private val submitHelpSupport: SubmitHelpSupportUseCase
+@HiltViewModel
+class HelpSupportViewModel @Inject constructor(
+    private val submitHelpSupport: SubmitHelpSupportUseCase,
+    private val submitSuggestion: SubmitSuggestionUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HelpSupportUiState())
@@ -25,7 +30,7 @@ class HelpSupportViewModel(
     }
 
     fun onMessageChanged(message: String) {
-        if (message.length <= 500) {
+        if (message.length <= MESSAGE_MAX_LENGTH) {
             _uiState.update {
                 it.copy(message = message, error = null)
             }
@@ -35,26 +40,50 @@ class HelpSupportViewModel(
     fun submit() {
         val current = _uiState.value
 
-        if (!current.canSubmit) {
-            return
-        }
+        if (!current.canSubmit) return
 
         viewModelScope.launch {
             _uiState.update {
                 it.copy(isLoading = true, error = null)
             }
 
-            val request = HelpSupportRequest(
-                category = current.category,
-                message = current.message.trim()
-            )
+            val message = current.message.trim()
 
-            submitHelpSupport(request)
+            val result = when (current.category) {
+                HelpSupportCategory.SUGGESTION -> {
+                    submitSuggestion(
+                        SuggestionRequest(suggestion = message)
+                    ).map { Unit }
+                }
+
+                HelpSupportCategory.NEED_HELP -> {
+                    submitHelpSupport(
+                        HelpSupportRequest(
+                            subject = "Need Help",
+                            message = message,
+                            category = null
+                        )
+                    ).map { Unit }
+                }
+
+                HelpSupportCategory.REPORT -> {
+                    submitHelpSupport(
+                        HelpSupportRequest(
+                            subject = "Bug Report",
+                            message = message,
+                            category = "bug"
+                        )
+                    ).map { Unit }
+                }
+            }
+
+            result
                 .onSuccess {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isSubmitted = true
+                            isSubmitted = true,
+                            error = null
                         )
                     }
                 }
@@ -63,7 +92,7 @@ class HelpSupportViewModel(
                         it.copy(
                             isLoading = false,
                             error = exception.message
-                                ?: "Something went wrong"
+                                ?: "Something went wrong. Please try again."
                         )
                     }
                 }
@@ -74,5 +103,9 @@ class HelpSupportViewModel(
         _uiState.update {
             HelpSupportUiState()
         }
+    }
+
+    private companion object {
+        const val MESSAGE_MAX_LENGTH = 500
     }
 }
