@@ -191,7 +191,7 @@ fun DayCell(
     val border by animateColorAsState(
         targetValue = when {
             isSelected -> if(type == CycleDayType.Period) scheme.outline else scheme.primary
-            isToday -> scheme.primary.copy(alpha = 0.5f)
+            isToday -> Color(0xFF7A5CC4)
             else -> Color.Transparent
         },
         animationSpec = tween(200),

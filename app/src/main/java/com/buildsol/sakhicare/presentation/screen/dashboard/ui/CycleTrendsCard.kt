@@ -253,8 +253,8 @@ private fun StatTiles(state: CycleTrendsState) {
     val free = (state as? CycleTrendsState.Content)?.freeDays?.let { "$it days" }
 
     Row(
-        modifier = Modifier.height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
     ) {
         StatTile(
             value = avg,
@@ -262,19 +262,18 @@ private fun StatTiles(state: CycleTrendsState) {
             icon = Icons.Outlined.WaterDrop,
             isLoading = isLoading,
             modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
+                .fillMaxWidth(0.5f)
         )
 
-        StatTile(
-            value = free,
-            label = "Free days",
-            icon = Icons.Outlined.EventAvailable,
-            isLoading = isLoading,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        )
+//        StatTile(
+//            value = free,
+//            label = "Free days",
+//            icon = Icons.Outlined.EventAvailable,
+//            isLoading = isLoading,
+//            modifier = Modifier
+//                .weight(1f)
+//                .fillMaxHeight()
+//        )
     }
 }
 

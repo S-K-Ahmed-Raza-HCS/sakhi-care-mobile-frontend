@@ -32,7 +32,9 @@ class CacheManager @Inject constructor(
      * - Session from DataStore
      * - User-specific DataStore flags (onboarding, notifications, etc.)
      */
-    suspend fun clearAllCaches() {
+    suspend fun clearAllCaches(
+        logout:Boolean = false
+    ) {
         Timber.tag(TAG).i("clearAllCaches: starting cache clear")
 
         // Clear in-memory runtime caches
@@ -44,9 +46,10 @@ class CacheManager @Inject constructor(
         // Clear session from DataStore (access tokens, etc.)
         sessionDataSource.clearSession()
 
-        // Clear user-specific DataStore flags
-        dataStoreHelper.clearUserData()
-
+        // Clear user-specific DataStore flags (delete only when the account is deleted)
+        if(!logout) {
+            dataStoreHelper.clearUserData()
+        }
         Timber.tag(TAG).i("clearAllCaches: cache clear complete")
     }
 

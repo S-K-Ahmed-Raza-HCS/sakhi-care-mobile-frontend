@@ -218,7 +218,7 @@ class AuthRepositoryImpl @Inject constructor(
             }
 
             // Clear all caches and session data
-            cacheManager.clearAllCaches()
+            cacheManager.clearAllCaches(true)
 
             Result.success(Unit)
         } catch (e: CancellationException) {

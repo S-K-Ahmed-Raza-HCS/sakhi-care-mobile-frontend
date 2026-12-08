@@ -62,7 +62,7 @@ import com.buildsol.sakhicare.presentation.screen.dashboard.RecommendationState
 import com.buildsol.sakhicare.presentation.theme.IconSize
 import com.buildsol.sakhicare.presentation.theme.IconSizes
 
-private val CardHeight = 150.dp
+private val CardHeight = 130.dp
 private val CardShape = RoundedCornerShape(16.dp)
 
 
@@ -101,7 +101,7 @@ fun RecommendationSectionContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(state.cards, key = { it.id }) { card ->
-                // 85% width so the next card peeks in and hints at scrolling
+                // 65% width so the next card peeks in and hints at scrolling
                 val cardModifier = Modifier.fillParentMaxWidth(0.65f)
                 when (card) {
                     is CardUi.Insight -> InsightCard(card, cardModifier)
