@@ -173,7 +173,7 @@ class OnboardingViewModel @Inject constructor(
     private fun nextStep(current: OnboardingStep): OnboardingStep? {
         return when (current) {
             OnboardingStep.WhatSakhiDoes -> OnboardingStep.PrivacyFirst
-            OnboardingStep.PrivacyFirst -> OnboardingStep.WhatMattersMost
+            OnboardingStep.PrivacyFirst -> null
             OnboardingStep.HowWouldYouUseSakhi -> handleUsageContinue()
             OnboardingStep.FamilyMemberSelection -> null
             OnboardingStep.OrgCode -> null

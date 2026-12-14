@@ -48,7 +48,7 @@ fun OnboardingRootScreen(
                             OnboardingRoute.PrivacyFirst
 
                         OnboardingRoute.PrivacyFirst ->
-                            OnboardingRoute.WhatMatterMost
+                                        route
 
                         OnboardingRoute.WhatMatterMost ->
                             OnboardingRoute.HowWouldYouUseSakhi
