@@ -1,0 +1,55 @@
+package com.sakhicare.app.data.repository
+
+import com.sakhicare.app.data.remote.api.TextApi
+import com.sakhicare.app.data.local.text.ResMap
+import com.sakhicare.app.domain.model.Result
+import com.sakhicare.app.domain.model.TextError
+import com.sakhicare.app.domain.repository.ResourceRepository
+import javax.inject.Inject
+
+class ResourceRepositoryImpl @Inject constructor(
+    private val textApi: TextApi,
+    private val textMap: ResMap
+) : ResourceRepository {
+
+    override suspend fun syncTexts(
+        language: String
+    ): Result<Unit> {
+
+        return try {
+
+            val response = textApi.getTexts(
+                language = language,
+                format = "dict"
+            )
+
+            response.result.error?.let { error ->
+                return Result.failure(
+                    TextError.UNKNOWN
+                )
+            }
+
+            textMap.update(
+                response.result.data
+            )
+            Result.success(Unit)
+
+        } catch (e: Exception) {
+            Result.failure(
+                TextError.UNKNOWN
+            )
+
+        }
+    }
+
+    override fun getText(
+        key: String,
+        default: String
+    ): String {
+        return textMap.getOrDefault(
+            key = key,
+            default = default
+        )
+    }
+
+}

@@ -18,7 +18,7 @@ val localProperties = Properties().apply{
 }
 
 android {
-    namespace = "com.buildsol.sakhicare"
+    namespace = "com.sakhicare.app"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -28,7 +28,7 @@ android {
     defaultConfig {
         buildConfigField("String", "CLIENT_ID", "\"${localProperties.getProperty("CLIENT_ID") ?: ""}\"")
         buildConfigField("String", "GOOGLE_AUTH_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_ID") ?: ""}\"")
-        applicationId = "com.buildsol.sakhicare"
+        applicationId = "com.sakhicare.app"
         minSdk = 27
         targetSdk = 37
         versionCode = 1

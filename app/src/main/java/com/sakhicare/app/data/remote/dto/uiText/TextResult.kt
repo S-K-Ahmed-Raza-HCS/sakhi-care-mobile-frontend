@@ -1,0 +1,10 @@
+package com.sakhicare.app.data.remote.dto.uiText
+
+import kotlinx.serialization.Serializable
+
+
+@Serializable
+data class TextResult(
+    val data: Map<String, ResDto>,
+    val error: String? = null
+)
