@@ -125,40 +125,40 @@ private fun FormContent(state: CycleSetupState, onIntent: (CycleSetupIntent) -> 
             )
             Spacer(Modifier.height(20.dp))
 
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = state.isPregnant,
-                        role = Role.Checkbox,
-                        onValueChange = { onIntent(CycleSetupIntent.PregnantChanged(it)) },
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Switch(
-                    checked = state.isPregnant,
-                    onCheckedChange = null,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color(0xFFFFFFFF),
-                        checkedTrackColor = MaterialTheme.colorScheme.primary,
-                        checkedBorderColor = MaterialTheme.colorScheme.primary,
-
-                        uncheckedThumbColor = Color(0xFFFFD5DF),
-                        uncheckedTrackColor = Color(0xFFFFF1F0),
-                        uncheckedBorderColor = Color(0xFFE37795),
-
-                        disabledCheckedThumbColor = Color(0xFFFFFFFF),
-                        disabledCheckedTrackColor = Color(0xFFE84D78),
-                        disabledCheckedBorderColor = Color(0xFFE84D78),
-
-                        disabledUncheckedThumbColor = Color(0xFFFFD5DF),
-                        disabledUncheckedTrackColor = Color(0xFFFFF1F0),
-                        disabledUncheckedBorderColor = Color(0xFFE84D78)
-                    )
-                )
-                Spacer(Modifier.width(12.dp))
-                Text("Are you pregnant?", style = MaterialTheme.typography.bodySmall)
-            }
+//            Row(
+//                Modifier
+//                    .fillMaxWidth()
+//                    .toggleable(
+//                        value = state.isPregnant,
+//                        role = Role.Checkbox,
+//                        onValueChange = { onIntent(CycleSetupIntent.PregnantChanged(it)) },
+//                    ),
+//                verticalAlignment = Alignment.CenterVertically,
+//            ) {
+//                Switch(
+//                    checked = state.isPregnant,
+//                    onCheckedChange = null,
+//                    colors = SwitchDefaults.colors(
+//                        checkedThumbColor = Color(0xFFFFFFFF),
+//                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+//                        checkedBorderColor = MaterialTheme.colorScheme.primary,
+//
+//                        uncheckedThumbColor = Color(0xFFFFD5DF),
+//                        uncheckedTrackColor = Color(0xFFFFF1F0),
+//                        uncheckedBorderColor = Color(0xFFE37795),
+//
+//                        disabledCheckedThumbColor = Color(0xFFFFFFFF),
+//                        disabledCheckedTrackColor = Color(0xFFE84D78),
+//                        disabledCheckedBorderColor = Color(0xFFE84D78),
+//
+//                        disabledUncheckedThumbColor = Color(0xFFFFD5DF),
+//                        disabledUncheckedTrackColor = Color(0xFFFFF1F0),
+//                        disabledUncheckedBorderColor = Color(0xFFE84D78)
+//                    )
+//                )
+//                Spacer(Modifier.width(12.dp))
+//                Text("Are you pregnant?", style = MaterialTheme.typography.bodySmall)
+//            }
             Spacer(Modifier.height(16.dp))
 
             FormCard(title = "Last Period Start Date *") {

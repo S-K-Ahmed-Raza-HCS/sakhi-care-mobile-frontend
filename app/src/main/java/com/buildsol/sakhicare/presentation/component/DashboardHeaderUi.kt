@@ -170,7 +170,7 @@ private fun StreakRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-//        MonthPill(visibleMonth, onMonthClick)
+        MonthPill(visibleMonth, onMonthClick)
     }
 }
 
@@ -183,7 +183,6 @@ private fun MonthPill(month: YearMonth, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -191,12 +190,6 @@ private fun MonthPill(month: YearMonth, onClick: () -> Unit) {
             text = label,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
-        )
-        Icon(
-            imageVector = Icons.Filled.KeyboardArrowDown,
-            contentDescription = "Change month",
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(20.dp),
         )
     }
 }

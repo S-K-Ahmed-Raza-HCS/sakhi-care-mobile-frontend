@@ -9,9 +9,7 @@ import com.buildsol.sakhicare.domain.usecases.CalendarMark
 import com.buildsol.sakhicare.domain.usecases.GetProfileUseCase
 import com.buildsol.sakhicare.domain.usecases.GetTodayCompanionNoteUseCase
 import com.buildsol.sakhicare.domain.usecases.LogDayUseCase
-import com.buildsol.sakhicare.domain.usecases.ObserveCalendarMarksUseCase
-import com.buildsol.sakhicare.domain.usecases.ObserveCycleDataUseCase
-import com.buildsol.sakhicare.domain.usecases.ObserveDayLogsUseCase
+import com.buildsol.sakhicare.domain.usecases.ObserveDashboardCycleDataUseCase
 import com.buildsol.sakhicare.domain.usecases.ObserveTodayUseCase
 import com.buildsol.sakhicare.domain.usecases.PeriodLogResult
 import com.buildsol.sakhicare.presentation.component.DashboardHeaderUi
@@ -65,10 +63,8 @@ sealed interface DashboardEffect {
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    observeDayLogs: ObserveDayLogsUseCase,
     observeToday: ObserveTodayUseCase,
-    observeCalendarMarks: ObserveCalendarMarksUseCase,
-    observeCycleData: ObserveCycleDataUseCase,
+    observeDashboardCycleData: ObserveDashboardCycleDataUseCase,
     private val getProfileUseCase: GetProfileUseCase,
     private val logDay: LogDayUseCase,
     private val getTodayCompanionNoteUseCase: GetTodayCompanionNoteUseCase,
@@ -90,16 +86,8 @@ class DashboardViewModel @Inject constructor(
 
     val state: StateFlow<DashboardState> =
         combine(
-            observeDayLogs().map { logs ->
-                logs.map { millisToLocalDate(it.startDateMillis) }.toSet()
-            },
+            observeDashboardCycleData(),
             observeToday(),
-            observeCalendarMarks().map { marks ->
-                marks.mapValues { it.value.toUi() }
-            },
-            // currentCycle is null until a PERIOD day exists.
-            observeCycleData().map { it.currentCycle == null },
-
             // Combine ViewModel-local state.
             combine(
                 profile,
@@ -108,11 +96,15 @@ class DashboardViewModel @Inject constructor(
             ) { user, prompt, note ->
                 Triple(user, prompt, note)
             },
-        ) { logged, today, dayTypes, noPeriodLogged, local ->
+        ) { dashboardCycleData, today, local ->
 
             val (user, prompt, note) = local
+            val logged = dashboardCycleData.logs
+                .map { millisToLocalDate(it.startDateMillis) }
+                .toSet()
+            val dayTypes = dashboardCycleData.calendarMarks.mapValues { it.value.toUi() }
 
-            Timber.e("today: $today, logged: $logged, dayTypes: $dayTypes, noPeriodLogged: $noPeriodLogged, user: $user, prompt: $prompt, note: $note")
+            Timber.e("today: $today, logged: $logged, dayTypes: $dayTypes, noPeriodLogged: ${dashboardCycleData.cycleData.currentCycle == null}, user: $user, prompt: $prompt, note: $note")
 
             DashboardState(
                 header = DEFAULT_HEADER.copy(
@@ -132,7 +124,7 @@ class DashboardViewModel @Inject constructor(
                 loggedDays = logged,
                 dayTypes = dayTypes,
                 showQuickQuestion = today !in logged,
-                showSetupPrompt = noPeriodLogged,
+                showSetupPrompt = dashboardCycleData.cycleData.currentCycle == null,
                 periodPrompt = prompt,
             )
         }.stateIn(

@@ -39,6 +39,12 @@ class ObserveCalendarMarksUseCase @Inject constructor(
             observeToday(),
         ) { data, logs, fertileOn, today -> compute(data, logs, fertileOn, today) }
 
+    /** Compute marks from data already loaded by a caller sharing a wider log range. */
+    fun from(data: DerivedCycleData, logs: List<DayLog>, fertileOn: Boolean, today: LocalDate): Map<LocalDate, CalendarMark> =
+        compute(data, logs, fertileOn, today)
+
+    fun observeFertileEnabled(): Flow<Boolean> = fertilePrefs.observeEnabled()
+
     private fun compute(
         data: DerivedCycleData,
         logs: List<DayLog>,
