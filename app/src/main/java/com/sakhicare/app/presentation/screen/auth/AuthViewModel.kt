@@ -58,7 +58,7 @@ class AuthViewModel @Inject constructor(
             AuthAction.BackClicked -> sendEvent(AuthEvent.NavigateBack)
 
             is AuthAction.ModeChanged -> _uiState.update {
-                it.copy(mode = action.mode, errors = AuthFieldErrors(), formError = null)
+                it.copy(email =  "" , password = "",mode = action.mode, errors = AuthFieldErrors(), formError = null)
             }
             is AuthAction.EmailChanged -> _uiState.update {
                 it.copy(

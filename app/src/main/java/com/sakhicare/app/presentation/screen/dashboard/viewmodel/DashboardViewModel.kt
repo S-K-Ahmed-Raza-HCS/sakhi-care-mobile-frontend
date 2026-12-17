@@ -1,4 +1,3 @@
-
 package com.sakhicare.app.presentation.screen.dashboard.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -9,9 +8,7 @@ import com.sakhicare.app.domain.usecases.CalendarMark
 import com.sakhicare.app.domain.usecases.GetProfileUseCase
 import com.sakhicare.app.domain.usecases.GetTodayCompanionNoteUseCase
 import com.sakhicare.app.domain.usecases.LogDayUseCase
-import com.sakhicare.app.domain.usecases.ObserveCalendarMarksUseCase
-import com.sakhicare.app.domain.usecases.ObserveCycleDataUseCase
-import com.sakhicare.app.domain.usecases.ObserveDayLogsUseCase
+import com.sakhicare.app.domain.usecases.ObserveDashboardCycleDataUseCase
 import com.sakhicare.app.domain.usecases.ObserveTodayUseCase
 import com.sakhicare.app.domain.usecases.PeriodLogResult
 import com.sakhicare.app.presentation.component.DashboardHeaderUi
@@ -23,7 +20,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -65,10 +61,8 @@ sealed interface DashboardEffect {
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    observeDayLogs: ObserveDayLogsUseCase,
     observeToday: ObserveTodayUseCase,
-    observeCalendarMarks: ObserveCalendarMarksUseCase,
-    observeCycleData: ObserveCycleDataUseCase,
+    observeDashboardCycleData: ObserveDashboardCycleDataUseCase,
     private val getProfileUseCase: GetProfileUseCase,
     private val logDay: LogDayUseCase,
     private val getTodayCompanionNoteUseCase: GetTodayCompanionNoteUseCase,
@@ -90,16 +84,8 @@ class DashboardViewModel @Inject constructor(
 
     val state: StateFlow<DashboardState> =
         combine(
-            observeDayLogs().map { logs ->
-                logs.map { millisToLocalDate(it.startDateMillis) }.toSet()
-            },
+            observeDashboardCycleData(),
             observeToday(),
-            observeCalendarMarks().map { marks ->
-                marks.mapValues { it.value.toUi() }
-            },
-            // currentCycle is null until a PERIOD day exists.
-            observeCycleData().map { it.currentCycle == null },
-
             // Combine ViewModel-local state.
             combine(
                 profile,
@@ -108,11 +94,15 @@ class DashboardViewModel @Inject constructor(
             ) { user, prompt, note ->
                 Triple(user, prompt, note)
             },
-        ) { logged, today, dayTypes, noPeriodLogged, local ->
+        ) { dashboardCycleData, today, local ->
 
             val (user, prompt, note) = local
+            val logged = dashboardCycleData.logs
+                .map { millisToLocalDate(it.startDateMillis) }
+                .toSet()
+            val dayTypes = dashboardCycleData.calendarMarks.mapValues { it.value.toUi() }
 
-            Timber.e("today: $today, logged: $logged, dayTypes: $dayTypes, noPeriodLogged: $noPeriodLogged, user: $user, prompt: $prompt, note: $note")
+            Timber.e("today: $today, logged: $logged, dayTypes: $dayTypes, noPeriodLogged: ${dashboardCycleData.cycleData.currentCycle == null}, user: $user, prompt: $prompt, note: $note")
 
             DashboardState(
                 header = DEFAULT_HEADER.copy(
@@ -132,7 +122,7 @@ class DashboardViewModel @Inject constructor(
                 loggedDays = logged,
                 dayTypes = dayTypes,
                 showQuickQuestion = today !in logged,
-                showSetupPrompt = noPeriodLogged,
+                showSetupPrompt = dashboardCycleData.cycleData.currentCycle == null,
                 periodPrompt = prompt,
             )
         }.stateIn(
