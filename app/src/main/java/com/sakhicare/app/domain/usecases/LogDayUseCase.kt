@@ -25,7 +25,7 @@ class LogDayUseCase @Inject constructor(
     suspend fun logPeriod(date: LocalDate): PeriodLogResult {
         val millis = localDateToMillis(date)
         val decision = calculator.checkPeriodLog(
-            days = days.observeDays(date.minusMonths(4)).first(),
+            days = days.observeDays(date.minusMonths(3)).first(),
             settings = settings.observeSettings().first(),
             dateMillis = millis,
         )

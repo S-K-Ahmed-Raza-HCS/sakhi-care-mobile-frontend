@@ -432,7 +432,7 @@ private fun StatusBoxes(
                 icon = R.drawable.fertile_flower,
                 title = fertile.rangeLabel,
                 subtitle = fertileSubtitle,
-                onClick = { onIntent(CycleStatusIntent.FertileWindowDetailClicked) },
+                onClick = { onIntent(CycleStatusIntent.FertileWindowClicked(false)) },
             )
 
             FertileUi.Off -> InfoBox(
@@ -443,7 +443,7 @@ private fun StatusBoxes(
                 title = stringResource(R.string.cycle_status_turn_on),
                 iconBackground = Color.White,
                 subtitle = fertileSubtitle,
-                onClick = { onIntent(CycleStatusIntent.FertileWindowClicked) },
+                onClick = { onIntent(CycleStatusIntent.FertileWindowClicked(true)) },
                 bell = Icons.Outlined.NotificationsOff
             )
 

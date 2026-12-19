@@ -20,7 +20,7 @@ class ObserveCycleDataUseCase @Inject constructor(
     private val clock: Clock,
 ) {
     operator fun invoke(): Flow<DerivedCycleData> = flow {
-        val from = LocalDate.now(clock).minusDays(LOOKBACK_DAYS)
+        val from = LocalDate.now(clock).minusMonths(LOOKBACK_MONTHS)
         emitAll(
             combine(dayLogs.observeDays(from), settings.observeSettings()) { days, s ->
                 calculator.derive(days, s)
@@ -29,6 +29,6 @@ class ObserveCycleDataUseCase @Inject constructor(
     }
 
     companion object {
-        const val LOOKBACK_DAYS = 365L
+        const val LOOKBACK_MONTHS = 4L
     }
 }

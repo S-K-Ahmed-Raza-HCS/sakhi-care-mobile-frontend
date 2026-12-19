@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sakhicare.app.domain.model.CompanionNote
 import com.sakhicare.app.domain.model.UserProfile
+import com.sakhicare.app.domain.repository.UserPreferencesRepository
 import com.sakhicare.app.domain.usecases.CalendarMark
 import com.sakhicare.app.domain.usecases.GetProfileUseCase
 import com.sakhicare.app.domain.usecases.GetTodayCompanionNoteUseCase
@@ -20,6 +21,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -38,11 +41,12 @@ data class PeriodPrompt(val dateMillis: Long)
 data class DashboardState(
     val header: DashboardHeaderUi,
     val today: LocalDate,
-    /** Any day with a log. Drives the streak and the quick question. */
+    /** Dates with a log, used by the week strip and quick question. */
     val loggedDays: Set<LocalDate> = emptySet(),
     /** What the week strip paints for each date. Missing key = nothing. */
     val dayTypes: Map<LocalDate, CycleDayType> = emptyMap(),
     val showQuickQuestion: Boolean = false,
+    val estimatedPeriodStart: LocalDate? = null,
     /** True only while no period has ever been logged. */
     val showSetupPrompt: Boolean = false,
     val periodPrompt: PeriodPrompt? = null,
@@ -67,6 +71,7 @@ class DashboardViewModel @Inject constructor(
     private val logDay: LogDayUseCase,
     private val getTodayCompanionNoteUseCase: GetTodayCompanionNoteUseCase,
     private val clock: Clock,
+    private val userPreferenceRepository : UserPreferencesRepository
 ) : ViewModel() {
 
     private val periodPrompt = MutableStateFlow<PeriodPrompt?>(null)
@@ -78,6 +83,18 @@ class DashboardViewModel @Inject constructor(
      * Null means the API hasn't returned a note or the request failed.
      */
     private val companionNote = MutableStateFlow<CompanionNote?>(null)
+
+    /** Hides the pre-estimate question for the rest of today without logging a false answer. */
+    private val quickQuestionDismissedDate = MutableStateFlow<LocalDate?>(null)
+
+    private val streak = flow {
+        userPreferenceRepository.updateStreak()
+        emitAll(userPreferenceRepository.getCurrentStreak())
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = 0,
+    )
 
     private val _effects = Channel<DashboardEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
@@ -91,12 +108,16 @@ class DashboardViewModel @Inject constructor(
                 profile,
                 periodPrompt,
                 companionNote,
-            ) { user, prompt, note ->
-                Triple(user, prompt, note)
+                quickQuestionDismissedDate,
+                streak,
+            ) { user, prompt, note, dismissedDate, currentStreak ->
+                DashboardLocalState(user, prompt, note, dismissedDate, currentStreak)
             },
         ) { dashboardCycleData, today, local ->
 
-            val (user, prompt, note) = local
+            val user = local.user
+            val prompt = local.prompt
+            val note = local.note
             val logged = dashboardCycleData.logs
                 .map { millisToLocalDate(it.startDateMillis) }
                 .toSet()
@@ -112,7 +133,7 @@ class DashboardViewModel @Inject constructor(
 
                     avatarUrl = user?.avatarUrl,
 
-                    streakLogged = streak(logged, today),
+                    streakLogged = local.streak.coerceAtMost(STREAK_GOAL),
 
                     // Real companion note from the API.
                     quoteLine = note?.userQuote ?: DEFAULT_HEADER.quoteLine,
@@ -121,7 +142,11 @@ class DashboardViewModel @Inject constructor(
                 today = today,
                 loggedDays = logged,
                 dayTypes = dayTypes,
-                showQuickQuestion = today !in logged,
+                estimatedPeriodStart = dashboardCycleData.estimatedPeriodStart,
+                showQuickQuestion = dashboardCycleData.estimatedPeriodStart?.let { expectedStart ->
+                    today !in logged && today != local.quickQuestionDismissedDate &&
+                        !today.isBefore(expectedStart.minusDays(1))
+                } ?: false,
                 showSetupPrompt = dashboardCycleData.cycleData.currentCycle == null,
                 periodPrompt = prompt,
             )
@@ -138,11 +163,14 @@ class DashboardViewModel @Inject constructor(
         when (intent) {
             is DashboardIntent.QuickAnswer -> viewModelScope.launch {
                 val today = LocalDate.now(clock)
-                val type = state.value.dayTypes[today]
+                val expectedStart = state.value.estimatedPeriodStart ?: return@launch
                 if (intent.isPeriodToday) {
                     handle(logDay.logPeriod(today))
-                } else{
-
+                } else if (today.isBefore(expectedStart)) {
+                    // The question is asked one day early as a reminder. A "no" that early
+                    // should not shift the estimate or create a NOT_PERIOD log.
+                    quickQuestionDismissedDate.value = today
+                } else {
                     logDay.logNotPeriod(today)
                 }
             }
@@ -237,20 +265,6 @@ class DashboardViewModel @Inject constructor(
             streakGoal = STREAK_GOAL,
         )
 
-        fun streak(
-            logged: Set<LocalDate>,
-            today: LocalDate,
-        ): Int {
-            var day = if (today in logged) today else today.minusDays(1)
-            var count = 0
-
-            while (day in logged && count < STREAK_GOAL) {
-                count++
-                day = day.minusDays(1)
-            }
-
-            return count
-        }
     }
 }
 
@@ -260,6 +274,14 @@ private fun CalendarMark.toUi(): CycleDayType = when (this) {
     CalendarMark.FERTILE -> CycleDayType.OvulationWindow
     CalendarMark.SPOTTING -> CycleDayType.Spotting
 }
+
+private data class DashboardLocalState(
+    val user: UserProfile?,
+    val prompt: PeriodPrompt?,
+    val note: CompanionNote?,
+    val quickQuestionDismissedDate: LocalDate?,
+    val streak : Int
+)
 
 private fun millisToLocalDate(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis)

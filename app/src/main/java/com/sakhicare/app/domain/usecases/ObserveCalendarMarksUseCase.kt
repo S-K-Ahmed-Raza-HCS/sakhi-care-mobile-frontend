@@ -1,7 +1,6 @@
 package com.sakhicare.app.domain.usecases
 
 import com.sakhicare.app.core.domain.fertileWindow
-import com.sakhicare.app.domain.model.CurrentCycle
 import com.sakhicare.app.domain.model.DayLog
 import com.sakhicare.app.domain.model.DayType
 import com.sakhicare.app.domain.model.DerivedCycleData
@@ -44,6 +43,42 @@ class ObserveCalendarMarksUseCase @Inject constructor(
         compute(data, logs, fertileOn, today)
 
     fun observeFertileEnabled(): Flow<Boolean> = fertilePrefs.observeEnabled()
+
+    /** The expected start moves one day for every logged no-period answer on/after its estimate. */
+    fun estimatedPeriodStart(
+        data: DerivedCycleData,
+        logs: List<DayLog>,
+        today: LocalDate
+    ): LocalDate? {
+        val cycle = data.currentCycle ?: return null
+
+        val baseStart = millisToLocalDate(cycle.startDateMillis)
+            .plusDays(cycle.cycleLengthDays.toLong())
+
+        val logsByDate = logs.associateBy {
+            millisToLocalDate(it.startDateMillis)
+        }
+
+        var expectedStart = baseStart
+
+        while (!expectedStart.isAfter(today)) {
+            when (logsByDate[expectedStart]?.type) {
+                DayType.NOT_PERIOD -> {
+                    expectedStart = expectedStart.plusDays(1)
+                }
+
+                DayType.PERIOD -> {
+                    break
+                }
+
+                else -> {
+                    break
+                }
+            }
+        }
+
+        return expectedStart
+    }
 
     private fun compute(
         data: DerivedCycleData,
@@ -88,27 +123,25 @@ class ObserveCalendarMarksUseCase @Inject constructor(
         // Unlogged days inside the current period (already capped by NOT_PERIOD logs).
         data.estimatedPeriodDays.forEach { predict(millisToLocalDate(it), CalendarMark.PREDICTED_PERIOD) }
 
-        // Next period: only if it hasn't started yet. If the user is late, the status card says
-        // so; painting past days as predicted period would be wrong.
-        val nextStartMillis = cycle.startDateMillis + cycle.cycleLengthDays * 86_400_000L
-        val projectNext = millisToLocalDate(nextStartMillis) >= today
+        // Move the predicted period one day for every "no period" answer on its estimated days.
+        val nextStart = estimatedPeriodStart(data, logs, today) ?: return marks
+        val projectNext = !nextStart.isBefore(today)
         if (projectNext) {
             predictRange(
-                nextStartMillis,
-                nextStartMillis + (cycle.periodLengthDays - 1) * 86_400_000L,
+                nextStart.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+                nextStart.plusDays(cycle.periodLengthDays - 1L)
+                    .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
                 CalendarMark.PREDICTED_PERIOD,
             )
         }
 
         if (fertileOn) {
+            // Fertile predictions belong to a cycle with an actual PERIOD start. Do not
+            // prepaint the fertile window of the next, still-estimated cycle.
+//            it does not shift now because according to some studies delayed period does not mean delayed
+//            fertile days but some times ovulation itself becomes the reason for the delay so in that case
+//            we does not proper info about the reason so we are not shifting the fetile window
             cycle.fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE, periodLogged) }
-            if (projectNext) {
-                CurrentCycle(
-                    startDateMillis = nextStartMillis,
-                    cycleLengthDays = cycle.cycleLengthDays,
-                    periodLengthDays = cycle.periodLengthDays,
-                ).fertileWindow()?.let { predictRange(it.startMillis, it.endMillis, CalendarMark.FERTILE, periodLogged) }
-            }
         }
 
         return marks
@@ -117,7 +150,7 @@ class ObserveCalendarMarksUseCase @Inject constructor(
     private fun millisToLocalDate(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
 
     private companion object {
-        // WeekStrip shows from the 1st of last month, which is at most 61 days back.
+        // Standalone callers need enough recent logs for the week strip.
         const val LOGS_LOOKBACK_DAYS = 62L
     }
 }

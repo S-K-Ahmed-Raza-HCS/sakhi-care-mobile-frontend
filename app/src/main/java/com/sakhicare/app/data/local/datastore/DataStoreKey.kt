@@ -1,6 +1,8 @@
 package com.sakhicare.app.data.local.datastore
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 object DataStoreKey {
@@ -19,4 +21,7 @@ object DataStoreKey {
 
     val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
     val SESSION_ID = stringPreferencesKey("session_id")
+
+    val LAST_OPENED_TIME = longPreferencesKey("last_opened_time")
+    val CURRENT_STREAK = intPreferencesKey("current_streak")
 }

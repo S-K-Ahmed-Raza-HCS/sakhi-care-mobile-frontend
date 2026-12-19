@@ -69,6 +69,8 @@ class DataStoreHelper(
             preferences.remove(DataStoreKey.ONBOARDING_COMPLETED)
             preferences.remove(DataStoreKey.NOTIFICATIONS_ENABLED)
             preferences.remove(DataStoreKey.FERTILE_WINDOW_ENABLED)
+            preferences.remove(DataStoreKey.LAST_OPENED_TIME)
+            preferences.remove(DataStoreKey.CURRENT_STREAK)
         }
     }
 }

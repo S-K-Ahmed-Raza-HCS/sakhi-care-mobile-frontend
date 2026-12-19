@@ -23,7 +23,7 @@ class ObserveDashboardCycleDataUseCase @Inject constructor(
     private val clock: Clock,
 ) {
     operator fun invoke(): Flow<DashboardCycleData> = flow {
-        val logsFrom = LocalDate.now(clock).minusDays(ObserveCycleDataUseCase.LOOKBACK_DAYS)
+        val logsFrom = LocalDate.now(clock).minusMonths(ObserveCycleDataUseCase.LOOKBACK_MONTHS)
         val logs = dayLogs.observeDays(logsFrom)
         val cycleData = combine(logs, settings.observeSettings()) { days, cycleSettings ->
             calculator.derive(days, cycleSettings)
@@ -39,6 +39,7 @@ class ObserveDashboardCycleDataUseCase @Inject constructor(
                 DashboardCycleData(
                     cycleData = cycle,
                     logs = days,
+                    estimatedPeriodStart = calendarMarks.estimatedPeriodStart(cycle, days, today),
                     calendarMarks = calendarMarks.from(cycle, days, fertileOn, today),
                 )
             }
@@ -49,5 +50,6 @@ class ObserveDashboardCycleDataUseCase @Inject constructor(
 data class DashboardCycleData(
     val cycleData: DerivedCycleData,
     val logs: List<DayLog>,
+    val estimatedPeriodStart: LocalDate?,
     val calendarMarks: Map<LocalDate, CalendarMark>,
 )

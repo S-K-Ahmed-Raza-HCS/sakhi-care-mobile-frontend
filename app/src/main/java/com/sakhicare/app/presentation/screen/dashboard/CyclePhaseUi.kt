@@ -33,7 +33,7 @@ sealed interface CycleStatusState {
 sealed interface CycleStatusIntent {
     data object LogClicked : CycleStatusIntent
     data object EditClicked : CycleStatusIntent
-    data object FertileWindowClicked : CycleStatusIntent
+    data class FertileWindowClicked(val set : Boolean) : CycleStatusIntent
     data object FertileWindowDetailClicked : CycleStatusIntent
 }
 
