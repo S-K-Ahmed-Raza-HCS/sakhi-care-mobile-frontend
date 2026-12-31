@@ -10,8 +10,23 @@ data class CompanionNoteDto(
     val category: String,
     val cyclePhase: String? = null,
     val symptomTrigger: String? = null,
+    val moodTrigger: String? = null,
     val detectedPhase: String? = null,
     val detectedSymptom: String? = null,
+    val streak: StreakDto? = null
+)
+
+@Serializable
+data class StreakDto(
+    val currentStreak: Int,
+    val longestStreak: Int,
+    val completedCycles: Int,
+    val maxStreak: Int,
+    val lastStreakAt: String? = null,
+    val lastStreakDate: String? = null,
+    val incremented: Boolean,
+    val wasReset: Boolean,
+    val cycleCompleted: Boolean
 )
 
 /** API envelope used by the companion-notes endpoints: { "result": { "data": ..., "error": ... } }. */

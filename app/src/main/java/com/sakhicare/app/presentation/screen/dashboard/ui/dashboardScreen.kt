@@ -82,7 +82,7 @@ fun DashboardRoute(
     LaunchedEffect(dashboardViewModel) {
         dashboardViewModel.effects.collect { effect ->
             when(effect){
-               DashboardEffect.NavigateToProfile -> profileCb()
+                DashboardEffect.NavigateToProfile -> profileCb()
                 DashboardEffect.SavedAsSpotting -> {
                     snackbar.showSnackbar("Logged as spotting. It's too soon after your last period.")
                 }
@@ -113,6 +113,15 @@ fun DashboardRoute(
             onNewPeriod = { dashboardViewModel.onIntent(DashboardIntent.ResolvePrompt(true)) },
             onSpotting = { dashboardViewModel.onIntent(DashboardIntent.ResolvePrompt(false)) },
             onDismiss = { dashboardViewModel.onIntent(DashboardIntent.DismissPrompt) },
+        )
+    }
+
+    // One dialog at a time: the streak popup waits for the others.
+    val streakDays = dash.celebrateStreakDays
+    if (streakDays != null && dash.periodPrompt == null && !(dash.showSetupPrompt && !setupDismissed)) {
+        StreakCompletedDialog(
+            days = streakDays,
+            onDismiss = { dashboardViewModel.onIntent(DashboardIntent.DismissStreakDialog) },
         )
     }
 

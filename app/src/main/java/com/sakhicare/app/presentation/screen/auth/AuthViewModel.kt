@@ -7,9 +7,11 @@ import com.sakhicare.app.domain.model.AuthError
 import com.sakhicare.app.domain.model.OtpType
 import com.sakhicare.app.domain.model.Result
 import com.sakhicare.app.domain.model.SignupParams
+import com.sakhicare.app.domain.usecases.GetRememberMeProfileUseCase
 import com.sakhicare.app.domain.usecases.GoogleSignInUseCase
 import com.sakhicare.app.domain.usecases.LoginUseCase
 import com.sakhicare.app.domain.usecases.RestoreAccountUseCase
+import com.sakhicare.app.domain.usecases.SaveRememberMeProfileUseCase
 import com.sakhicare.app.domain.usecases.SendOtpUseCase
 import com.sakhicare.app.domain.usecases.SignupUseCase
 import com.sakhicare.app.domain.usecases.VerifyOtpUseCase
@@ -32,9 +34,30 @@ class AuthViewModel @Inject constructor(
     private val signupUseCase: SignupUseCase,
     private val googleSignInUseCase: GoogleSignInUseCase,
     private val restoreAccountUseCase: RestoreAccountUseCase,
+    private val saveRememberMeProfileUseCase: SaveRememberMeProfileUseCase,
+    private val getRememberMeProfileUseCase: GetRememberMeProfileUseCase,
     sendOtpUseCase: SendOtpUseCase,
     verifyOtpUseCase: VerifyOtpUseCase
 ) : ViewModel() {
+
+    init {
+        loadSavedProfile()
+    }
+
+    private fun loadSavedProfile() {
+        viewModelScope.launch {
+            val savedProfile = getRememberMeProfileUseCase()
+            if (savedProfile != null) {
+                _uiState.update {
+                    it.copy(
+                        email = savedProfile.email,
+                        password = savedProfile.password,
+                        rememberMe = true
+                    )
+                }
+            }
+        }
+    }
 
     private val otp = OtpController(
         scope = viewModelScope,
@@ -133,6 +156,11 @@ class AuthViewModel @Inject constructor(
 
             when (val result = loginUseCase(state.email, state.password)) {
                 is Result.Success -> {
+                    saveRememberMeProfileUseCase(
+                        email = state.email,
+                        password = state.password,
+                        isRememberMe = state.rememberMe
+                    )
                     _uiState.update { it.copy(isLoading = false) }
                     _events.send(AuthEvent.NavigateToHome)
                 }

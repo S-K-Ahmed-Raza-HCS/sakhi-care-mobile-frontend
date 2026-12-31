@@ -3,6 +3,7 @@ package com.sakhicare.app.data.repository
 import android.content.Context
 import com.sakhicare.app.core.network.RequestCoordinator
 import com.sakhicare.app.data.auth.GoogleSignInManager
+import com.sakhicare.app.data.local.cache.CacheManager
 import com.sakhicare.app.data.local.datastore.SessionDataSource
 import com.sakhicare.app.data.mapper.toDomain
 import com.sakhicare.app.data.remote.api.AuthApiService
@@ -24,6 +25,7 @@ import com.sakhicare.app.domain.model.OtpInfo
 import com.sakhicare.app.domain.model.OtpType
 import com.sakhicare.app.domain.model.Result
 import com.sakhicare.app.domain.repository.AuthRepository
+import com.sakhicare.app.domain.repository.ProfileStorage
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
@@ -39,7 +41,8 @@ class AuthRepositoryImpl @Inject constructor(
     private val sessionDataSource: SessionDataSource,
     private val googleSignInManager: GoogleSignInManager,
     private val json: Json,
-    private val cacheManager: com.sakhicare.app.data.local.cache.CacheManager
+    private val cacheManager: CacheManager,
+    private val profileStorage: ProfileStorage
 ) : AuthRepository {
 
     override suspend fun sendOtp(

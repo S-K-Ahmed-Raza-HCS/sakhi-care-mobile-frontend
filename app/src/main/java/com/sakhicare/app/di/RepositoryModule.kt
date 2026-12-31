@@ -7,6 +7,7 @@ import com.sakhicare.app.data.repository.HelpSupportRepositoryImpl
 import com.sakhicare.app.data.repository.ProfileApiRepository
 import com.sakhicare.app.data.repository.RecommendationRepositoryImpl
 import com.sakhicare.app.data.repository.ResourceRepositoryImpl
+import com.sakhicare.app.data.repository.StreakPopupRepositoryImpl
 import com.sakhicare.app.data.repository.cycle.DerivedCycleRepository
 import com.sakhicare.app.data.repository.cycle.RemoteCycleSettingsRepository
 import com.sakhicare.app.data.repository.cycle.RemoteDayLogRepository
@@ -20,6 +21,7 @@ import com.sakhicare.app.domain.repository.HelpSupportRepository
 import com.sakhicare.app.domain.repository.ProfileRepository
 import com.sakhicare.app.domain.repository.RecommendationRepository
 import com.sakhicare.app.domain.repository.ResourceRepository
+import com.sakhicare.app.domain.repository.StreakPopupRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -73,6 +75,12 @@ abstract class RepositoryModule {
         repository: RemoteCycleSettingsRepository
     ): CycleSettingsRepository
 
+    @Module
+    @InstallIn(SingletonComponent::class)
+    interface StreakPopupModule {
+        @Binds
+        fun bindStreakPopupRepository(impl: StreakPopupRepositoryImpl): StreakPopupRepository
+    }
 
     @Binds
     @Singleton

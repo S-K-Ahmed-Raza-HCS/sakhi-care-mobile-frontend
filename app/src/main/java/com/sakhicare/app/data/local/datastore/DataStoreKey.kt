@@ -24,4 +24,6 @@ object DataStoreKey {
 
     val LAST_OPENED_TIME = longPreferencesKey("last_opened_time")
     val CURRENT_STREAK = intPreferencesKey("current_streak")
+
+    val STREAK_POPUP_SEEN = booleanPreferencesKey("streak_popup_seen")
 }

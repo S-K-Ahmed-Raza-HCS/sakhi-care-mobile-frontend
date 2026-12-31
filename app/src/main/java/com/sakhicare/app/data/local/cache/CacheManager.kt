@@ -6,6 +6,7 @@ import com.sakhicare.app.data.repository.ProfileApiRepository
 import com.sakhicare.app.data.repository.cycle.RemoteCycleSettingsRepository
 import com.sakhicare.app.data.repository.RecommendationRepositoryImpl
 import com.sakhicare.app.data.repository.cycle.RemoteDayLogRepository
+import com.sakhicare.app.domain.repository.ProfileStorage
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -19,7 +20,8 @@ class CacheManager @Inject constructor(
     private val recommendationRepositoryImpl: RecommendationRepositoryImpl,
     private val remoteDayLogRepository: RemoteDayLogRepository,
     private val dataStoreHelper: DataStoreHelper,
-    private val sessionDataSource: SessionDataSource
+    private val sessionDataSource: SessionDataSource,
+    private val profileStorage: ProfileStorage
 ) {
 
     companion object {
@@ -49,6 +51,7 @@ class CacheManager @Inject constructor(
         // Clear user-specific DataStore flags (delete only when the account is deleted)
         if(!logout) {
             dataStoreHelper.clearUserData()
+            profileStorage.clearProfile()
         }
         Timber.tag(TAG).i("clearAllCaches: cache clear complete")
     }

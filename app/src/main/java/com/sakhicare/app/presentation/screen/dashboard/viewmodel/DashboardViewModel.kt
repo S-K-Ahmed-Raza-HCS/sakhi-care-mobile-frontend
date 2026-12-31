@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sakhicare.app.domain.model.CompanionNote
 import com.sakhicare.app.domain.model.UserProfile
-import com.sakhicare.app.domain.repository.UserPreferencesRepository
+import com.sakhicare.app.domain.repository.StreakPopupRepository
 import com.sakhicare.app.domain.usecases.CalendarMark
 import com.sakhicare.app.domain.usecases.GetProfileUseCase
 import com.sakhicare.app.domain.usecases.GetTodayCompanionNoteUseCase
@@ -21,8 +21,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -50,12 +48,15 @@ data class DashboardState(
     /** True only while no period has ever been logged. */
     val showSetupPrompt: Boolean = false,
     val periodPrompt: PeriodPrompt? = null,
+    /** Streak length to celebrate. Null = no popup. */
+    val celebrateStreakDays: Int? = null,
 )
 
 sealed interface DashboardIntent {
     data class QuickAnswer(val isPeriodToday: Boolean) : DashboardIntent
     data class ResolvePrompt(val isNewPeriod: Boolean) : DashboardIntent
     data object DismissPrompt : DashboardIntent
+    data object DismissStreakDialog : DashboardIntent
 }
 
 sealed interface DashboardEffect {
@@ -71,7 +72,7 @@ class DashboardViewModel @Inject constructor(
     private val logDay: LogDayUseCase,
     private val getTodayCompanionNoteUseCase: GetTodayCompanionNoteUseCase,
     private val clock: Clock,
-    private val userPreferenceRepository : UserPreferencesRepository
+    private val streakPopupRepository: StreakPopupRepository,
 ) : ViewModel() {
 
     private val periodPrompt = MutableStateFlow<PeriodPrompt?>(null)
@@ -87,15 +88,6 @@ class DashboardViewModel @Inject constructor(
     /** Hides the pre-estimate question for the rest of today without logging a false answer. */
     private val quickQuestionDismissedDate = MutableStateFlow<LocalDate?>(null)
 
-    private val streak = flow {
-        userPreferenceRepository.updateStreak()
-        emitAll(userPreferenceRepository.getCurrentStreak())
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = 0,
-    )
-
     private val _effects = Channel<DashboardEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
 
@@ -109,9 +101,8 @@ class DashboardViewModel @Inject constructor(
                 periodPrompt,
                 companionNote,
                 quickQuestionDismissedDate,
-                streak,
-            ) { user, prompt, note, dismissedDate, currentStreak ->
-                DashboardLocalState(user, prompt, note, dismissedDate, currentStreak)
+            ) { user, prompt, note, dismissedDate ->
+                DashboardLocalState(user, prompt, note, dismissedDate)
             },
         ) { dashboardCycleData, today, local ->
 
@@ -133,11 +124,12 @@ class DashboardViewModel @Inject constructor(
 
                     avatarUrl = user?.avatarUrl,
 
-                    streakLogged = local.streak.coerceAtMost(STREAK_GOAL),
+                    streakLogged = (note?.streak?.currentStreak ?: 0).coerceAtMost(note?.streak?.maxStreak ?: STREAK_GOAL),
 
                     // Real companion note from the API.
                     quoteLine = note?.userQuote ?: DEFAULT_HEADER.quoteLine,
                     quoteReply = note?.companionResponse ?: DEFAULT_HEADER.quoteReply,
+                    streakGoal = note?.streak?.maxStreak ?: STREAK_GOAL
                 ),
                 today = today,
                 loggedDays = logged,
@@ -145,11 +137,20 @@ class DashboardViewModel @Inject constructor(
                 estimatedPeriodStart = dashboardCycleData.estimatedPeriodStart,
                 showQuickQuestion = dashboardCycleData.estimatedPeriodStart?.let { expectedStart ->
                     today !in logged && today != local.quickQuestionDismissedDate &&
-                        !today.isBefore(expectedStart.minusDays(1))
+                            !today.isBefore(expectedStart.minusDays(1))
                 } ?: false,
                 showSetupPrompt = dashboardCycleData.cycleData.currentCycle == null,
                 periodPrompt = prompt,
             )
+        }.combine(
+            combine(companionNote, streakPopupRepository.seen) { note, seen ->
+                val streak = note?.streak ?: return@combine null
+                val goal = streak.maxStreak
+                streak.currentStreak.coerceAtMost(goal)
+                    .takeIf { !seen && goal > 0 && streak.currentStreak >= goal }
+            },
+        ) { dashboard, days ->
+            dashboard.copy(celebrateStreakDays = days)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -166,12 +167,14 @@ class DashboardViewModel @Inject constructor(
                 val expectedStart = state.value.estimatedPeriodStart ?: return@launch
                 if (intent.isPeriodToday) {
                     handle(logDay.logPeriod(today))
+                    loadCompanionNote() // the log may have changed the streak
                 } else if (today.isBefore(expectedStart)) {
                     // The question is asked one day early as a reminder. A "no" that early
                     // should not shift the estimate or create a NOT_PERIOD log.
                     quickQuestionDismissedDate.value = today
                 } else {
                     logDay.logNotPeriod(today)
+                    loadCompanionNote()
                 }
             }
 
@@ -184,7 +187,12 @@ class DashboardViewModel @Inject constructor(
                         prompt.dateMillis,
                         intent.isNewPeriod,
                     )
+                    loadCompanionNote()
                 }
+            }
+
+            DashboardIntent.DismissStreakDialog -> viewModelScope.launch {
+                streakPopupRepository.setSeen(true)
             }
 
             DashboardIntent.DismissPrompt -> {
@@ -237,7 +245,12 @@ class DashboardViewModel @Inject constructor(
     private fun loadCompanionNote() {
         viewModelScope.launch {
             try {
-                companionNote.value = getTodayCompanionNoteUseCase()
+                val note = getTodayCompanionNoteUseCase()
+                companionNote.value = note
+                // Streak broke or restarted: allow the next completion to celebrate again.
+                note.streak?.let {
+                    if (it.currentStreak < it.maxStreak) streakPopupRepository.setSeen(false)
+                }
                 Timber.tag("DashboardViewModel").e("companion note loaded: ${companionNote.value}")
             } catch (e: CancellationException) {
                 throw e
@@ -251,7 +264,6 @@ class DashboardViewModel @Inject constructor(
 
     init {
         loadProfile()
-        loadCompanionNote()
     }
 
     private companion object {
@@ -280,7 +292,6 @@ private data class DashboardLocalState(
     val prompt: PeriodPrompt?,
     val note: CompanionNote?,
     val quickQuestionDismissedDate: LocalDate?,
-    val streak : Int
 )
 
 private fun millisToLocalDate(millis: Long): LocalDate =
