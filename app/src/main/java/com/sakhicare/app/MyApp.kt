@@ -7,20 +7,4 @@ import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 
 @HiltAndroidApp
-class MyApp : Application(){
-    override fun onCreate() {
-        super.onCreate()
-        if (BuildConfig.DEBUG) { Timber.plant(Timber.DebugTree()) }
-        SakhiNotificationChannelManager(this).createChannels()
-        FirebaseMessaging.getInstance().token
-            .addOnCompleteListener { task ->
-
-                if (!task.isSuccessful) {
-                    Timber.tag("SakhiFCM").e(task.exception, "Token retrieval failed")
-                    return@addOnCompleteListener
-                }
-
-                Timber.tag("SakhiFCM").d("FCM Token: ${task.result}")
-            }
-    }
-}
+class MyApp : Application()

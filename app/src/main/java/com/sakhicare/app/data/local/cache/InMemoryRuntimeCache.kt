@@ -65,10 +65,10 @@ class InMemoryRuntimeCache<T>(
             _state.update { it.copy(isRefreshing = false) }
             if (throwable is kotlinx.coroutines.CancellationException) {
                 Timber.tag(logTag).d("CACHE_REFRESH_CANCELLED")
-            } else {
-                Timber.tag(logTag).e(throwable, "CACHE_REFRESH_FAILED; retaining previous cached value")
+                throw throwable
             }
-            throw throwable
+            Timber.tag(logTag).e(throwable, "CACHE_REFRESH_FAILED; retaining previous cached value")
+            current.value ?: throw throwable
         }
     }
 

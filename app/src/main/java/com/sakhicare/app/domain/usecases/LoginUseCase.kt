@@ -23,7 +23,7 @@ class LoginUseCase @Inject constructor(
         if (password.isBlank()) {
             return Result.failure(AuthError.INVALID_PASSWORD)
         }
-
+        println("email : $email and password : $password")
         return authRepository.login(
             email = email.trim(),
             password = password
